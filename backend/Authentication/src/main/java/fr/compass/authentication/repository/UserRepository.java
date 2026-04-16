@@ -1,0 +1,152 @@
+package fr.compass.authentication.repository;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.cloud.firestore.Firestore;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.UserRecord;
+import com.google.firebase.cloud.FirestoreClient;
+import fr.compass.authentication.dto.*;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.HashMap;
+import java.util.Map;
+
+@ApplicationScoped
+public class UserRepository {
+
+    private static final String COLLECTION = "users";
+
+    @ConfigProperty(name = "firebase.api-key")
+    String apiKey;
+
+    public LoginResponse login(LoginRequest request) {
+        try {
+            String body = String.format(
+                    "{\"email\":\"%s\",\"password\":\"%s\",\"returnSecureToken\":true}",
+                    request.getEmail(), request.getPassword()
+            );
+
+            HttpRequest httpRequest = HttpRequest.newBuilder()
+                    .uri(URI.create("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + apiKey))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+
+            HttpResponse<String> response = HttpClient.newHttpClient()
+                    .send(httpRequest, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() != 200) {
+                throw new WebApplicationException("Invalid email or password", 401);
+            }
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode json = mapper.readTree(response.body());
+            String idToken = json.get("idToken").asText();
+            String localId = json.get("localId").asText();
+
+            UserResponse user = findByUid(localId);
+
+            return LoginResponse.builder()
+                    .token(idToken)
+                    .uid(localId)
+                    .email(user.getEmail())
+                    .displayName(user.getDisplayName())
+                    .role(user.getRole())
+                    .build();
+
+        } catch (WebApplicationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 500);
+        }
+    }
+
+    public UserResponse create(RegisterRequest request) {
+        try {
+            UserRecord.CreateRequest createRequest = new UserRecord.CreateRequest()
+                    .setEmail(request.getEmail())
+                    .setPassword(request.getPassword())
+                    .setDisplayName(request.getDisplayName());
+
+            UserRecord userRecord = FirebaseAuth.getInstance().createUser(createRequest);
+
+            Firestore db = FirestoreClient.getFirestore();
+            Map<String, Object> userData = new HashMap<>();
+            userData.put("uid", userRecord.getUid());
+            userData.put("email", userRecord.getEmail());
+            userData.put("displayName", userRecord.getDisplayName());
+            userData.put("role", "user");
+            db.collection(COLLECTION).document(userRecord.getUid()).set(userData).get();
+
+            return UserResponse.builder()
+                    .uid(userRecord.getUid())
+                    .email(userRecord.getEmail())
+                    .displayName(userRecord.getDisplayName())
+                    .role("user")
+                    .build();
+
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 400);
+        }
+    }
+
+    public UserResponse findByUid(String uid) {
+        try {
+            Firestore db = FirestoreClient.getFirestore();
+            var doc = db.collection(COLLECTION).document(uid).get().get();
+
+            if (!doc.exists()) throw new WebApplicationException("User not found", 404);
+
+            return UserResponse.builder()
+                    .uid(uid)
+                    .email(doc.getString("email"))
+                    .displayName(doc.getString("displayName"))
+                    .role(doc.getString("role"))
+                    .build();
+
+        } catch (WebApplicationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 500);
+        }
+    }
+
+    public UserResponse update(String uid, UpdateRequest request) {
+        try {
+            UserRecord.UpdateRequest updateRequest = new UserRecord.UpdateRequest(uid);
+            if (request.getEmail() != null) updateRequest.setEmail(request.getEmail());
+            if (request.getDisplayName() != null) updateRequest.setDisplayName(request.getDisplayName());
+            if (request.getPassword() != null) updateRequest.setPassword(request.getPassword());
+            FirebaseAuth.getInstance().updateUser(updateRequest);
+
+            Firestore db = FirestoreClient.getFirestore();
+            Map<String, Object> updates = new HashMap<>();
+            if (request.getEmail() != null) updates.put("email", request.getEmail());
+            if (request.getDisplayName() != null) updates.put("displayName", request.getDisplayName());
+            if (!updates.isEmpty()) db.collection(COLLECTION).document(uid).update(updates).get();
+
+            return findByUid(uid);
+
+        } catch (WebApplicationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 400);
+        }
+    }
+
+    public void delete(String uid) {
+        try {
+            FirebaseAuth.getInstance().deleteUser(uid);
+            FirestoreClient.getFirestore().collection(COLLECTION).document(uid).delete().get();
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 400);
+        }
+    }
+}
