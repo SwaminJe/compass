@@ -1,0 +1,23 @@
+package fr.compass.core.review.repository;
+
+import fr.compass.core.review.entity.ReviewEntity;
+import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import jakarta.enterprise.context.ApplicationScoped;
+
+import java.util.List;
+import java.util.UUID;
+
+@ApplicationScoped
+public class ReviewRepository implements PanacheRepositoryBase<ReviewEntity, UUID> {
+    public List<ReviewEntity> findByUserId(String userId) {
+        return list("userId = ?1 ORDER BY createdAt DESC", userId);
+    }
+
+    public List<ReviewEntity> findPending() {
+        return list("status = ?1 ORDER BY createdAt ASC", ReviewEntity.ReviewStatus.pending);
+    }
+
+    public List<ReviewEntity> findPublished() {
+        return list("status = ?1 ORDER BY createdAt DESC",ReviewEntity.ReviewStatus.published);
+    }
+}
