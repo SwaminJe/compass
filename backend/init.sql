@@ -1,0 +1,228 @@
+-- ============================================================
+-- COMPASS — Schéma PostgreSQL V1
+-- ============================================================
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- ============================================================
+-- ENUM TYPES
+-- ============================================================
+
+CREATE TYPE review_type AS ENUM ('school', 'internship');
+CREATE TYPE review_status AS ENUM ('pending', 'published', 'rejected');
+
+CREATE TYPE internship_type AS ENUM ('stage', 'alternance');
+CREATE TYPE salary_range AS ENUM (
+    'none',
+    'between_less_than_500',
+    'between_500_and_800',
+    'between_800_and_1200',
+    'between_1200_and_1500',
+    'more_than_1500'
+);
+
+CREATE TYPE forum_thread_status AS ENUM ('visible', 'hidden');
+CREATE TYPE forum_message_status AS ENUM ('pending', 'visible', 'hidden');
+
+-- ============================================================
+-- SCHOOLS
+-- ============================================================
+
+CREATE TABLE schools (
+    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name            VARCHAR(255) NOT NULL,
+    city            VARCHAR(100) NOT NULL,
+    domains         TEXT[]       NOT NULL DEFAULT '{}',
+    description     TEXT,
+    rating_avg      FLOAT        NOT NULL DEFAULT 0 CHECK (rating_avg BETWEEN 0 AND 5),
+    review_count    INT          NOT NULL DEFAULT 0,
+    created_at      TIMESTAMP    NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================
+-- COMPANIES
+-- ============================================================
+
+CREATE TABLE companies (
+    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name            VARCHAR(255) NOT NULL,
+    city            VARCHAR(100) NOT NULL,
+    sector          VARCHAR(100),
+    siren           VARCHAR(14)  UNIQUE,
+    description     TEXT,
+    rating_avg      FLOAT        NOT NULL DEFAULT 0 CHECK (rating_avg BETWEEN 0 AND 5),
+    review_count    INT          NOT NULL DEFAULT 0,
+    validated       BOOLEAN      NOT NULL DEFAULT FALSE,
+    proposed_by     VARCHAR(128),
+    created_at      TIMESTAMP    NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================
+-- USER <-> SCHOOLS (écoles fréquentées)
+-- ============================================================
+
+CREATE TABLE user_schools (
+    user_id         VARCHAR(128) NOT NULL,
+    school_id       UUID NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+    date_start      DATE,
+    date_end        DATE,
+    PRIMARY KEY (user_id, school_id)
+);
+
+-- ============================================================
+-- USER <-> COMPANIES (stages réalisés)
+-- ============================================================
+
+CREATE TABLE user_companies (
+    user_id         VARCHAR(128) NOT NULL,
+    company_id      UUID NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+    date_start      DATE,
+    date_end        DATE,
+    PRIMARY KEY (user_id, company_id)
+);
+
+-- ============================================================
+-- REVIEWS (table de base commune)
+-- ============================================================
+
+CREATE TABLE reviews (
+   id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+   user_id             VARCHAR(128),
+   type                review_type   NOT NULL,
+   date_start          DATE          NOT NULL,
+   date_end            DATE          NOT NULL,
+   rating_global       FLOAT         NOT NULL CHECK (rating_global BETWEEN 0 AND 5),
+   content             TEXT          NOT NULL CHECK (char_length(content) BETWEEN 100 AND 2000),
+   anonymous           BOOLEAN       NOT NULL DEFAULT FALSE,
+   status              review_status NOT NULL DEFAULT 'pending',
+   rejection_reason    TEXT,
+   ai_confidence       FLOAT         CHECK (ai_confidence BETWEEN 0 AND 100),
+   created_at          TIMESTAMP     NOT NULL DEFAULT NOW(),
+   updated_at          TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================
+-- SCHOOL REVIEWS
+-- ============================================================
+
+CREATE TABLE school_reviews (
+   id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+   review_id           UUID NOT NULL UNIQUE REFERENCES reviews(id) ON DELETE CASCADE,
+   school_id           UUID NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+   program             VARCHAR(255),
+   rating_courses      FLOAT  NOT NULL CHECK (rating_courses BETWEEN 1 AND 5),
+   rating_job_market   FLOAT  CHECK (rating_job_market BETWEEN 1 AND 5),
+   rating_teaching     FLOAT  CHECK (rating_teaching BETWEEN 1 AND 5),
+   rating_workload     FLOAT  CHECK (rating_workload BETWEEN 1 AND 5),
+   rating_faculty      FLOAT  CHECK (rating_faculty BETWEEN 1 AND 5)
+);
+
+CREATE UNIQUE INDEX idx_school_review_unique
+    ON school_reviews (school_id, review_id);
+
+-- ============================================================
+-- INTERNSHIP REVIEWS
+-- ============================================================
+
+CREATE TABLE internship_reviews (
+   id                      UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+   review_id               UUID             NOT NULL UNIQUE REFERENCES reviews(id) ON DELETE CASCADE,
+   company_id              UUID             NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+   school_id               UUID             REFERENCES schools(id) ON DELETE SET NULL,
+   position                VARCHAR(255)     NOT NULL,
+   type                    internship_type  NOT NULL,
+   duration_weeks          INT              NOT NULL,
+   search_duration_weeks   INT,
+   rating_atmosphere       FLOAT            NOT NULL CHECK (rating_atmosphere BETWEEN 1 AND 5),
+   rating_supervision      FLOAT            CHECK (rating_supervision BETWEEN 1 AND 5),
+   rating_tasks            FLOAT            CHECK (rating_tasks BETWEEN 1 AND 5),
+   salary_range            salary_range
+);
+
+-- ============================================================
+-- FORUM THREADS
+-- ============================================================
+
+CREATE TABLE forum_threads (
+   id          UUID                NOT NULL PRIMARY KEY DEFAULT uuid_generate_v4(),
+   user_id     VARCHAR(128),
+   school_id   UUID                REFERENCES schools(id) ON DELETE CASCADE,
+   company_id  UUID                REFERENCES companies(id) ON DELETE CASCADE,
+   title       VARCHAR(255)        NOT NULL,
+   status      forum_thread_status NOT NULL DEFAULT 'visible',
+   created_at  TIMESTAMP           NOT NULL DEFAULT NOW(),
+   updated_at  TIMESTAMP           NOT NULL DEFAULT NOW(),
+   CONSTRAINT chk_thread_entity CHECK (
+      (school_id IS NOT NULL AND company_id IS NULL) OR
+      (school_id IS NULL AND company_id IS NOT NULL)
+   )
+);
+
+-- ============================================================
+-- FORUM MESSAGES
+-- ============================================================
+
+CREATE TABLE forum_messages (
+   id              UUID                 PRIMARY KEY DEFAULT uuid_generate_v4(),
+   thread_id       UUID                 NOT NULL REFERENCES forum_threads(id) ON DELETE CASCADE,
+   user_id         VARCHAR(128),
+   content         TEXT                 NOT NULL,
+   is_first        BOOLEAN              NOT NULL DEFAULT FALSE,
+   report_count    INT                  NOT NULL DEFAULT 0,
+   ai_confidence   FLOAT                CHECK (ai_confidence BETWEEN 0 AND 100),
+   status          forum_message_status NOT NULL DEFAULT 'pending',
+   created_at      TIMESTAMP            NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX idx_forum_first_message
+    ON forum_messages (thread_id) WHERE is_first = TRUE;
+
+-- ============================================================
+-- LIKES
+-- ============================================================
+
+CREATE TABLE likes (
+   id          UUID      PRIMARY KEY DEFAULT uuid_generate_v4(),
+   user_id     VARCHAR(128) NOT NULL,
+   school_id   UUID      REFERENCES schools(id) ON DELETE CASCADE,
+   company_id  UUID      REFERENCES companies(id) ON DELETE CASCADE,
+   created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
+   CONSTRAINT chk_like_entity CHECK (
+       (school_id IS NOT NULL AND company_id IS NULL) OR
+       (school_id IS NULL AND company_id IS NOT NULL)
+       ),
+   UNIQUE (user_id, school_id),
+   UNIQUE (user_id, company_id)
+);
+
+-- ============================================================
+-- REPORTS
+-- ============================================================
+
+CREATE TABLE reports (
+   id          UUID      PRIMARY KEY DEFAULT uuid_generate_v4(),
+   reporter_id VARCHAR(128) NOT NULL,
+   review_id   UUID      REFERENCES reviews(id) ON DELETE CASCADE,
+   message_id  UUID      REFERENCES forum_messages(id) ON DELETE CASCADE,
+   reason      TEXT      NOT NULL,
+   created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
+   CONSTRAINT chk_report_target CHECK (
+       (review_id IS NOT NULL AND message_id IS NULL) OR
+       (review_id IS NULL AND message_id IS NOT NULL)
+      )
+);
+
+-- ============================================================
+-- INDEXES
+-- ============================================================
+
+CREATE INDEX idx_reviews_user       ON reviews (user_id);
+CREATE INDEX idx_reviews_status     ON reviews (status);
+CREATE INDEX idx_school_reviews     ON school_reviews (school_id);
+CREATE INDEX idx_internship_reviews ON internship_reviews (company_id);
+CREATE INDEX idx_forum_threads_school   ON forum_threads (school_id);
+CREATE INDEX idx_forum_threads_company  ON forum_threads (company_id);
+CREATE INDEX idx_forum_messages_thread  ON forum_messages (thread_id);
+CREATE INDEX idx_likes_user             ON likes (user_id);
+CREATE INDEX idx_reports_review         ON reports (review_id);
+CREATE INDEX idx_reports_message        ON reports (message_id);

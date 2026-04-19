@@ -6,8 +6,7 @@ import com.google.firebase.auth.FirebaseToken;
 import com.google.firebase.cloud.FirestoreClient;
 import fr.compass.graph.dto.ReviewRequest;
 import fr.compass.graph.dto.ReviewResponse;
-import fr.compass.graph.entity.Review;
-import fr.compass.graph.repository.ReviewRepository;
+import fr.compass.graph.repository.GraphRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
@@ -19,7 +18,7 @@ import java.util.stream.Collectors;
 public class ReviewService {
 
     @Inject
-    ReviewRepository reviewRepository;
+    GraphRepository reviewRepository;
 
     public void create(String authHeader, ReviewRequest request) {
         try {

@@ -10,6 +10,8 @@
   <modules>
     <module>Authentication</module>
     <module>Graph</module>
+    <module>Core</module>
+    <module>Moderation</module>
   </modules>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
