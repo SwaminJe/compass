@@ -14,10 +14,10 @@ CREATE TYPE review_status AS ENUM ('pending', 'published', 'rejected');
 CREATE TYPE internship_type AS ENUM ('stage', 'alternance');
 CREATE TYPE salary_range AS ENUM (
     'none',
-    'less_than_500',
-    '500_to_800',
-    '800_to_1200',
-    '1200_to_1500',
+    'between_less_than_500',
+    'between_500_and_800',
+    'between_800_and_1200',
+    'between_1200_and_1500',
     'more_than_1500'
 );
 
@@ -53,7 +53,7 @@ CREATE TABLE companies (
     rating_avg      FLOAT        NOT NULL DEFAULT 0 CHECK (rating_avg BETWEEN 0 AND 5),
     review_count    INT          NOT NULL DEFAULT 0,
     validated       BOOLEAN      NOT NULL DEFAULT FALSE,
-    proposed_by     VARCHAR(128)
+    proposed_by     VARCHAR(128),
     created_at      TIMESTAMP    NOT NULL DEFAULT NOW()
 );
 
