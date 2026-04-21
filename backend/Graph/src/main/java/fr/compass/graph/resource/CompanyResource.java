@@ -35,4 +35,11 @@ public class CompanyResource {
     public CompanyResponse findById(@PathParam("id") Long id) {
         return companyService.findById(id);
     }
+
+    @PATCH
+    @Path("/{id}/stats")
+    @SecurityRequirement(name = "BearerAuth")
+    public CompanyResponse updateStats(@PathParam("id") Long id, @HeaderParam("Authorization") String authHeader, CompanyRequest request) {
+        return companyService.updateStats(id, authHeader, request);
+    }
 }

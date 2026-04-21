@@ -35,4 +35,11 @@ public class SchoolResource {
     public SchoolResponse findById(@PathParam("id") Long id) {
         return schoolService.findById(id);
     }
+
+    @PATCH
+    @Path("/{id}/stats")
+    @SecurityRequirement(name = "BearerAuth")
+    public SchoolResponse updateStats(@PathParam("id") Long id, @HeaderParam("Authorization") String authHeader, SchoolRequest request) {
+        return schoolService.updateStats(id, authHeader, request);
+    }
 }

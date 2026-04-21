@@ -5,10 +5,9 @@ import lombok.Data;
 
 @Data
 @Builder
-public class CompanyResponse {
+public class SchoolResponse {
     private Long id;
     private String name;
-    private String sector;
-    private String city;
-    private String country;
+    private Float ratingAvg;
+    private Integer reviewCount;
 }

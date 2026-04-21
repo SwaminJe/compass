@@ -5,7 +5,6 @@ import lombok.Data;
 @Data
 public class CompanyRequest {
     private String name;
-    private String sector;
-    private String city;
-    private String country;
+    private Float ratingAvg;
+    private Integer reviewCount;
 }
