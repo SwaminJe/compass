@@ -28,24 +28,44 @@ public class UserResource {
         return Response.ok(userService.login(request)).build();
     }
 
+    @POST
+    @Path("/anonymous")
+    public Response createAnonymous() {
+        return Response.status(201).entity(userService.createAnonymous()).build();
+    }
+
+    @POST
+    @Path("/refresh")
+    public Response refresh(RefreshRequest request) {
+        return Response.ok(userService.refresh(request)).build();
+    }
+
+    @POST
+    @Path("/convert")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response convertAnonymous(@HeaderParam("Authorization") String authHeader, RegisterRequest request) {
+        return Response.ok(userService.convertAnonymous(authHeader, request)).build();
+    }
+
     @GET
-    @Path("/{uid}")
-    public UserResponse getUser(@PathParam("uid") String uid) {
-        return userService.getUser(uid);
+    @Path("/me")
+    @SecurityRequirement(name = "BearerAuth")
+    public UserResponse getMe(@HeaderParam("Authorization") String authHeader) {
+        return userService.getMe(authHeader);
     }
 
     @PUT
-    @Path("/{uid}")
+    @Path("/me")
     @SecurityRequirement(name = "BearerAuth")
-    public UserResponse update(@PathParam("uid") String uid, UpdateRequest request) {
-        return userService.update(uid, request);
+    public UserResponse update(@HeaderParam("Authorization") String authHeader, UpdateRequest request) {
+        return userService.update(authHeader, request);
     }
 
     @DELETE
-    @Path("/{uid}")
+    @Path("/me")
     @SecurityRequirement(name = "BearerAuth")
-    public Response delete(@PathParam("uid") String uid) {
-        userService.delete(uid);
+    public Response delete(@HeaderParam("Authorization") String authHeader) {
+        userService.delete(authHeader);
         return Response.noContent().build();
     }
 }

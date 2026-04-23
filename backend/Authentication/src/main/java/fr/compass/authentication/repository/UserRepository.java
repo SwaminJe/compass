@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.cloud.firestore.Firestore;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseToken;
 import com.google.firebase.auth.UserRecord;
 import com.google.firebase.cloud.FirestoreClient;
 import fr.compass.authentication.dto.*;
@@ -23,6 +24,8 @@ public class UserRepository {
 
     private static final String COLLECTION = "users";
 
+    private final HttpClient httpClient = HttpClient.newHttpClient();
+
     @ConfigProperty(name = "firebase.api-key")
     String apiKey;
 
@@ -39,7 +42,7 @@ public class UserRepository {
                     .POST(HttpRequest.BodyPublishers.ofString(body))
                     .build();
 
-            HttpResponse<String> response = HttpClient.newHttpClient()
+            HttpResponse<String> response = this.httpClient
                     .send(httpRequest, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() != 200) {
@@ -50,11 +53,13 @@ public class UserRepository {
             JsonNode json = mapper.readTree(response.body());
             String idToken = json.get("idToken").asText();
             String localId = json.get("localId").asText();
+            String newRefreshToken = json.get("refreshToken").asText();
 
             UserResponse user = findByUid(localId);
 
             return LoginResponse.builder()
                     .token(idToken)
+                    .refreshToken(newRefreshToken)
                     .uid(localId)
                     .email(user.getEmail())
                     .displayName(user.getDisplayName())
@@ -92,6 +97,123 @@ public class UserRepository {
                     .role("user")
                     .build();
 
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 400);
+        }
+    }
+
+    public LoginResponse createAnonymous() {
+        try {
+            String body = "{\"returnSecureToken\":true}";
+
+            HttpRequest httpRequest = HttpRequest.newBuilder()
+                    .uri(URI.create("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + apiKey))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+
+            HttpResponse<String> response = this.httpClient
+                    .send(httpRequest, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() != 200) {
+                throw new WebApplicationException("Failed to create anonymous user", 500);
+            }
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode json = mapper.readTree(response.body());
+            String idToken = json.get("idToken").asText();
+            String refreshToken = json.get("refreshToken").asText();
+            String localId = json.get("localId").asText();
+
+            Firestore db = FirestoreClient.getFirestore();
+            Map<String, Object> userData = new HashMap<>();
+            userData.put("uid", localId);
+            userData.put("role", "anonymous");
+            db.collection("users").document(localId).set(userData).get();
+
+            return LoginResponse.builder()
+                    .token(idToken)
+                    .refreshToken(refreshToken)
+                    .uid(localId)
+                    .email(null)
+                    .displayName(null)
+                    .role("anonymous")
+                    .build();
+
+        } catch (WebApplicationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 500);
+        }
+    }
+
+    public LoginResponse refresh(String refreshToken) {
+        try {
+            String body = "grant_type=refresh_token&refresh_token=" + refreshToken;
+
+            HttpRequest httpRequest = HttpRequest.newBuilder()
+                    .uri(URI.create("https://securetoken.googleapis.com/v1/token?key=" + apiKey))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+
+            HttpResponse<String> response = this.httpClient
+                    .send(httpRequest, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() != 200) {
+                throw new WebApplicationException("Invalid refresh token", 401);
+            }
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode json = mapper.readTree(response.body());
+            String newIdToken = json.get("id_token").asText();
+            String newRefreshToken = json.get("refresh_token").asText();
+            String localId = json.get("user_id").asText();
+
+            UserResponse user = findByUid(localId);
+
+            return LoginResponse.builder()
+                    .token(newIdToken)
+                    .refreshToken(newRefreshToken)
+                    .uid(localId)
+                    .email(user.getEmail())
+                    .displayName(user.getDisplayName())
+                    .role(user.getRole())
+                    .build();
+
+        } catch (WebApplicationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 500);
+        }
+    }
+
+    public LoginResponse convertAnonymous(String authHeader, RegisterRequest request) {
+        try {
+            String token = authHeader.substring(7);
+            FirebaseToken decoded = FirebaseAuth.getInstance().verifyIdToken(token);
+            String uid = decoded.getUid();
+
+            UserRecord.UpdateRequest updateRequest = new UserRecord.UpdateRequest(uid)
+                    .setEmail(request.getEmail())
+                    .setPassword(request.getPassword());
+            if (request.getDisplayName() != null) updateRequest.setDisplayName(request.getDisplayName());
+            FirebaseAuth.getInstance().updateUser(updateRequest);
+
+            Firestore db = FirestoreClient.getFirestore();
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("email", request.getEmail());
+            updates.put("displayName", request.getDisplayName());
+            updates.put("role", "user");
+            db.collection("users").document(uid).update(updates).get();
+
+            return login(new LoginRequest() {{
+                setEmail(request.getEmail());
+                setPassword(request.getPassword());
+            }});
+
+        } catch (WebApplicationException e) {
+            throw e;
         } catch (Exception e) {
             throw new WebApplicationException(e.getMessage(), 400);
         }

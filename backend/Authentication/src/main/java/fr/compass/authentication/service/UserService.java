@@ -11,6 +11,9 @@ public class UserService {
     @Inject
     UserRepository userRepository;
 
+    @Inject
+    AuthService authService;
+
     public UserResponse register(RegisterRequest request) {
         return userRepository.create(request);
     }
@@ -19,15 +22,30 @@ public class UserService {
         return userRepository.login(request);
     }
 
-    public UserResponse getUser(String uid) {
+    public LoginResponse createAnonymous() {
+        return userRepository.createAnonymous();
+    }
+
+    public LoginResponse refresh(RefreshRequest request) {
+        return userRepository.refresh(request.getRefreshToken());
+    }
+
+    public LoginResponse convertAnonymous(String authHeader, RegisterRequest request) {
+        return userRepository.convertAnonymous(authHeader, request);
+    }
+
+    public UserResponse getMe(String authHeader) {
+        String uid = authService.verifyToken(authHeader);
         return userRepository.findByUid(uid);
     }
 
-    public UserResponse update(String uid, UpdateRequest request) {
+    public UserResponse update(String authHeader, UpdateRequest request) {
+        String uid = authService.verifyToken(authHeader);
         return userRepository.update(uid, request);
     }
 
-    public void delete(String uid) {
+    public void delete(String authHeader) {
+        String uid = authService.verifyToken(authHeader);
         userRepository.delete(uid);
     }
 }
