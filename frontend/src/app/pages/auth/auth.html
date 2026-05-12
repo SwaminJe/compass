@@ -1,0 +1,28 @@
+<div class="auth-wrapper">
+  <div class="auth-left">
+    <img src="img/auth.jpg" alt="background" />
+  </div>
+  <div class="auth-right">
+    <img src="img/logo_compass.png" alt="logo_compass" class="logo" />
+    <div class="tab-toggle">
+      <button class="tab-btn" [class.active]="activeTab === 'login'" (click)="activeTab = 'login'">
+        Log In
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'signup'"
+        (click)="activeTab = 'signup'"
+      >
+        Sign Up
+      </button>
+    </div>
+
+    @if (activeTab === 'login') {
+      <app-login />
+    }
+
+    @if (activeTab === 'signup') {
+      <app-signup />
+    }
+  </div>
+</div>

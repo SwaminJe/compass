@@ -1,0 +1,18 @@
+<p id="connect_title">Connect to your account</p>
+<input
+  type="email"
+  placeholder="Email"
+  [value]="email()"
+  (input)="email.set($any($event.target).value)"
+/>
+<input
+  type="password"
+  placeholder="Password"
+  [value]="password()"
+  (input)="password.set($any($event.target).value)"
+/>
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+<p>Forgot password ? Reset password</p>
+<button (click)="onLogin()">Log In</button>

@@ -1,0 +1,55 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 70%;
+  background-color: #fafaff;
+  border: 1px solid #ebebeb;
+  border-radius: 15px;
+  padding: 15px;
+}
+
+#connect_title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0;
+}
+
+input {
+  width: 80%;
+  padding: 10px 14px;
+  border: 1px solid #ebebeb;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+input:focus {
+  border-color: #12125e;
+}
+
+input::placeholder {
+  color: #aaa;
+}
+
+button {
+  width: 50%;
+  padding: 11px;
+  background-color: #03045e;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #1a1a80;
+}
+
+.error {
+  color: #e53935;
+  font-size: 0.75rem;
+  margin: 4px 0;
+}
