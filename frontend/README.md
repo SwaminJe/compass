@@ -57,3 +57,28 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Theme & Colors
+
+All theme colors are defined as CSS variables in `src/styles/variables.css`.
+
+| Variable                   | Usage                           |
+| -------------------------- | ------------------------------- |
+| `--color-primary`          | Main navy color, buttons        |
+| `--color-primary-light`    | Header background               |
+| `--color-primary-hover`    | Button hover state              |
+| `--color-surface`          | White backgrounds               |
+| `--color-surface-subtle`   | Form backgrounds                |
+| `--color-border`           | Borders and dividers            |
+| `--color-text`             | Main text                       |
+| `--color-text-muted`       | Secondary text                  |
+| `--color-text-placeholder` | Input placeholders              |
+| `--color-text-light`       | Text on dark backgrounds        |
+| `--color-icon-muted`       | Icon color on light backgrounds |
+| `--color-error`            | Error messages                  |
+| `--radius-sm`              | Small border radius             |
+| `--radius-md`              | Medium border radius            |
+| `--radius-lg`              | Large border radius             |
+| `--radius-full`            | Pill/full border radius         |
+
+Never use hardcoded color values in component CSS files. Always use these variables.

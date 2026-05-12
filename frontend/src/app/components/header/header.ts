@@ -1,0 +1,59 @@
+import { Component, signal, OnInit, OnDestroy, PLATFORM_ID, Inject } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { isPlatformBrowser } from '@angular/common';
+import { Subscription } from 'rxjs';
+import { TokenService } from '../../services/token';
+
+@Component({
+  selector: 'app-header',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './header.html',
+  styleUrl: './header.css',
+})
+export class Header implements OnInit, OnDestroy {
+  searchQuery = '';
+  isLoggedIn = signal(false);
+  isOnAuthPage = signal(false);
+  private routerSub!: Subscription;
+
+  constructor(
+    private tokenService: TokenService,
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: object,
+  ) {}
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.isLoggedIn.set(this.tokenService.isLoggedIn());
+    }
+
+    this.isOnAuthPage.set(this.router.url.startsWith('/auth'));
+
+    this.routerSub = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.isOnAuthPage.set(event.urlAfterRedirects.startsWith('/auth'));
+        this.isLoggedIn.set(this.tokenService.isLoggedIn());
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routerSub?.unsubscribe();
+  }
+
+  onLogout(): void {
+    this.tokenService.clear();
+    this.isLoggedIn.set(false);
+    this.router.navigate(['/auth']);
+  }
+
+  onLogin(): void {
+    this.router.navigate(['/auth']);
+  }
+
+  onHome(): void {
+    this.router.navigate(['/']);
+  }
+}
