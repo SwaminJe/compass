@@ -1,0 +1,11 @@
+<div class="w-[20vw] h-full bg-white border-r border-gray-200 p-6 z-10">
+  <div class="flex flex-row w-full justify-between items-center mb-4">
+    <h2 class="text-4xl font-semibold">Filters</h2>
+    <img src="img/funnel.png" alt="Funnel" class="w-8 h-8" />
+  </div>
+  <div class="flex flex-col gap-6">
+    <app-filter-dropdown title="Type" [options]="['School', 'Company']" />
+    <app-filter-dropdown title="Location" [options]="['New York', 'San Francisco', 'Remote']" />
+    <app-filter-dropdown title="Size" [options]="['Small', 'Medium', 'Large']" />
+  </div>
+</div>

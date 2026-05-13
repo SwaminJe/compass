@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { Header } from '../../components/header/header';
 import { SearchContainer } from "../../components/search-container/search-container";
+import { FilterDrawer } from "../../components/filter-drawer/filter-drawer";
 
 @Component({
   selector: 'app-home',
-  imports: [Header, SearchContainer],
+  imports: [Header, SearchContainer, FilterDrawer],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

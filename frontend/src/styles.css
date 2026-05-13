@@ -9,5 +9,6 @@
 }
 
 body {
-  padding-top: 64px;
+  width: 100dvw;
+  height: 100dvh;
 }
