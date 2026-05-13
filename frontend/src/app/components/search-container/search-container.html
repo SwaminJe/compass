@@ -1,0 +1,26 @@
+<div (click)="onOutsideClick()" class="fixed inset-0 z-5"></div>
+<div class="w-175 h-50 p-3 absolute z-10 top-[10%] left-1/2 -translate-x-1/2 flex flex-col gap-2 bg-white rounded-md" (click)="onContainerClick($event)">
+  <div class="flex flex-row gap-2">
+    <button
+      (click)="selectCategory('schools')"
+      class="transition-all duration-500 ease-in-out cursor-pointer"
+      [class]="selectedCategory === 'schools' ? 'py-0.5 px-5 rounded-full bg-[#03045E] text-white font-normal text-md border border-white/10' : 'py-0.5 px-5 rounded-full bg-[#FAFAFF] text-black font-normal text-md border border-black/10 hover:bg-[#d7d7dc]'"
+    >
+      Schools
+    </button>
+    <button
+      (click)="selectCategory('companies')"
+      class="transition-all duration-500 ease-in-out cursor-pointer"
+      [class]="selectedCategory === 'companies' ? 'py-0.5 px-5 rounded-full bg-[#03045E]  text-white font-normal text-md border border-white/10' : 'py-0.5 px-5 rounded-full bg-[#FAFAFF] text-black font-normal text-md border border-black/10 hover:bg-[#d7d7dc]'"
+    >
+      Companies
+    </button>
+  </div>
+  <div class="flex flex-row overflow-auto gap-6 py-1 scrollbar-thin rounded-">
+    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
+    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
+    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
+    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
+    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
+  </div>
+</div>

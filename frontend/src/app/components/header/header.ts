@@ -1,4 +1,4 @@
-import { Component, signal, OnInit, OnDestroy, PLATFORM_ID, Inject } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, PLATFORM_ID, Inject, Output, EventEmitter } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
@@ -13,6 +13,7 @@ import { TokenService } from '../../services/token';
   styleUrl: './header.css',
 })
 export class Header implements OnInit, OnDestroy {
+  @Output() searchQueryChange = new EventEmitter<string>();
   searchQuery = '';
   isLoggedIn = signal(false);
   isOnAuthPage = signal(false);
