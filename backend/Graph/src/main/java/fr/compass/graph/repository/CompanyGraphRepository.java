@@ -2,7 +2,7 @@ package fr.compass.graph.repository;
 
 import fr.compass.graph.dto.CompanyRequest;
 import fr.compass.graph.dto.CompanyResponse;
-import fr.compass.graph.entity.CompanyGraph;
+import fr.compass.graph.entity.Company;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
@@ -19,7 +19,7 @@ public class CompanyGraphRepository {
     SessionFactory sessionFactory;
 
     public CompanyResponse create(CompanyRequest request) {
-        CompanyGraph company = new CompanyGraph();
+        Company company = new Company();
         company.setName(request.getName());
         sessionFactory.openSession().save(company);
         return toResponse(company);
@@ -27,20 +27,20 @@ public class CompanyGraphRepository {
 
     public Collection<CompanyResponse> findAll() {
         List<CompanyResponse> responses = new ArrayList<>();
-        for (CompanyGraph company : sessionFactory.openSession().loadAll(CompanyGraph.class)) {
+        for (Company company : sessionFactory.openSession().loadAll(Company.class)) {
             responses.add(toResponse(company));
         }
         return responses;
     }
 
     public CompanyResponse findById(Long id) {
-        CompanyGraph company = sessionFactory.openSession().load(CompanyGraph.class, id);
+        Company company = sessionFactory.openSession().load(Company.class, id);
         if (company == null) throw new WebApplicationException("Company not found", 404);
         return toResponse(company);
     }
 
     public CompanyResponse updateStats(Long id, Float ratingAvg, Integer reviewCount) {
-        CompanyGraph company = sessionFactory.openSession().load(CompanyGraph.class, id);
+        Company company = sessionFactory.openSession().load(Company.class, id);
         if (company == null) throw new WebApplicationException("Company not found", 404);
         if (ratingAvg != null) company.setRatingAvg(ratingAvg);
         if (reviewCount != null) company.setReviewCount(reviewCount);
@@ -48,7 +48,7 @@ public class CompanyGraphRepository {
         return toResponse(company);
     }
 
-    private CompanyResponse toResponse(CompanyGraph company) {
+    private CompanyResponse toResponse(Company company) {
         return CompanyResponse.builder()
                 .id(company.getId())
                 .name(company.getName())

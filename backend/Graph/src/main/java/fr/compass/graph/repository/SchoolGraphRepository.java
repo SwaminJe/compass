@@ -2,7 +2,7 @@ package fr.compass.graph.repository;
 
 import fr.compass.graph.dto.SchoolRequest;
 import fr.compass.graph.dto.SchoolResponse;
-import fr.compass.graph.entity.SchoolGraph;
+import fr.compass.graph.entity.School;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
@@ -19,7 +19,7 @@ public class SchoolGraphRepository {
     SessionFactory sessionFactory;
 
     public SchoolResponse create(SchoolRequest request) {
-        SchoolGraph school = new SchoolGraph();
+        School school = new School();
         school.setName(request.getName());
         sessionFactory.openSession().save(school);
         return toResponse(school);
@@ -27,20 +27,20 @@ public class SchoolGraphRepository {
 
     public Collection<SchoolResponse> findAll() {
         List<SchoolResponse> responses = new ArrayList<>();
-        for (SchoolGraph school : sessionFactory.openSession().loadAll(SchoolGraph.class)) {
+        for (School school : sessionFactory.openSession().loadAll(School.class)) {
             responses.add(toResponse(school));
         }
         return responses;
     }
 
     public SchoolResponse findById(Long id) {
-        SchoolGraph school = sessionFactory.openSession().load(SchoolGraph.class, id);
+        School school = sessionFactory.openSession().load(School.class, id);
         if (school == null) throw new WebApplicationException("School not found", 404);
         return toResponse(school);
     }
 
     public SchoolResponse updateStats(Long id, Float ratingAvg, Integer reviewCount) {
-        SchoolGraph school = sessionFactory.openSession().load(SchoolGraph.class, id);
+        School school = sessionFactory.openSession().load(School.class, id);
         if (school == null) throw new WebApplicationException("School not found", 404);
         if (ratingAvg != null) school.setRatingAvg(ratingAvg);
         if (reviewCount != null) school.setReviewCount(reviewCount);
@@ -48,7 +48,7 @@ public class SchoolGraphRepository {
         return toResponse(school);
     }
 
-    private SchoolResponse toResponse(SchoolGraph school) {
+    private SchoolResponse toResponse(School school) {
         return SchoolResponse.builder()
                 .id(school.getId())
                 .name(school.getName())

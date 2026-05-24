@@ -11,10 +11,10 @@ public class SendsInterns {
     private Long id;
 
     @StartNode
-    private SchoolGraph school;
+    private School school;
 
     @EndNode
-    private CompanyGraph company;
+    private Company company;
 
     private Integer weight;
 }
