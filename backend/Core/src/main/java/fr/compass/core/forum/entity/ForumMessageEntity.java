@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Data
@@ -41,8 +41,11 @@ public class ForumMessageEntity extends PanacheEntityBase {
     @Column(name = "status", nullable = false)
     private MessageStatus status = MessageStatus.pending;
 
+    @Column(name = "anonymous")
+    private Boolean anonymous;
+
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDate createdAt = LocalDate.now();
 
     public enum MessageStatus {
         pending, visible, hidden

@@ -171,7 +171,8 @@ CREATE TABLE forum_messages (
    report_count    INT                  NOT NULL DEFAULT 0,
    ai_confidence   FLOAT                CHECK (ai_confidence BETWEEN 0 AND 100),
    status          forum_message_status NOT NULL DEFAULT 'pending',
-   created_at      TIMESTAMP            NOT NULL DEFAULT NOW()
+   created_at      TIMESTAMP            NOT NULL DEFAULT NOW(),
+   anonymous       BOOLEAN              NOT NULL DEFAULT FALSE
 );
 
 CREATE UNIQUE INDEX idx_forum_first_message

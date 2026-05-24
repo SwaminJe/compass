@@ -10,6 +10,10 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class ForumMessageRepository implements PanacheRepositoryBase<ForumMessageEntity, UUID> {
+    public List<ForumMessageEntity> findByUserId(String uuid) {
+        return list("userId = ?1 ORDER BY createdAt ASC", uuid);
+    }
+
     public List<ForumMessageEntity> findByThreadId(UUID threadId) {
         return list("thread.id = ?1 AND status = ?2 ORDER BY createdAt ASC", threadId, ForumMessageEntity.MessageStatus.visible);
     }

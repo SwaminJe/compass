@@ -82,6 +82,11 @@ Configure ces ports dans les run/debug configurations de ton IDE.
 
 ---
 
+## Documentation des APIs
+- [Core](./Core/README.md) — Profil utilisateur
+
+---
+
 ## Bases de données
 
 | Service    | Port | User    | Password      | Base    |

@@ -1,13 +1,23 @@
 package fr.compass.core.review.entity;
 
+import java.util.UUID;
+
 import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.school.entity.SchoolEntity;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
-import java.util.UUID;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -18,10 +28,6 @@ public class InternshipReview extends PanacheEntityBase {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", updatable = false, nullable = false)
     private UUID id;
-
-    @OneToOne
-    @JoinColumn(name = "review_id", nullable = false, unique = true)
-    private  ReviewEntity review;
 
     @ManyToOne
     @JoinColumn(name = "company_id", nullable = false)
@@ -56,6 +62,10 @@ public class InternshipReview extends PanacheEntityBase {
     @Enumerated(EnumType.STRING)
     @Column(name = "salary_range")
     private SalaryRange salaryRange;
+
+    @OneToOne
+    @JoinColumn(name = "review_id", nullable = false, unique = true)
+    private ReviewEntity review;
 
     public enum InternshipType {
         stage, alternance

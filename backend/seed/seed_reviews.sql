@@ -16,7 +16,7 @@ VALUES
 -- ============================================================
 
 -- EPITA
-('d0000000-0000-0000-0000-000000000001', 'uid_user_01', 'school', '2021-09-01', '2024-06-30', 4.5,
+('d0000000-0000-0000-0000-000000000001', 'TBH4fKDvjnhpAPkpZeaDoJxGEIq2', 'school', '2021-09-01', '2024-06-30', 4.5,
  'EPITA est une école vraiment sérieuse avec un excellent niveau en informatique. Les projets sont nombreux et très formateurs. La pédagogie par projets est parfois épuisante mais très efficace. Les enseignants sont globalement compétents et disponibles. Le réseau alumni est un vrai atout pour trouver des stages.',
  FALSE, 'published', NOW(), NOW()),
 ('d0000000-0000-0000-0000-000000000002', 'uid_user_02', 'school', '2021-09-01', '2024-06-30', 3.5,
@@ -38,7 +38,7 @@ VALUES
  FALSE, 'published', NOW(), NOW()),
 
 -- HEC Paris
-('d0000000-0000-0000-0000-000000000007', 'uid_user_11', 'school', '2021-09-01', '2024-06-30', 4.5,
+('d0000000-0000-0000-0000-000000000007', 'TBH4fKDvjnhpAPkpZeaDoJxGEIq2', 'school', '2021-09-01', '2024-06-30', 4.5,
  'HEC est une expérience incomparable. Le réseau alumni est phénoménal et les portes s''ouvrent naturellement. Les cours sont d''excellente qualité avec des intervenants de renom. La vie sur le campus est intense entre études et activités extra-scolaires. Le prestige de la marque HEC est indéniable sur le marché du travail.',
  FALSE, 'published', NOW(), NOW()),
 ('d0000000-0000-0000-0000-000000000008', 'uid_user_12', 'school', '2021-09-01', '2024-06-30', 4.0,
@@ -109,7 +109,7 @@ VALUES
 -- ============================================================
 
 -- EPITA → Capgemini
-('d0000000-0000-0000-0000-000000000101', 'uid_user_01', 'internship', '2023-04-01', '2023-09-30', 4.0,
+('d0000000-0000-0000-0000-000000000101', 'TBH4fKDvjnhpAPkpZeaDoJxGEIq2', 'internship', '2023-04-01', '2023-09-30', 4.0,
  'Stage de fin d''études chez Capgemini dans l''équipe data engineering. Les missions étaient variées et techniques. L''encadrement était professionnel et bienveillant. L''ambiance dans l''équipe était excellente. Bonne introduction au monde du conseil IT. Je recommande Capgemini pour un premier stage en sortie d''école.',
  FALSE, 'published', NOW(), NOW()),
 ('d0000000-0000-0000-0000-000000000102', 'uid_user_02', 'internship', '2023-04-01', '2023-09-30', 3.5,
@@ -128,7 +128,7 @@ VALUES
  FALSE, 'published', NOW(), NOW()),
 
 -- EPITA → Orange
-('d0000000-0000-0000-0000-000000000106', 'uid_user_01', 'internship', '2022-06-01', '2022-08-31', 3.5,
+('d0000000-0000-0000-0000-000000000106', 'TBH4fKDvjnhpAPkpZeaDoJxGEIq2', 'internship', '2022-06-01', '2022-08-31', 3.5,
  'Stage de 3 mois chez Orange dans l''équipe infrastructure réseau. Mission intéressante mais trop courte pour vraiment s''impliquer. L''équipe était accueillante. L''environnement grand groupe peut être pesant pour quelqu''un habitué au rythme école. Bonne découverte du secteur télécom.',
  FALSE, 'published', NOW(), NOW()),
 
@@ -196,7 +196,7 @@ VALUES
 -- ============================================================
 
 -- HEC → BNP Paribas
-('d0000000-0000-0000-0000-000000000120', 'uid_user_11', 'internship', '2023-04-01', '2023-09-30', 4.5,
+('d0000000-0000-0000-0000-000000000120', 'TBH4fKDvjnhpAPkpZeaDoJxGEIq2', 'internship', '2023-04-01', '2023-09-30', 4.5,
  'Stage de 6 mois chez BNP Paribas en corporate finance. Les missions sont très techniques et formatrices. L''environnement est exigeant mais c''est ce qu''on attend d''un stage en banque d''investissement. Les collègues sont brillants et le réseau constitué est précieux. Indispensable pour une carrière en finance.',
  FALSE, 'published', NOW(), NOW()),
 ('d0000000-0000-0000-0000-000000000121', 'uid_user_12', 'internship', '2023-04-01', '2023-09-30', 4.0,
@@ -217,7 +217,7 @@ VALUES
  FALSE, 'published', NOW(), NOW()),
 
 -- HEC → L'Oréal
-('d0000000-0000-0000-0000-000000000125', 'uid_user_11', 'internship', '2022-06-01', '2022-08-31', 4.5,
+('d0000000-0000-0000-0000-000000000125', 'TBH4fKDvjnhpAPkpZeaDoJxGEIq2', 'internship', '2022-06-01', '2022-08-31', 4.5,
  'Stage chez L''Oréal en stratégie marketing. Missions très enrichissantes avec une vraie exposition internationale. L''entreprise est très bien organisée et les stagiaires sont bien intégrés. La culture d''entreprise est positive. Excellente expérience pour comprendre le marketing dans un groupe mondial.',
  FALSE, 'published', NOW(), NOW()),
 

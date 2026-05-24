@@ -1,0 +1,136 @@
+package fr.compass.core.user.service;
+
+import fr.compass.core.forum.entity.ForumMessageEntity;
+import fr.compass.core.forum.repository.ForumMessageRepository;
+import fr.compass.core.review.entity.ReviewEntity;
+import fr.compass.core.review.repository.ReviewRepository;
+import fr.compass.core.user.dto.*;
+import fr.compass.core.user.entity.UserCompanyEntity;
+import fr.compass.core.user.entity.UserSchoolEntity;
+import fr.compass.core.user.repository.UserCompanyRepository;
+import fr.compass.core.user.repository.UserSchoolRepository;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.WebApplicationException;
+
+import java.util.List;
+import java.util.UUID;
+
+@ApplicationScoped
+public class ProfileService {
+    @Inject
+    ReviewRepository reviewRepository;
+
+    @Inject
+    ForumMessageRepository forumMessageRepository;
+
+    @Inject
+    UserCompanyRepository userCompanyRepository;
+
+    @Inject
+    UserSchoolRepository userSchoolRepository;
+
+   @Transactional
+    public ProfileResponse getProfile(String uid, boolean isOwner) {
+
+        List<UserSchoolEntity> userSchools = userSchoolRepository.findByUserId(uid);
+        List<UserSchoolResponse> schools = userSchools.stream()
+                .map(school -> UserSchoolResponse.builder()
+                        .schoolId(school.getId().getSchoolId())
+                        .schoolName(school.getSchool().getName())
+                        .dateStart(school.getDateStart())
+                        .dateEnd(school.getDateEnd())
+                        .build()).toList();
+
+        List<UserCompanyEntity> userCompanies = userCompanyRepository.findByUserId(uid);
+        List<UserCompanyResponse> companies = userCompanies.stream()
+                .map(company -> UserCompanyResponse.builder()
+                        .companyId(company.getId().getCompanyId())
+                        .companyName(company.getCompany().getName())
+                        .dateStart(company.getDateStart())
+                        .dateEnd(company.getDateEnd())
+                        .build()).toList();
+
+        List<ReviewEntity>  userReviews = reviewRepository.findByUserId(uid);
+        List<ProfileReviewResponse> reviews = userReviews.stream()
+                .filter(review -> isOwner ||
+                        (review.getStatus() == ReviewEntity.ReviewStatus.published && !review.getAnonymous()))
+                .map(review -> ProfileReviewResponse.builder()
+                        .id(review.getId())
+                        .type(review.getType())
+                        .dateStart(review.getDateStart())
+                        .dateEnd(review.getDateEnd())
+                        .ratingGlobal(review.getRatingGlobal())
+                        .content(review.getContent())
+                        .anonymous(review.getAnonymous())
+                        .status(isOwner ? review.getStatus() : null)
+                        .rejectionReason(review.getRejectionReason())
+                        .entityName(review.getType() == ReviewEntity.ReviewType.school ? reviewRepository.getSchoolReview(review.getId()).getSchool().getName() : reviewRepository.getInternshipReview(review.getId()).getCompany().getName())
+                        .build()).toList();
+
+        List<ForumMessageEntity> userMessages = forumMessageRepository.findByUserId(uid);
+        List<ProfileMessageResponse> messages = userMessages.stream()
+                .filter(review -> isOwner ||
+                        (review.getStatus() == ForumMessageEntity.MessageStatus.visible && !review.getAnonymous()))
+                .map(message -> ProfileMessageResponse.builder()
+                        .id(message.getId())
+                        .content(message.getContent())
+                        .threadTitle(message.getThread().getTitle())
+                        .status(isOwner ? message.getStatus() : null)
+                        .anonymous(message.getAnonymous())
+                        .createdAt(message.getCreatedAt())
+                        .entityName(message.getThread().getSchool() == null ? message.getThread().getCompany().getName() : message.getThread().getSchool().getName())
+                        .build()).toList();
+
+        return ProfileResponse.builder().uid(uid).schools(schools).companies(companies).reviews(reviews).messages(messages).build();
+    }
+
+    @Transactional
+    public void toggleReviewAnonymous(String uid, UUID reviewId) {
+        ReviewEntity review = reviewRepository.findById(reviewId);
+        if (review == null) {
+            throw new WebApplicationException("Review not found", 404);
+        }
+        if (!review.getUserId().equals(uid)) {
+            throw new WebApplicationException("Forbidden", 403);
+        }
+        review.setAnonymous(!review.getAnonymous());
+    }
+
+    @Transactional
+    public void deleteReview(String uid, UUID reviewId) {
+       ReviewEntity review = reviewRepository.findById(reviewId);
+       if (review == null) {
+           throw new WebApplicationException("Review not found", 404);
+       }
+       if (!review.getUserId().equals(uid)) {
+           throw  new WebApplicationException("Forbidden",403);
+       }
+       review.delete();
+    }
+
+    @Transactional
+    public void toggleMessageAnonymous(String uid, UUID messageId) {
+       ForumMessageEntity message = forumMessageRepository.findById(messageId);
+       if (message == null) {
+           throw new WebApplicationException("Message not found", 404);
+       }
+       if (!message.getUserId().equals(uid)) {
+           throw new WebApplicationException("Forbidden", 403);
+       }
+       message.setAnonymous(!message.getAnonymous());
+    }
+
+    @Transactional
+    public void deleteMessage(String uid, UUID messageId) {
+       ForumMessageEntity message = forumMessageRepository.findById(messageId);
+       if (message == null) {
+           throw new WebApplicationException("Review not found", 404);
+       }
+       if (!message.getUserId().equals(uid)) {
+           throw new WebApplicationException("Forbidden", 403);
+       }
+       message.delete();
+    }
+}

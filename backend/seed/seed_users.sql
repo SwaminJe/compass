@@ -8,7 +8,7 @@ INSERT INTO users (id, firebase_uid, username, email, role, created_at, updated_
 VALUES
 
 -- EPITA (école 1)
-('c0000000-0000-0000-0000-000000000001', 'uid_user_01', 'alex_dupont', 'alex.dupont@epita.fr', 'user', NOW(), NOW()),
+('c0000000-0000-0000-0000-000000000001', 'TBH4fKDvjnhpAPkpZeaDoJxGEIq2', 'alex_dupont', 'alex.dupont@epita.fr', 'user', NOW(), NOW()),
 ('c0000000-0000-0000-0000-000000000002', 'uid_user_02', 'marie_leroy', 'marie.leroy@epita.fr', 'user', NOW(), NOW()),
 ('c0000000-0000-0000-0000-000000000003', 'uid_user_03', 'thomas_martin', 'thomas.martin@epita.fr', 'user', NOW(),
  NOW()),
@@ -27,7 +27,6 @@ VALUES
  NOW()),
 
 -- HEC Paris (école 3)
-('c0000000-0000-0000-0000-000000000011', 'uid_user_11', 'sophie_david', 'sophie.david@hec.edu', 'user', NOW(), NOW()),
 ('c0000000-0000-0000-0000-000000000012', 'uid_user_12', 'pierre_bertrand', 'pierre.bertrand@hec.edu', 'user', NOW(),
  NOW()),
 ('c0000000-0000-0000-0000-000000000013', 'uid_user_13', 'clara_roux', 'clara.roux@hec.edu', 'user', NOW(), NOW()),
