@@ -13,6 +13,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.WebApplicationException;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.UserRecord;
 
 import java.util.List;
 import java.util.UUID;
@@ -34,11 +36,20 @@ public class ProfileService {
    @Transactional
     public ProfileResponse getProfile(String uid, boolean isOwner) {
 
+       String displayName = null;
+       try {
+           UserRecord userRecord = FirebaseAuth.getInstance().getUser(uid);
+           displayName = userRecord.getDisplayName();
+       } catch (Exception e) {
+       }
+
         List<UserSchoolEntity> userSchools = userSchoolRepository.findByUserId(uid);
         List<UserSchoolResponse> schools = userSchools.stream()
                 .map(school -> UserSchoolResponse.builder()
                         .schoolId(school.getId().getSchoolId())
                         .schoolName(school.getSchool().getName())
+                        .description(school.getSchool().getDescription())
+                        .domains(school.getSchool().getDomains())
                         .dateStart(school.getDateStart())
                         .dateEnd(school.getDateEnd())
                         .build()).toList();
@@ -48,6 +59,8 @@ public class ProfileService {
                 .map(company -> UserCompanyResponse.builder()
                         .companyId(company.getId().getCompanyId())
                         .companyName(company.getCompany().getName())
+                        .description(company.getCompany().getDescription())
+                        .sector(company.getCompany().getSector())
                         .dateStart(company.getDateStart())
                         .dateEnd(company.getDateEnd())
                         .build()).toList();
@@ -83,7 +96,7 @@ public class ProfileService {
                         .entityName(message.getThread().getSchool() == null ? message.getThread().getCompany().getName() : message.getThread().getSchool().getName())
                         .build()).toList();
 
-        return ProfileResponse.builder().uid(uid).schools(schools).companies(companies).reviews(reviews).messages(messages).build();
+        return ProfileResponse.builder().uid(uid).displayName(displayName).schools(schools).companies(companies).reviews(reviews).messages(messages).build();
     }
 
     @Transactional

@@ -36,6 +36,18 @@ public class CompanyEntity extends PanacheEntityBase {
     @Column(name = "rating_avg", nullable = false)
     private Float ratingAvg = 0f;
 
+    @Column(name = "review_count", nullable = false)
+    private Integer reviewCount = 0;
+
+    @Column(name = "rating_atmosphere_avg")
+    private Float ratingAtmosphereAvg;
+
+    @Column(name = "rating_supervision_avg")
+    private Float ratingSupervisionAvg;
+
+    @Column(name = "rating_tasks_avg")
+    private Float ratingTasksAvg;
+
     @Column(name = "validated", nullable = false)
     private Boolean validated = false;
 
@@ -44,4 +56,7 @@ public class CompanyEntity extends PanacheEntityBase {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "key_points", columnDefinition = "TEXT[]")
+    private String[] keyPoints;
 }

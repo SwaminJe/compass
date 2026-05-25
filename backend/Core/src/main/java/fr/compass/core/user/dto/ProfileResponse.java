@@ -10,6 +10,7 @@ import java.util.UUID;
 @Builder
 public class ProfileResponse {
     private String uid;
+    private String displayName;
     private List<UserSchoolResponse> schools;
     private List<UserCompanyResponse> companies;
     private List<ProfileReviewResponse> reviews;

@@ -36,6 +36,24 @@ public class SchoolEntity extends PanacheEntityBase {
     @Column(name = "review_count", nullable = false)
     private Integer reviewCount = 0;
 
+    @Column(name = "rating_courses_avg")
+    private Float ratingCoursesAvg;
+
+    @Column(name = "rating_job_market_avg")
+    private Float ratingJobMarketAvg;
+
+    @Column(name = "rating_teaching_avg")
+    private Float ratingTeachingAvg;
+
+    @Column(name = "rating_workload_avg")
+    private Float ratingWorkloadAvg;
+
+    @Column(name = "rating_faculty_avg")
+    private Float ratingFacultyAvg;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "key_points", columnDefinition = "TEXT[]")
+    private String[] keyPoints;
 }

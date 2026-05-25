@@ -8,7 +8,7 @@ INSERT INTO users (id, firebase_uid, username, email, role, created_at, updated_
 VALUES
 
 -- EPITA (école 1)
-('c0000000-0000-0000-0000-000000000001', 'TBH4fKDvjnhpAPkpZeaDoJxGEIq2', 'alex_dupont', 'alex.dupont@epita.fr', 'user', NOW(), NOW()),
+('c0000000-0000-0000-0000-000000000001', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'alex_dupont', 'alex.dupont@epita.fr', 'user', NOW(), NOW()),
 ('c0000000-0000-0000-0000-000000000002', 'uid_user_02', 'marie_leroy', 'marie.leroy@epita.fr', 'user', NOW(), NOW()),
 ('c0000000-0000-0000-0000-000000000003', 'uid_user_03', 'thomas_martin', 'thomas.martin@epita.fr', 'user', NOW(),
  NOW()),

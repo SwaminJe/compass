@@ -34,8 +34,14 @@ CREATE TABLE schools (
     city            VARCHAR(100) NOT NULL,
     domains         TEXT[]       NOT NULL DEFAULT '{}',
     description     TEXT,
+    key_points TEXT[] NOT NULL DEFAULT '{}',
     rating_avg      FLOAT        NOT NULL DEFAULT 0 CHECK (rating_avg BETWEEN 0 AND 5),
     review_count    INT          NOT NULL DEFAULT 0,
+    rating_courses_avg FLOAT DEFAULT 0,
+    rating_job_market_avg FLOAT DEFAULT 0,
+    rating_teaching_avg FLOAT DEFAULT 0,
+    rating_workload_avg FLOAT DEFAULT 0,
+    rating_faculty_avg FLOAT DEFAULT 0,
     created_at      TIMESTAMP    NOT NULL DEFAULT NOW()
 );
 
@@ -50,8 +56,12 @@ CREATE TABLE companies (
     sector          VARCHAR(100),
     siren           VARCHAR(14)  UNIQUE,
     description     TEXT,
+    key_points TEXT[] NOT NULL DEFAULT '{}',
     rating_avg      FLOAT        NOT NULL DEFAULT 0 CHECK (rating_avg BETWEEN 0 AND 5),
     review_count    INT          NOT NULL DEFAULT 0,
+    rating_atmosphere_avg FLOAT DEFAULT 0,
+    rating_supervision_avg FLOAT DEFAULT 0,
+    rating_tasks_avg FLOAT DEFAULT 0,
     validated       BOOLEAN      NOT NULL DEFAULT FALSE,
     proposed_by     VARCHAR(128),
     created_at      TIMESTAMP    NOT NULL DEFAULT NOW()

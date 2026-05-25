@@ -8,9 +8,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
-import org.eclipse.microprofile.openapi.annotations.media.Content;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
-import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 
 import java.util.UUID;
 
@@ -39,9 +36,6 @@ public class ProfileResource {
             }
         }
         boolean isOwner = uid.equals(callerUid);
-        System.out.println(authHeader);
-        System.out.println(uid);
-        System.out.println(callerUid);
         return profileService.getProfile(uid, isOwner);
     }
 
@@ -81,7 +75,8 @@ public class ProfileResource {
     public Response toggleMessageAnonymous(
             @PathParam("uid") String uid,
             @PathParam("messageId") UUID messageId,
-            @HeaderParam("X-User-Uid") String callerUid) {
+            @HeaderParam("Authorization") String authHeader) {
+        String callerUid = authService.verifyToken(authHeader);
         if (!uid.equals(callerUid)) {
             return Response.status(403).entity("{\"error\":\"Forbidden\"}").build();
         }
@@ -95,7 +90,8 @@ public class ProfileResource {
     public Response deleteMessage(
             @PathParam("uid") String uid,
             @PathParam("messageId") UUID messageId,
-            @HeaderParam("X-User-Uid") String callerUid) {
+            @HeaderParam("Authorization") String authHeader) {
+        String callerUid = authService.verifyToken(authHeader);
         if (!uid.equals(callerUid)) {
             return Response.status(403).entity("{\"error\":\"Forbidden\"}").build();
         }
