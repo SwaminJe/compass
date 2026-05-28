@@ -152,7 +152,7 @@ class ProfileServiceTest {
         message.setStatus(status);
         message.setAnonymous(anonymous);
         message.setThread(thread);
-        message.setCreatedAt(LocalDate.now());
+        message.setCreatedAt(LocalDateTime.now());
         return message;
     }
 

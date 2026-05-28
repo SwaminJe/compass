@@ -4,7 +4,7 @@ import fr.compass.core.forum.entity.ForumMessageEntity;
 import lombok.Builder;
 import lombok.Data;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -19,5 +19,5 @@ public class ProfileMessageResponse {
 
     private String entityName;
 
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
 }

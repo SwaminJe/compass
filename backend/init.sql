@@ -3,6 +3,7 @@
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- ============================================================
 -- ENUM TYPES
@@ -224,6 +225,59 @@ CREATE TABLE reports (
 );
 
 -- ============================================================
+-- GLOBAL SEARCH VIEW CREATION
+-- ============================================================
+-- This view unifies schools and companies into a single dataset
+-- to enable seamless global pagination and filtering.
+DROP TABLE IF EXISTS public.global_search_view CASCADE;
+DROP VIEW IF EXISTS public.global_search_view CASCADE;
+
+CREATE OR REPLACE VIEW global_search_view AS
+SELECT
+    id,
+    name,
+    city,
+    description,
+    domains as tags,
+    rating_avg,
+    review_count,
+    'SCHOOL' as type,
+    -- School-specific ratings (company-specific columns will be NULL)
+    rating_courses_avg,
+    rating_job_market_avg,
+    rating_teaching_avg,
+    rating_workload_avg,
+    rating_faculty_avg,
+    -- Company-specific columns set to NULL for schools
+    NULL::FLOAT as rating_atmosphere_avg,
+    NULL::FLOAT as rating_supervision_avg,
+    NULL::FLOAT as rating_tasks_avg
+FROM schools
+
+UNION ALL
+
+SELECT
+    id,
+    name,
+    city,
+    description,
+    ARRAY[sector] as tags, -- Wraps the single sector into an array to match schools' domains
+    rating_avg,
+    review_count,
+    'COMPANY' as type,
+    -- School-specific columns set to NULL for companies
+    NULL::FLOAT as rating_courses_avg,
+    NULL::FLOAT as rating_job_market_avg,
+    NULL::FLOAT as rating_teaching_avg,
+    NULL::FLOAT as rating_workload_avg,
+    NULL::FLOAT as rating_faculty_avg,
+    -- Company-specific ratings
+    rating_atmosphere_avg,
+    rating_supervision_avg,
+    rating_tasks_avg
+FROM companies;
+
+-- ============================================================
 -- INDEXES
 -- ============================================================
 
@@ -237,3 +291,36 @@ CREATE INDEX idx_forum_messages_thread  ON forum_messages (thread_id);
 CREATE INDEX idx_likes_user             ON likes (user_id);
 CREATE INDEX idx_reports_review         ON reports (review_id);
 CREATE INDEX idx_reports_message        ON reports (message_id);
+
+-- ============================================================
+-- TEXTUAL AND GEOGRAPHIC SEARCH INDEXES
+-- ============================================================
+-- GIN Trigram indexes allow fast partial text matching (e.g., LIKE '%keyword%')
+CREATE INDEX idx_schools_name_trgm   ON schools USING gin (name gin_trgm_ops);
+CREATE INDEX idx_schools_city        ON schools (city);
+-- GIN index allows PostgreSQL to search instantly inside the TEXT[] array
+CREATE INDEX idx_schools_domains_gin ON schools USING gin (domains);
+
+CREATE INDEX idx_companies_name_trgm ON companies USING gin (name gin_trgm_ops);
+CREATE INDEX idx_companies_city      ON companies (city);
+CREATE INDEX idx_companies_sector    ON companies (sector);
+
+-- ============================================================
+-- RATINGS INDEXES (SCHOOLS)
+-- ============================================================
+-- B-Tree indexes optimized for sorting and range filtering (exact, min/max, >, <)
+-- Ordered by DESC because users typically want to see the highest ratings first.
+CREATE INDEX idx_schools_rating_avg        ON schools (rating_avg DESC);
+CREATE INDEX idx_schools_rating_courses    ON schools (rating_courses_avg DESC);
+CREATE INDEX idx_schools_rating_job_market ON schools (rating_job_market_avg DESC);
+CREATE INDEX idx_schools_rating_teaching   ON schools (rating_teaching_avg DESC);
+CREATE INDEX idx_schools_rating_workload   ON schools (rating_workload_avg DESC);
+CREATE INDEX idx_schools_rating_faculty    ON schools (rating_faculty_avg DESC);
+
+-- ============================================================
+-- RATINGS INDEXES (COMPANIES)
+-- ============================================================
+CREATE INDEX idx_companies_rating_avg         ON companies (rating_avg DESC);
+CREATE INDEX idx_companies_rating_atmosphere  ON companies (rating_atmosphere_avg DESC);
+CREATE INDEX idx_companies_rating_supervision ON companies (rating_supervision_avg DESC);
+CREATE INDEX idx_companies_rating_tasks       ON companies (rating_tasks_avg DESC);

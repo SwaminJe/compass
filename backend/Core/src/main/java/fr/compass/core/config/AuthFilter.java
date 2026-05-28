@@ -13,6 +13,10 @@ public class AuthFilter implements ContainerRequestFilter {
             "/schools", "/companies", "/forum", "/profile"
     };
 
+    private static final String[] PUBLIC_POST = {
+            "/search"
+    };
+
     @Override
     public void filter(ContainerRequestContext ctx) {
         String method = ctx.getMethod();
@@ -34,8 +38,10 @@ public class AuthFilter implements ContainerRequestFilter {
     }
 
     private boolean isPublic(String method, String path) {
-        if (!method.equals("GET")) return false;
         for (String prefix : PUBLIC_GET) {
+            if (path.startsWith(prefix)) return true;
+        }
+        for (String prefix : PUBLIC_POST) {
             if (path.startsWith(prefix)) return true;
         }
         return false;
