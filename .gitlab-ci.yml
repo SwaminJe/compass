@@ -1,0 +1,39 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|qa)$/'
+      when: always
+
+stages:
+  - build
+  - test
+
+backend-build:
+  stage: build
+  image: maven:3.9.16-eclipse-temurin-21
+  script:
+    - echo "Trying to build the back-end application..."
+    - cd backend
+    - mvn clean package -DskipTests && echo "✅ Back-end build successful!" || (echo "❌ Back-end build failed!" && exit 1)
+
+front-build:
+  stage: build
+  image: node:20-alpine
+  script:
+    - echo "Trying to build the front-end application..."
+    - cd frontend
+    - npm ci
+    - npm run build && echo "✅ Front-end build successful!" || (echo "❌ Front-end build failed!" && exit 1)
+
+mr-title-check:
+  stage: test
+  script:
+    - echo "Checking MR title..."
+    - echo "MR TITLE = '$CI_MERGE_REQUEST_TITLE'"
+    - |
+      echo "$CI_MERGE_REQUEST_TITLE" | grep -Eq '^(feat|fix|chore|hotfix)\((\*|front|back|db|tests|ci)\): .+$' \
+      || (echo "❌ Invalid MR title" && exit 1)
+  allow_failure: true
