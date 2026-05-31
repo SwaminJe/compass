@@ -7,13 +7,13 @@ import jakarta.ws.rs.WebApplicationException;
 @ApplicationScoped
 public class AuthService {
 
-    public void verifyToken(String authHeader) {
+    public String verifyToken(String authHeader) {
         try {
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 throw new WebApplicationException("Missing token", 401);
             }
             String token = authHeader.substring(7);
-            FirebaseAuth.getInstance().verifyIdToken(token).getUid();
+            return FirebaseAuth.getInstance().verifyIdToken(token).getUid();
         } catch (WebApplicationException e) {
             throw e;
         } catch (Exception e) {
