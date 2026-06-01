@@ -30,10 +30,24 @@ export class TokenService {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem('token');
       localStorage.removeItem('refreshToken');
+      localStorage.removeItem('uid');
     }
   }
 
   isLoggedIn(): boolean {
     return !!this.getToken();
+  }
+
+  setUid(uid: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('uid', uid);
+    }
+  }
+
+  getUid(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem('uid');
+    }
+    return null;
   }
 }

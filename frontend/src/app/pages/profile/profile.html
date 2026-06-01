@@ -1,0 +1,49 @@
+<app-header />
+<div class="profile-page">
+  @if (!profile() && !error()) {
+    <p class="state-msg">Chargement...</p>
+  }
+  @if (error()) {
+    <p class="state-msg error">Impossible de charger ce profil.</p>
+  }
+  @if (profile()) {
+    <app-profile-header
+      [displayName]="profile()!.displayName"
+      [schools]="profile()!.schools"
+      [companies]="profile()!.companies"
+    >
+    </app-profile-header>
+    <app-timeline-section title="Écoles" [items]="profile()!.schools" type="school">
+    </app-timeline-section>
+    <app-timeline-section
+      title="Stages & alternances"
+      [items]="profile()!.companies"
+      type="company"
+    >
+    </app-timeline-section>
+    <section class="section">
+      <h2 class="section-title">Avis</h2>
+      @for (review of profile()!.reviews; track review.id) {
+        <app-review-card
+          [review]="review"
+          [isOwner]="isOwner()"
+          (toggleAnonymous)="onToggleReviewAnonymous($event)"
+          (delete)="onDeleteReview($event)"
+        >
+        </app-review-card>
+      }
+    </section>
+    <section class="section">
+      <h2 class="section-title">Messages forum</h2>
+      @for (message of profile()!.messages; track message.id) {
+        <app-forum-card
+          [message]="message"
+          [isOwner]="isOwner()"
+          (toggleAnonymous)="onToggleMessageAnonymous($event)"
+          (delete)="onDeleteMessage($event)"
+        >
+        </app-forum-card>
+      }
+    </section>
+  }
+</div>

@@ -1,0 +1,51 @@
+<div class="review-card" [class.dimmed]="review.status === 'pending'">
+  <div class="card-top">
+    <div>
+      <div class="card-name">
+        {{ review.entityName }}
+        @if (review.anonymous) {
+          <span class="badge-anon">anonyme</span>
+        }
+      </div>
+      <div class="card-sub">{{ typeLabel }} : {{ review.dateStart }} - {{ review.dateEnd }}</div>
+    </div>
+
+    <div class="card-right">
+      @if (isOwner && review.status) {
+        <span class="badge" [class]="'badge-' + review.status">{{ statusLabel }}</span>
+      }
+      <div class="stars">
+        @for (star of stars; track $index) {
+          @if (star === 'full') {
+            <span class="star filled">★</span>
+          }
+          @if (star === 'half') {
+            <span class="star-half-wrap">
+              <span class="star-half-empty">★</span>
+              <span class="star-half-full">★</span>
+            </span>
+          }
+          @if (star === 'empty') {
+            <span class="star">★</span>
+          }
+        }
+        <span class="rating-val">{{ review.ratingGlobal }}</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="card-content">{{ review.content }}</p>
+
+  @if (isOwner && review.status === 'rejected' && review.rejectionReason) {
+    <div class="rejection-box">Motif : {{ review.rejectionReason }}</div>
+  }
+
+  @if (isOwner) {
+    <div class="owner-actions">
+      <button class="action-btn" (click)="onToggleAnonymous()">
+        {{ review.anonymous ? 'Rendre public' : 'Rendre anonyme' }}
+      </button>
+      <button class="action-btn danger" (click)="onDelete()">Supprimer</button>
+    </div>
+  }
+</div>

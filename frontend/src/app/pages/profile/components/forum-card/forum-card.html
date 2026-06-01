@@ -1,0 +1,38 @@
+<div class="forum-card">
+  <div class="card-top">
+    <div>
+      <div class="card-entity">
+        {{ message.entityName }}
+        @if (message.anonymous) {
+          <span class="badge-anon">anonyme</span>
+        }
+      </div>
+      <div class="card-thread">{{ message.threadTitle }}</div>
+    </div>
+
+    @if (isOwner && message.status) {
+      <span class="badge" [class]="'badge-' + message.status">{{ statusLabel }}</span>
+    }
+  </div>
+
+  <p class="card-content">{{ message.content }}</p>
+
+  @if (isOwner && message.status === 'hidden') {
+    <div class="hidden-notice">
+      Ce message n'est pas autorisé - non visible des autres utilisateurs.
+    </div>
+  }
+
+  <div class="card-footer">
+    <span class="card-date">{{ message.createdAt | date: 'dd MMM yyyy' }}</span>
+
+    @if (isOwner) {
+      <div class="owner-actions">
+        <button class="action-btn" (click)="onToggleAnonymous()">
+          {{ message.anonymous ? 'Rendre public' : 'Rendre anonyme' }}
+        </button>
+        <button class="action-btn danger" (click)="onDelete()">Supprimer</button>
+      </div>
+    }
+  </div>
+</div>

@@ -1,4 +1,13 @@
-import { Component, signal, OnInit, OnDestroy, PLATFORM_ID, Inject, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  signal,
+  OnInit,
+  OnDestroy,
+  PLATFORM_ID,
+  Inject,
+  Output,
+  EventEmitter,
+} from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
@@ -56,5 +65,12 @@ export class Header implements OnInit, OnDestroy {
 
   onHome(): void {
     this.router.navigate(['/']);
+  }
+
+  onProfile(): void {
+    const uid = this.tokenService.getUid();
+    if (uid) {
+      this.router.navigate(['/profile', uid]);
+    }
   }
 }

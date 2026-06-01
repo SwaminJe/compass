@@ -1,0 +1,17 @@
+<div class="profile-card">
+  <div class="avatar">{{ initials }}</div>
+
+  <div class="profile-info">
+    <h1 class="profile-name">{{ displayName }}</h1>
+
+    @if (currentSchool) {
+      <p class="profile-school">{{ currentSchool.schoolName }}</p>
+    }
+
+    @if (currentCompany) {
+      <p class="profile-job">
+        {{ currentCompany.companyName }}
+      </p>
+    }
+  </div>
+</div>

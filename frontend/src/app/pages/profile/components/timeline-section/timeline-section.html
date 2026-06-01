@@ -1,0 +1,29 @@
+<div class="timeline-block">
+  <h2 class="block-title">{{ title }}</h2>
+
+  <div class="timeline">
+    @for (item of timelineItems; track item.id; let last = $last) {
+      <div class="tl-item">
+        <div class="tl-dot-col">
+          <div class="tl-dot"></div>
+          @if (!last) {
+            <div class="tl-line"></div>
+          }
+        </div>
+
+        <div class="tl-body">
+          <div class="tl-header">
+            <span class="tl-name">{{ item.name }}</span>
+            <span class="tl-period">{{ item.dateStart }} - {{ item.dateEnd }}</span>
+          </div>
+          <p class="tl-desc">{{ item.description }}</p>
+          <div class="tl-tags">
+            @for (tag of item.tags; track tag) {
+              <span class="tl-tag">{{ tag }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,146 @@
+.review-card {
+  background: var(--color-surface);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+}
+
+.review-card.dimmed {
+  opacity: 0.6;
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.card-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.badge-published {
+  background: #eaf3de;
+  color: #3b6d11;
+}
+.badge-pending {
+  background: #faeeda;
+  color: #854f0b;
+}
+.badge-rejected {
+  background: #fcebeb;
+  color: #a32d2d;
+}
+
+.badge-anon {
+  font-size: 11px;
+  padding: 2px 7px;
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star {
+  color: var(--color-border);
+  font-size: 13px;
+}
+.star.filled {
+  color: #ba7517;
+}
+
+.rating-val {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-left: 4px;
+}
+
+.card-content {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.rejection-box {
+  background: #fcebeb;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--color-error);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.owner-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--color-border);
+}
+
+.action-btn {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.action-btn.danger {
+  color: var(--color-error);
+  border-color: #f7c1c1;
+}
+
+.star-half-wrap {
+  position: relative;
+  display: inline-block;
+  font-size: 13px;
+}
+
+.star-half-empty {
+  color: var(--color-border);
+}
+
+.star-half-full {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #ba7517;
+  width: 50%;
+  overflow: hidden;
+}
