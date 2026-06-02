@@ -10,7 +10,7 @@
   </div>
 
   <div class="header-center">
-    <div class="search-bar">
+    <div class="search-bar" (click)="onSearchInputFocus()">
       <svg
         class="search-icon"
         xmlns="http://www.w3.org/2000/svg"
@@ -30,7 +30,8 @@
         type="text"
         placeholder="Search..."
         [(ngModel)]="searchQuery"
-        (input)="searchQueryChange.emit(searchQuery)"
+        (focus)="onSearchInputFocus()"
+        (ngModelChange)="onSearchQueryChange()"
       />
     </div>
   </div>

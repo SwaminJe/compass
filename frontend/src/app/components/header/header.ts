@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { TokenService } from '../../services/token';
+import { SearchService, SearchType, SearchResponse } from '../../services/search';
 
 @Component({
   selector: 'app-header',
@@ -22,7 +23,8 @@ import { TokenService } from '../../services/token';
   styleUrl: './header.css',
 })
 export class Header implements OnInit, OnDestroy {
-  @Output() searchQueryChange = new EventEmitter<string>();
+  @Output() searchQueryChange = new EventEmitter<SearchResponse[]>();
+  @Output() searchFocused = new EventEmitter<void>();
   searchQuery = '';
   isLoggedIn = signal(false);
   isOnAuthPage = signal(false);
@@ -31,6 +33,7 @@ export class Header implements OnInit, OnDestroy {
   constructor(
     private tokenService: TokenService,
     private router: Router,
+    private searchService: SearchService,
     @Inject(PLATFORM_ID) private platformId: object,
   ) {}
 
@@ -47,6 +50,10 @@ export class Header implements OnInit, OnDestroy {
         this.isLoggedIn.set(this.tokenService.isLoggedIn());
       }
     });
+  }
+
+  clearSearch(): void {
+    this.searchQuery = '';
   }
 
   ngOnDestroy(): void {
@@ -71,6 +78,27 @@ export class Header implements OnInit, OnDestroy {
     const uid = this.tokenService.getUid();
     if (uid) {
       this.router.navigate(['/profile', uid]);
+    }
+  }
+
+  onSearchInputFocus(): void {
+    this.searchFocused.emit();
+  }
+
+  onSearchQueryChange(): void {
+    if (this.searchQuery.trim()) {
+      this.searchService.search(this.searchQuery, SearchType.ALL).subscribe({
+        next: (results) => {
+          console.log('Search results:', results);
+          this.searchQueryChange.emit(results);
+        },
+        error: (error) => {
+          console.error('Search error:', error);
+          this.searchQueryChange.emit([]);
+        },
+      });
+    } else {
+      this.searchQueryChange.emit([]);
     }
   }
 }

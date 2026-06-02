@@ -15,11 +15,9 @@
       Companies
     </button>
   </div>
-  <div class="flex flex-row overflow-auto gap-6 py-1 scrollbar-thin rounded-">
-    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
-    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
-    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
-    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
-    <img src="https://placehold.co/400" alt="school" class="rounded-lg" /> <!-- Placeholder image, replace with the right component -->
+  <div class="flex flex-row overflow-auto gap-6 p-1 scrollbar-thin rounded-">
+    @for (result of getFilteredResults(); track result.id) {
+      <app-entity-mini-card [entity]="result" />
+    }
   </div>
 </div>
