@@ -56,7 +56,7 @@ public class InternshipReview extends PanacheEntityBase {
     @Column(name = "rating_supervision")
     private Float ratingSupervision;
 
-    @Column(name = "rating_Tasks")
+    @Column(name = "rating_tasks")
     private Float ratingTasks;
 
     @Enumerated(EnumType.STRING)

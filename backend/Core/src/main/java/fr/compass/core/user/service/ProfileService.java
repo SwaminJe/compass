@@ -2,8 +2,12 @@ package fr.compass.core.user.service;
 
 import fr.compass.core.forum.entity.ForumMessageEntity;
 import fr.compass.core.forum.repository.ForumMessageRepository;
+import fr.compass.core.review.entity.InternshipReview;
 import fr.compass.core.review.entity.ReviewEntity;
+import fr.compass.core.review.entity.SchoolReview;
+import fr.compass.core.review.repository.IntershipReviewRepository;
 import fr.compass.core.review.repository.ReviewRepository;
+import fr.compass.core.review.repository.SchoolReviewRepository;
 import fr.compass.core.user.dto.*;
 import fr.compass.core.user.entity.UserCompanyEntity;
 import fr.compass.core.user.entity.UserSchoolEntity;
@@ -32,6 +36,12 @@ public class ProfileService {
 
     @Inject
     UserSchoolRepository userSchoolRepository;
+
+    @Inject
+    SchoolReviewRepository schoolReviewRepository;
+
+    @Inject
+    IntershipReviewRepository intershipReviewRepository;
 
    @Transactional
     public ProfileResponse getProfile(String uid, boolean isOwner) {
@@ -120,6 +130,10 @@ public class ProfileService {
        if (!review.getUserId().equals(uid)) {
            throw  new WebApplicationException("Forbidden",403);
        }
+        SchoolReview sr = schoolReviewRepository.find("review.id", reviewId).firstResult();
+       if (sr != null) sr.delete();
+        InternshipReview ir = intershipReviewRepository.find("review.id", reviewId).firstResult();
+        if (ir != null) ir.delete();
        review.delete();
     }
 
