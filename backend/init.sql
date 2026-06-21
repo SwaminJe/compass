@@ -227,8 +227,6 @@ CREATE TABLE reports (
 -- ============================================================
 -- GLOBAL SEARCH VIEW CREATION
 -- ============================================================
--- This view unifies schools and companies into a single dataset
--- to enable seamless global pagination and filtering.
 DROP TABLE IF EXISTS public.global_search_view CASCADE;
 DROP VIEW IF EXISTS public.global_search_view CASCADE;
 
@@ -242,13 +240,11 @@ SELECT
     rating_avg,
     review_count,
     'SCHOOL' as type,
-    -- School-specific ratings (company-specific columns will be NULL)
     rating_courses_avg,
     rating_job_market_avg,
     rating_teaching_avg,
     rating_workload_avg,
     rating_faculty_avg,
-    -- Company-specific columns set to NULL for schools
     NULL::FLOAT as rating_atmosphere_avg,
     NULL::FLOAT as rating_supervision_avg,
     NULL::FLOAT as rating_tasks_avg
@@ -261,17 +257,15 @@ SELECT
     name,
     city,
     description,
-    ARRAY[sector] as tags, -- Wraps the single sector into an array to match schools' domains
+    ARRAY[sector] as tags,
     rating_avg,
     review_count,
     'COMPANY' as type,
-    -- School-specific columns set to NULL for companies
     NULL::FLOAT as rating_courses_avg,
     NULL::FLOAT as rating_job_market_avg,
     NULL::FLOAT as rating_teaching_avg,
     NULL::FLOAT as rating_workload_avg,
     NULL::FLOAT as rating_faculty_avg,
-    -- Company-specific ratings
     rating_atmosphere_avg,
     rating_supervision_avg,
     rating_tasks_avg
@@ -295,12 +289,9 @@ CREATE INDEX idx_reports_message        ON reports (message_id);
 -- ============================================================
 -- TEXTUAL AND GEOGRAPHIC SEARCH INDEXES
 -- ============================================================
--- GIN Trigram indexes allow fast partial text matching (e.g., LIKE '%keyword%')
 CREATE INDEX idx_schools_name_trgm   ON schools USING gin (name gin_trgm_ops);
 CREATE INDEX idx_schools_city        ON schools (city);
--- GIN index allows PostgreSQL to search instantly inside the TEXT[] array
 CREATE INDEX idx_schools_domains_gin ON schools USING gin (domains);
-
 CREATE INDEX idx_companies_name_trgm ON companies USING gin (name gin_trgm_ops);
 CREATE INDEX idx_companies_city      ON companies (city);
 CREATE INDEX idx_companies_sector    ON companies (sector);
@@ -308,8 +299,6 @@ CREATE INDEX idx_companies_sector    ON companies (sector);
 -- ============================================================
 -- RATINGS INDEXES (SCHOOLS)
 -- ============================================================
--- B-Tree indexes optimized for sorting and range filtering (exact, min/max, >, <)
--- Ordered by DESC because users typically want to see the highest ratings first.
 CREATE INDEX idx_schools_rating_avg        ON schools (rating_avg DESC);
 CREATE INDEX idx_schools_rating_courses    ON schools (rating_courses_avg DESC);
 CREATE INDEX idx_schools_rating_job_market ON schools (rating_job_market_avg DESC);
