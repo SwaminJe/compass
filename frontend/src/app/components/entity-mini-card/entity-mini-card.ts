@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { SearchResponse } from '../../services/search';
 
 @Component({
@@ -9,4 +9,9 @@ import { SearchResponse } from '../../services/search';
 })
 export class EntityMiniCard {
   @Input() entity!: SearchResponse;
+  @Output() select = new EventEmitter<SearchResponse>();
+
+  onClick(): void {
+    this.select.emit(this.entity);
+  }
 }

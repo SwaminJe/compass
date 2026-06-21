@@ -1,18 +1,12 @@
-<div class="w-[80vw] h-full justify-center items-center flex grow p-20">
-    <pre class="mermaid">
-        {{ mermaidDefinition }}
-        <!-- flowchart TD
-            A[<a href="https://google.com">This is a test</a>]
-            B["2"]
-            C["CENTRAL"]
-            D["3"]
-            E["4"]
-            
-            A --- C
-            B --- C
-            C --- D
-            C --- E
-
-            click A "https://google.com" -->
-    </pre>
+<div class="relative w-[80vw] h-full grow overflow-hidden">
+  @if (loading()) {
+    <p class="absolute inset-0 flex items-center justify-center text-[#03045E]/60 text-lg pointer-events-none">
+      Loading graph…
+    </p>
+  } @else if (!hasGraph()) {
+    <p class="absolute inset-0 flex items-center justify-center text-[#03045E]/60 text-lg pointer-events-none">
+      Search and select a school to display its graph.
+    </p>
+  }
+  <div #graphContainer class="graph-container w-full h-full"></div>
 </div>

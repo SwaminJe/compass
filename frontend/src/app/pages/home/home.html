@@ -1,12 +1,16 @@
 <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle,#e5e7eb_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none"></div>
 @if (isSearchOpen()) {
   <div class="absolute bg-[rgba(0,0,0,0.3)] w-full h-full top-0 left-0 transition-all duration-300 ease-in-out" (click)="closeSearchContainer(); header.clearSearch()" [class]="isSearchOpen() ? 'opacity-100 z-10' : 'opacity-0 -z-1'"></div>
-  <app-search-container [searchResults]="searchResults()" (closeSearch)="closeSearchContainer(); header.clearSearch()" />
+  <app-search-container [searchResults]="searchResults()" (entitySelected)="onEntitySelected($event)" (closeSearch)="closeSearchContainer(); header.clearSearch()" />
 }
-<app-header #header (searchQueryChange)="onSearchQueryChange($event)" (searchFocused)="onSearchFocused()" />
+<app-header #header (searchQueryChange)="onSearchQueryChange($event)" (searchFocused)="onSearchFocused()" (searchSubmit)="onSearchSubmit()" />
 
 <div class="flex pt-16 w-full h-full">
     <app-filter-drawer />
     <app-icon-switch-button />
-    <app-flowchart-graph />
+    <app-flowchart-graph [center]="graphCenter()" (nodeSelected)="onNodeSelected($event)" />
 </div>
+
+@if (selectedEntity()) {
+  <app-entity-card [selection]="selectedEntity()!" (close)="closeEntityCard()" />
+}

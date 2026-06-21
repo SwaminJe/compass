@@ -1,0 +1,37 @@
+.graph-container {
+  cursor: grab;
+}
+
+.graph-container:active {
+  cursor: grabbing;
+}
+
+:host ::ng-deep .graph-svg {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+}
+
+:host ::ng-deep .node-title,
+:host ::ng-deep .school-name {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+}
+
+:host ::ng-deep .node-stars {
+  fill: #ffd166;
+}
+
+:host ::ng-deep .node-sub,
+:host ::ng-deep .school-sub {
+  font-weight: 500;
+}
+
+:host ::ng-deep .edge-label {
+  font-style: italic;
+  fill: #6b7280;
+  font-size: 0.75rem;
+}
+
+:host ::ng-deep .school-heart {
+  font-size: 1.1rem;
+}

@@ -17,7 +17,7 @@
   </div>
   <div class="flex flex-row overflow-auto gap-6 p-1 scrollbar-thin rounded-">
     @for (result of getFilteredResults(); track result.id) {
-      <app-entity-mini-card [entity]="result" />
+      <app-entity-mini-card [entity]="result" (select)="entitySelected.emit($event)" />
     }
   </div>
 </div>

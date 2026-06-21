@@ -10,6 +10,7 @@ import { SearchResponse } from '../../services/search';
 })
 export class SearchContainer {
   @Output() closeSearch = new EventEmitter<void>();
+  @Output() entitySelected = new EventEmitter<SearchResponse>();
   @Input() searchResults: SearchResponse[] = [];
   selectedCategory: 'schools' | 'companies' = 'schools';
 

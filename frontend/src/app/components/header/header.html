@@ -32,6 +32,7 @@
         [(ngModel)]="searchQuery"
         (focus)="onSearchInputFocus()"
         (ngModelChange)="onSearchQueryChange()"
+        (keydown.enter)="onSearchSubmit()"
       />
     </div>
   </div>

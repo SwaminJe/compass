@@ -25,6 +25,7 @@ import { SearchService, SearchType, SearchResponse } from '../../services/search
 export class Header implements OnInit, OnDestroy {
   @Output() searchQueryChange = new EventEmitter<SearchResponse[]>();
   @Output() searchFocused = new EventEmitter<void>();
+  @Output() searchSubmit = new EventEmitter<void>();
   searchQuery = '';
   isLoggedIn = signal(false);
   isOnAuthPage = signal(false);
@@ -83,6 +84,10 @@ export class Header implements OnInit, OnDestroy {
 
   onSearchInputFocus(): void {
     this.searchFocused.emit();
+  }
+
+  onSearchSubmit(): void {
+    this.searchSubmit.emit();
   }
 
   onSearchQueryChange(): void {
