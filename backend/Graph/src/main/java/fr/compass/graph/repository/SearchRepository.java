@@ -51,13 +51,17 @@ public class SearchRepository {
     private SearchResponse mapToResponse(Object entity, String type) {
         if (entity instanceof School s) {
             return SearchResponse.builder()
-                    .id(s.getId()).name(s.getName())
-                    .ratingAvg(s.getRatingAvg()).reviewCount(s.getReviewCount())
+                    .id(s.getId())
+                    .name(s.getName())
+                    .ratingAvg(s.getRatingAvg())
+                    .reviewCount(s.getReviewCount())
                     .type(type).build();
         } else if (entity instanceof Company c) {
             return SearchResponse.builder()
-                    .id(c.getId()).name(c.getName())
-                    .ratingAvg(c.getRatingAvg()).reviewCount(c.getReviewCount())
+                    .id(c.getId())
+                    .name(c.getName())
+                    .ratingAvg(c.getRatingAvg())
+                    .reviewCount(c.getReviewCount())
                     .type(type).build();
         }
         return null;

@@ -26,20 +26,20 @@ INSERT INTO user_companies (user_id, company_id, date_start, date_end)
 VALUES ('tr10oRInMrWTIGIl4dtHG7yQZgp1', 'b0000000-0000-0000-0000-000000000001', '2023-04-01', '2023-09-30');
 
 -- Reviews
-INSERT INTO reviews (id, user_id, type, date_start, date_end, rating_global, content, anonymous, status, created_at, updated_at)
-VALUES ('d0000000-0000-0000-0000-000000000001', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'school',
+INSERT INTO reviews (id, user_id, title, type, date_start, date_end, rating_global, content, anonymous, status, created_at, updated_at)
+VALUES ('d0000000-0000-0000-0000-000000000001', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'Une excellente formation en informatique', 'school',
         '2021-09-01', '2024-06-30', 4.5,
         'Très bonne école avec un excellent niveau en informatique et des projets très formateurs.',
         FALSE, 'published', NOW(), NOW()),
-       ('d0000000-0000-0000-0000-000000000002', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'school',
+       ('d0000000-0000-0000-0000-000000000002', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'Formation solide mais exigeante', 'school',
         '2021-09-01', '2024-06-30', 3.5,
         'Bonne formation technique mais la charge de travail est très lourde en première année.',
         TRUE, 'published', NOW(), NOW()),
-       ('d0000000-0000-0000-0000-000000000003', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'school',
+       ('d0000000-0000-0000-0000-000000000003', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'Une école qui prépare bien au monde professionnel', 'school',
         '2021-09-01', '2024-06-30', 4.0,
         'Très bonne école pour se former en informatique avec des cours pointus et des intervenants professionnels.',
         FALSE, 'pending', NOW(), NOW()),
-       ('d0000000-0000-0000-0000-000000000004', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'internship',
+       ('d0000000-0000-0000-0000-000000000004', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'Stage enrichissant en data engineering', 'internship',
         '2023-04-01', '2023-09-30', 4.0,
         'Stage de fin d''études chez Capgemini dans l''équipe data engineering avec des missions variées.',
         FALSE, 'published', NOW(), NOW());

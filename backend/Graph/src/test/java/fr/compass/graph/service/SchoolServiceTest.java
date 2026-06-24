@@ -68,7 +68,7 @@ class SchoolServiceTest {
 
     @Test
     void findByIdReturnsSchool() {
-        Long id = 1L;
+        String id = "1";
         SchoolResponse expected = new SchoolResponse();
         when(schoolRepository.findById(id)).thenReturn(expected);
 
@@ -80,7 +80,7 @@ class SchoolServiceTest {
 
     @Test
     void updateStatsReturnsSchool() {
-        Long id = 1L;
+        String id = "1";
         String header = "Bearer token";
         SchoolRequest request = mock(SchoolRequest.class);
         SchoolResponse expected = new SchoolResponse();
@@ -99,7 +99,7 @@ class SchoolServiceTest {
 
     @Test
     void updateStatsThrowsWhenAuthFails() {
-        Long id = 1L;
+        String id = "1";
         String header = "Bearer invalid";
         SchoolRequest request = new SchoolRequest();
 

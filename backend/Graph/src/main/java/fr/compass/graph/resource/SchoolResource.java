@@ -32,14 +32,14 @@ public class SchoolResource {
 
     @GET
     @Path("/{id}")
-    public SchoolResponse findById(@PathParam("id") Long id) {
+    public SchoolResponse findById(@PathParam("id") String id) {
         return schoolService.findById(id);
     }
 
     @PATCH
     @Path("/{id}/stats")
     @SecurityRequirement(name = "BearerAuth")
-    public SchoolResponse updateStats(@PathParam("id") Long id, @HeaderParam("Authorization") String authHeader, SchoolRequest request) {
+    public SchoolResponse updateStats(@PathParam("id") String id, @HeaderParam("Authorization") String authHeader, SchoolRequest request) {
         return schoolService.updateStats(id, authHeader, request);
     }
 }

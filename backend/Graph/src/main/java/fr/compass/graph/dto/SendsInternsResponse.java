@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SendsInternsResponse {
     private Long id;
-    private Long schoolId;
+    private String schoolId;
     private String schoolName;
-    private Long companyId;
+    private String companyId;
     private String companyName;
     private Integer weight;
 }

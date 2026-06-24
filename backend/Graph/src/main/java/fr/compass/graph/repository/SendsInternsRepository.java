@@ -34,7 +34,7 @@ public class SendsInternsRepository {
 
         Iterable<Map<String, Object>> existing = session.query(
                 "MATCH (s:School)-[r:SENDS_INTERNS]->(c:Company) " +
-                        "WHERE id(s) = $schoolId AND id(c) = $companyId RETURN r",
+                        "WHERE s.id = $schoolId AND c.id = $companyId RETURN r",
                 Map.of("schoolId", request.getSchoolId(), "companyId", request.getCompanyId())
         );
 
@@ -57,19 +57,19 @@ public class SendsInternsRepository {
         return toResponse(relation);
     }
 
-    public Collection<SendsInternsResponse> findByCompany(Long companyId) {
+    public Collection<SendsInternsResponse> findByCompany(String companyId) {
         Iterable<Map<String, Object>> result = sessionFactory.openSession().query(
                 "MATCH (s:School)-[r:SENDS_INTERNS]->(c:Company) " +
-                        "WHERE id(c) = $companyId RETURN s, r, c",
+                        "WHERE c.id = $companyId RETURN s, r, c",
                 Map.of("companyId", companyId)
         );
         return getSendsInternsResponses(result);
     }
 
-    public Collection<SendsInternsResponse> findBySchool(Long schoolId) {
+    public Collection<SendsInternsResponse> findBySchool(String schoolId) {
         Iterable<Map<String, Object>> result = sessionFactory.openSession().query(
                 "MATCH (s:School)-[r:SENDS_INTERNS]->(c:Company) " +
-                        "WHERE id(s) = $schoolId RETURN s, r, c",
+                        "WHERE s.id = $schoolId RETURN s, r, c",
                 Map.of("schoolId", schoolId)
         );
         return getSendsInternsResponses(result);

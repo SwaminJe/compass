@@ -22,11 +22,11 @@ public class SendsInternsService {
         return sendsInternsRepository.create(request);
     }
 
-    public Collection<SendsInternsResponse> findByCompany(Long companyId) {
+    public Collection<SendsInternsResponse> findByCompany(String companyId) {
         return sendsInternsRepository.findByCompany(companyId);
     }
 
-    public Collection<SendsInternsResponse> findBySchool(Long schoolId) {
+    public Collection<SendsInternsResponse> findBySchool(String schoolId) {
         return sendsInternsRepository.findBySchool(schoolId);
     }
 }

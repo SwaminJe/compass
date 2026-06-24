@@ -26,11 +26,11 @@ public class CompanyService {
         return companyRepository.findAll();
     }
 
-    public CompanyResponse findById(Long id) {
+    public CompanyResponse findById(String id) {
         return companyRepository.findById(id);
     }
 
-    public CompanyResponse updateStats(Long id, String authHeader, CompanyRequest request) {
+    public CompanyResponse updateStats(String id, String authHeader, CompanyRequest request) {
         authService.verifyToken(authHeader);
         return companyRepository.updateStats(id, request.getRatingAvg(), request.getReviewCount());
     }

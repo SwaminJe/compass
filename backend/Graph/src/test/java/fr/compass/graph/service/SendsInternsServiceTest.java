@@ -57,7 +57,7 @@ class SendsInternsServiceTest {
 
     @Test
     void findByCompanyReturnsCollection() {
-        Long id = 1L;
+        String id = "1";
         Collection<SendsInternsResponse> expected = List.of(new SendsInternsResponse());
         when(sendsInternsRepository.findByCompany(id)).thenReturn(expected);
 
@@ -69,7 +69,7 @@ class SendsInternsServiceTest {
 
     @Test
     void findBySchoolReturnsCollection() {
-        Long id = 1L;
+        String id = "1";
         Collection<SendsInternsResponse> expected = List.of(new SendsInternsResponse());
         when(sendsInternsRepository.findBySchool(id)).thenReturn(expected);
 

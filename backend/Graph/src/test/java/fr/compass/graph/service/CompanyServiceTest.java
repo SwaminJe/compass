@@ -68,7 +68,7 @@ class CompanyServiceTest {
 
     @Test
     void findByIdReturnsCompany() {
-        Long id = 1L;
+        String id = "1";
         CompanyResponse expected = new CompanyResponse();
         when(companyRepository.findById(id)).thenReturn(expected);
 
@@ -80,7 +80,7 @@ class CompanyServiceTest {
 
     @Test
     void updateStatsReturnsCompany() {
-        Long id = 1L;
+        String id = "1";
         String header = "Bearer token";
         CompanyRequest request = mock(CompanyRequest.class);
         CompanyResponse expected = new CompanyResponse();
@@ -99,7 +99,7 @@ class CompanyServiceTest {
 
     @Test
     void updateStatsThrowsWhenAuthFails() {
-        Long id = 1L;
+        String id = "1";
         String header = "Bearer invalid";
         CompanyRequest request = new CompanyRequest();
 

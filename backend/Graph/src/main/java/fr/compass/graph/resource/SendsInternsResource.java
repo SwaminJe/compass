@@ -28,13 +28,13 @@ public class SendsInternsResource {
 
     @GET
     @Path("/company/{companyId}")
-    public Collection<SendsInternsResponse> findByCompany(@PathParam("companyId") Long companyId) {
+    public Collection<SendsInternsResponse> findByCompany(@PathParam("companyId") String companyId) {
         return sendsInternsService.findByCompany(companyId);
     }
 
     @GET
     @Path("/school/{schoolId}")
-    public Collection<SendsInternsResponse> findBySchool(@PathParam("schoolId") Long schoolId) {
+    public Collection<SendsInternsResponse> findBySchool(@PathParam("schoolId") String schoolId) {
         return sendsInternsService.findBySchool(schoolId);
     }
 }

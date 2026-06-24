@@ -20,7 +20,10 @@ public class CompanyGraphRepository {
 
     public CompanyResponse create(CompanyRequest request) {
         Company company = new Company();
+        company.setId(request.getId());
         company.setName(request.getName());
+        company.setRatingAvg(request.getRatingAvg() != null ? request.getRatingAvg() : 0.0f);
+        company.setReviewCount(request.getReviewCount() != null ? request.getReviewCount() : 0);
         sessionFactory.openSession().save(company);
         return toResponse(company);
     }
@@ -33,13 +36,13 @@ public class CompanyGraphRepository {
         return responses;
     }
 
-    public CompanyResponse findById(Long id) {
+    public CompanyResponse findById(String id) {
         Company company = sessionFactory.openSession().load(Company.class, id);
         if (company == null) throw new WebApplicationException("Company not found", 404);
         return toResponse(company);
     }
 
-    public CompanyResponse updateStats(Long id, Float ratingAvg, Integer reviewCount) {
+    public CompanyResponse updateStats(String id, Float ratingAvg, Integer reviewCount) {
         Company company = sessionFactory.openSession().load(Company.class, id);
         if (company == null) throw new WebApplicationException("Company not found", 404);
         if (ratingAvg != null) company.setRatingAvg(ratingAvg);

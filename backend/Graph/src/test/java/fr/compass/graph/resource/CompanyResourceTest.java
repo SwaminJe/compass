@@ -57,7 +57,7 @@ class CompanyResourceTest {
 
     @Test
     void findByIdReturns200() {
-        Long id = 1L;
+        String id = "1";
         CompanyResponse response = new CompanyResponse();
         when(companyService.findById(id)).thenReturn(response);
 
@@ -73,7 +73,7 @@ class CompanyResourceTest {
 
     @Test
     void updateStatsReturns200() {
-        Long id = 1L;
+        String id = "1";
         String header = "Bearer token";
         CompanyRequest request = new CompanyRequest();
         CompanyResponse response = new CompanyResponse();

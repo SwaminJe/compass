@@ -42,7 +42,7 @@ class SendsInternsResourceTest {
 
     @Test
     void findByCompanyReturns200() {
-        Long id = 1L;
+        String id = "1";
         Collection<SendsInternsResponse> response = List.of(new SendsInternsResponse());
         when(sendsInternsService.findByCompany(id)).thenReturn(response);
 
@@ -58,7 +58,7 @@ class SendsInternsResourceTest {
 
     @Test
     void findBySchoolReturns200() {
-        Long id = 1L;
+        String id = "1";
         Collection<SendsInternsResponse> response = List.of(new SendsInternsResponse());
         when(sendsInternsService.findBySchool(id)).thenReturn(response);
 

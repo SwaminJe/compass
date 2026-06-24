@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SchoolResponse {
-    private Long id;
+    private String id;
     private String name;
     private Float ratingAvg;
     private Integer reviewCount;

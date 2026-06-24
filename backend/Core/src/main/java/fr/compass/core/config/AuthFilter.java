@@ -10,7 +10,7 @@ import jakarta.ws.rs.ext.Provider;
 @Provider
 public class AuthFilter implements ContainerRequestFilter {
     private static final String[] PUBLIC_GET = {
-            "/schools", "/companies", "/forum", "/profile"
+            "/schools", "/companies", "/forum", "/profile", "/reviews"
     };
 
     private static final String[] PUBLIC_POST = {

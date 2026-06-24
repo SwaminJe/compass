@@ -6,6 +6,6 @@ import lombok.Data;
 
 @Data
 public class SendsInternsRequest {
-    private Long schoolId;
-    private Long companyId;
+    private String schoolId;
+    private String companyId;
 }

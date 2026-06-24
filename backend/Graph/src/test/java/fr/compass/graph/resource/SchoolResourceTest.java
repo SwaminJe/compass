@@ -57,7 +57,7 @@ class SchoolResourceTest {
 
     @Test
     void findByIdReturns200() {
-        Long id = 1L;
+        String id = "1";
         SchoolResponse response = new SchoolResponse();
         when(schoolService.findById(id)).thenReturn(response);
 
@@ -73,7 +73,7 @@ class SchoolResourceTest {
 
     @Test
     void updateStatsReturns200() {
-        Long id = 1L;
+        String id = "1";
         String header = "Bearer token";
         SchoolRequest request = new SchoolRequest();
         SchoolResponse response = new SchoolResponse();

@@ -20,7 +20,10 @@ public class SchoolGraphRepository {
 
     public SchoolResponse create(SchoolRequest request) {
         School school = new School();
+        school.setId(request.getId());
         school.setName(request.getName());
+        school.setRatingAvg(request.getRatingAvg() != null ? request.getRatingAvg() : 0.0f);
+        school.setReviewCount(request.getReviewCount() != null ? request.getReviewCount() : 0);
         sessionFactory.openSession().save(school);
         return toResponse(school);
     }
@@ -33,13 +36,13 @@ public class SchoolGraphRepository {
         return responses;
     }
 
-    public SchoolResponse findById(Long id) {
+    public SchoolResponse findById(String id) {
         School school = sessionFactory.openSession().load(School.class, id);
         if (school == null) throw new WebApplicationException("School not found", 404);
         return toResponse(school);
     }
 
-    public SchoolResponse updateStats(Long id, Float ratingAvg, Integer reviewCount) {
+    public SchoolResponse updateStats(String id, Float ratingAvg, Integer reviewCount) {
         School school = sessionFactory.openSession().load(School.class, id);
         if (school == null) throw new WebApplicationException("School not found", 404);
         if (ratingAvg != null) school.setRatingAvg(ratingAvg);

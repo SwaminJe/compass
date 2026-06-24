@@ -26,11 +26,11 @@ public class SchoolService {
         return schoolRepository.findAll();
     }
 
-    public SchoolResponse findById(Long id) {
+    public SchoolResponse findById(String id) {
         return schoolRepository.findById(id);
     }
 
-    public SchoolResponse updateStats(Long id, String authHeader, SchoolRequest request) {
+    public SchoolResponse updateStats(String id, String authHeader, SchoolRequest request) {
         authService.verifyToken(authHeader);
         return schoolRepository.updateStats(id, request.getRatingAvg(), request.getReviewCount());
     }
