@@ -19,6 +19,7 @@ public class SearchEntity {
 
     private String name;
     private String city;
+    private String image;
     private String description;
     private String type;
 

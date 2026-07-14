@@ -11,6 +11,7 @@ import java.util.UUID;
 public class CompanyCardResponse {
     private UUID id;
     private String name;
+    private String image;
     private String city;
     private String sector;
     private String[] keyPoints;

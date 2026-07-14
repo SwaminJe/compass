@@ -21,6 +21,9 @@ public class SchoolEntity extends PanacheEntityBase {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Column(name = "image")
+    private String image;
+
     @Column(name = "city", nullable = false)
     private String city;
 

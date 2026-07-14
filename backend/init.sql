@@ -32,6 +32,7 @@ CREATE TYPE forum_message_status AS ENUM ('pending', 'visible', 'hidden');
 CREATE TABLE schools (
     id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name            VARCHAR(255) NOT NULL,
+    image           TEXT,
     city            VARCHAR(100) NOT NULL,
     domains         TEXT[]       NOT NULL DEFAULT '{}',
     description     TEXT,
@@ -53,6 +54,7 @@ CREATE TABLE schools (
 CREATE TABLE companies (
     id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name            VARCHAR(255) NOT NULL,
+    image           TEXT,
     city            VARCHAR(100) NOT NULL,
     sector          VARCHAR(100),
     siren           VARCHAR(14)  UNIQUE,
@@ -235,6 +237,7 @@ CREATE OR REPLACE VIEW global_search_view AS
 SELECT
     id,
     name,
+    image,
     city,
     description,
     domains as tags,
@@ -256,6 +259,7 @@ UNION ALL
 SELECT
     id,
     name,
+    image,
     city,
     description,
     ARRAY[sector] as tags,

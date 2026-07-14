@@ -13,6 +13,7 @@ import java.util.UUID;
 public class SchoolDetailReponse {
     private UUID id;
     private String name;
+    private String image;
     private String city;
     private String[] domains;
     private String[] keyPoints;

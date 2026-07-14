@@ -26,7 +26,7 @@ public record CreateInternshipReviewRequest(
         @Schema(example = "title")
         String title,
 
-        @NotBlank @Size(min = 100, max = 2000)
+        @NotBlank @Size(min = 10, max = 2000)
         @Schema(example = "description")
         String content,
 

@@ -1,7 +1,6 @@
 package fr.compass.core.user.resource;
 
 import fr.compass.core.util.FirebaseTestUtil;
-import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
