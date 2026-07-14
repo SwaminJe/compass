@@ -17,7 +17,12 @@ VALUES
     ('a1000000-0000-0000-0000-000000000009', 'uid_user_31', NULL, 'b0000000-0000-0000-0000-000000000001', 'Quelles équipes sont les plus intéressantes pour un profil data chez Capgemini ?', 'visible', '2024-03-10 09:00:00', '2024-03-11 18:00:00'),
     ('a1000000-0000-0000-0000-000000000010', 'uid_user_21', NULL, 'b0000000-0000-0000-0000-000000000003', 'Stage chez Airbus à Toulouse — comment trouver un logement abordable ?', 'visible', '2024-01-25 11:00:00', '2024-01-27 15:00:00'),
     ('a1000000-0000-0000-0000-000000000011', 'uid_user_46', NULL, 'b0000000-0000-0000-0000-000000000003', 'Quels départements Airbus recrutent le plus de stagiaires ingénieurs ?', 'visible', '2024-02-20 10:00:00', '2024-02-22 13:00:00'),
-    ('a1000000-0000-0000-0000-000000000012', 'uid_user_36', NULL, 'b0000000-0000-0000-0000-000000000003', 'Retour sur le processus de recrutement Airbus — entretiens et tests techniques', 'visible', '2024-03-15 08:00:00', '2024-03-17 11:00:00');
+    ('a1000000-0000-0000-0000-000000000012', 'uid_user_36', NULL, 'b0000000-0000-0000-0000-000000000003', 'Retour sur le processus de recrutement Airbus — entretiens et tests techniques', 'visible', '2024-03-15 08:00:00', '2024-03-17 11:00:00'),
+    ('a1000000-0000-0000-0000-000000000101', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'a0000000-0000-0000-0000-000000000001', NULL, 'Retours sur les stages chez Google et Microsoft depuis EPITA ?', 'visible', '2024-04-01 10:00:00', '2024-04-02 12:00:00'),
+    ('a1000000-0000-0000-0000-000000000102', 'uid_user_03', NULL, 'b0000000-0000-0000-0000-000000000011', 'Préparation aux entretiens Google (SRE / SWE) — ressources recommandées ?', 'visible', '2024-04-05 09:00:00', '2024-04-06 11:00:00'),
+    ('a1000000-0000-0000-0000-000000000103', 'uid_user_04', NULL, 'b0000000-0000-0000-0000-000000000015', 'Travailler chez Datadog — ambiance et stack technique ?', 'visible', '2024-04-10 14:00:00', '2024-04-12 16:00:00'),
+    ('a1000000-0000-0000-0000-000000000104', 'uid_user_01', 'a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000029', 'Opportunités chez Alan pour les stagiaires EPITA ?', 'visible', '2024-05-01 10:00:00', '2024-05-02 12:00:00'),
+    ('a1000000-0000-0000-0000-000000000105', 'uid_user_02', 'a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000030', 'Mistral AI — comment rejoindre la pépite française en stage ?', 'visible', '2024-05-05 09:00:00', '2024-05-06 11:00:00');
 
 -- ============================================================
 -- FORUM MESSAGES
@@ -26,6 +31,14 @@ VALUES
 
 INSERT INTO forum_messages (id, thread_id, user_id, content, is_first, report_count, ai_confidence, status, anonymous, created_at)
 VALUES
+
+-- Thread 104 : EPITA → Alan
+('a2000000-0000-0000-0000-000000000104', 'a1000000-0000-0000-0000-000000000104', 'uid_user_01', 'Bonjour, est-ce que Alan recrute des stagiaires de chez EPITA ? J''adore leur culture de transparence et je voudrais savoir si certains y ont déjà fait un stage.', TRUE, 0, 98.0, 'visible', FALSE, '2024-05-01 10:00:00'),
+('a2000000-0000-0000-0000-000000000105', 'a1000000-0000-0000-0000-000000000104', 'uid_user_03', 'Oui ! Ils recrutent sur le talent avant tout. Le processus est assez sélectif mais ils apprécient beaucoup les profils techniques solides d''EPITA.', FALSE, 0, 95.0, 'visible', FALSE, '2024-05-02 12:00:00'),
+
+-- Thread 105 : EPITA → Mistral AI
+('a2000000-0000-0000-0000-000000000106', 'a1000000-0000-0000-0000-000000000105', 'uid_user_02', 'Salut, Mistral AI prend-il des stagiaires ingénieurs ? Je suis passionné par les LLM et je rêve de les rejoindre.', TRUE, 0, 99.0, 'visible', FALSE, '2024-05-05 09:00:00'),
+('a2000000-0000-0000-0000-000000000107', 'a1000000-0000-0000-0000-000000000105', 'uid_user_11', 'Ils prennent des profils très pointus. Si tu as déjà fait de la recherche ou des gros projets en IA à EPITA, tu as tes chances. Contacte-les directement avec un beau projet sur GitHub.', FALSE, 0, 96.0, 'visible', FALSE, '2024-05-06 11:00:00'),
 
 -- Thread 1 : EPITA — sélection majeure IA
 ('a2000000-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000001', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'Bonjour à tous, je suis en deuxième année à EPITA et je me pose des questions sur la sélection pour la majeure Intelligence Artificielle. Est-ce qu''il y a un concours interne, ou c''est uniquement basé sur les notes ? Merci d''avance pour vos retours !', TRUE, 0, 95.0, 'visible', FALSE, '2024-01-10 10:00:00'),

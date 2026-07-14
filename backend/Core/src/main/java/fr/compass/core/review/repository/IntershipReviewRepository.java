@@ -44,6 +44,24 @@ public class IntershipReviewRepository implements PanacheRepositoryBase<Internsh
                 .getResultList();
     }
 
+    public void updateInternshipReviewGlobalRating(UUID reviewId) {
+        em.createNativeQuery("""
+                UPDATE reviews r SET
+                    rating_global = (
+                        SELECT (
+                            COALESCE(ir.rating_atmosphere, 0) +
+                            COALESCE(ir.rating_supervision, 0) +
+                            COALESCE(ir.rating_tasks, 0)
+                        ) / 3.0
+                        FROM internship_reviews ir
+                        WHERE ir.review_id = :reviewId
+                    )
+                WHERE r.id = :reviewId
+                """)
+                .setParameter("reviewId", reviewId)
+                .executeUpdate();
+    }
+
     public void recalculateCompanyStats(UUID companyId) {
         em.createNativeQuery("""
                 UPDATE companies c SET

@@ -29,10 +29,6 @@ public record CreateSchoolReviewRequest(
 
         @NotNull @DecimalMin("1") @DecimalMax("5")
         @Schema(example = "4.5")
-        Float ratingGlobal,
-
-        @NotNull @DecimalMin("1") @DecimalMax("5")
-        @Schema(example = "4.5")
         Float ratingCourses,
 
         @DecimalMin("1") @DecimalMax("5")

@@ -30,10 +30,6 @@ public record CreateInternshipReviewRequest(
         @Schema(example = "description")
         String content,
 
-        @NotNull @DecimalMin("1") @DecimalMax("5")
-        @Schema(example = "4.5")
-        Float ratingGlobal,
-
         @NotBlank
         @Schema(example = "Data Engineer")
         String position,

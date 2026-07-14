@@ -106,7 +106,7 @@ CREATE TABLE reviews (
    date_end            DATE          NOT NULL,
    rating_global       FLOAT         NOT NULL CHECK (rating_global BETWEEN 1 AND 5),
    title               VARCHAR(255)  NOT NULL DEFAULT '',
-   content             TEXT          NOT NULL CHECK (char_length(content) BETWEEN 100 AND 2000),
+   content             TEXT          NOT NULL CHECK (char_length(content) BETWEEN 10 AND 2000),
    anonymous           BOOLEAN       NOT NULL DEFAULT FALSE,
    status              review_status NOT NULL DEFAULT 'pending',
    rejection_reason    TEXT,

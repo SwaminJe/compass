@@ -72,7 +72,7 @@ public class ReviewResource {
     }
 
     @PATCH
-    @Path("/{id}/status")
+    @Path("/{id}")
     @SecurityRequirement(name = "BearerAuth")
     public Response updateStatus(
             @HeaderParam("Authorization") String authHeader,

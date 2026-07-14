@@ -47,6 +47,26 @@ public class SchoolReviewRepository implements PanacheRepositoryBase<SchoolRevie
                 .getResultList();
     }
 
+    public void updateSchoolReviewGlobalRating(UUID reviewId) {
+        em.createNativeQuery("""
+                UPDATE reviews r SET
+                    rating_global = (
+                        SELECT (
+                            COALESCE(sr.rating_courses, 0) +
+                            COALESCE(sr.rating_job_market, 0) +
+                            COALESCE(sr.rating_teaching, 0) +
+                            COALESCE(sr.rating_workload, 0) +
+                            COALESCE(sr.rating_faculty, 0)
+                        ) / 5.0
+                        FROM school_reviews sr
+                        WHERE sr.review_id = :reviewId
+                    )
+                WHERE r.id = :reviewId
+                """)
+                .setParameter("reviewId", reviewId)
+                .executeUpdate();
+    }
+
     public void recalculateSchoolStats(UUID schoolId) {
         em.createNativeQuery("""
                 UPDATE schools s SET

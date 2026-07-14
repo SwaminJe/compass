@@ -98,7 +98,7 @@ public class ReviewService {
         review.setTitle(request.title());
         review.setDateStart(request.dateStart());
         review.setDateEnd(request.dateEnd());
-        review.setRatingGlobal(request.ratingGlobal());
+        review.setRatingGlobal(1f);
         review.setContent(request.content());
         review.setAnonymous(request.anonymous());
         review.setStatus(ReviewEntity.ReviewStatus.pending);
@@ -114,6 +114,8 @@ public class ReviewService {
         sr.setRatingWorkload(request.ratingWorkload());
         sr.setRatingFaculty(request.ratingFaculty());
         schoolReviewRepository.persist(sr);
+
+        schoolReviewRepository.updateSchoolReviewGlobalRating(review.getId());
 
         return review.getId();
     }
@@ -131,7 +133,7 @@ public class ReviewService {
         review.setTitle(request.title());
         review.setDateStart(request.dateStart());
         review.setDateEnd(request.dateEnd());
-        review.setRatingGlobal(request.ratingGlobal());
+        review.setRatingGlobal(1f);
         review.setContent(request.content());
         review.setAnonymous(request.anonymous());
         review.setStatus(ReviewEntity.ReviewStatus.pending);
@@ -152,6 +154,8 @@ public class ReviewService {
             ir.setSalaryRange(InternshipReview.SalaryRange.valueOf(request.salaryRange()));
         }
         internshipReviewRepository.persist(ir);
+
+        internshipReviewRepository.updateInternshipReviewGlobalRating(review.getId());
 
         return review.getId();
     }
