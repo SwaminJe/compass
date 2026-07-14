@@ -5,6 +5,7 @@ import {
   OnDestroy,
   PLATFORM_ID,
   Inject,
+  Input,
   Output,
   EventEmitter,
 } from '@angular/core';
@@ -13,7 +14,6 @@ import { FormsModule } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { TokenService } from '../../services/token';
-import { SearchService, SearchType, SearchResponse } from '../../services/search';
 
 @Component({
   selector: 'app-header',
@@ -23,9 +23,8 @@ import { SearchService, SearchType, SearchResponse } from '../../services/search
   styleUrl: './header.css',
 })
 export class Header implements OnInit, OnDestroy {
-  @Output() searchQueryChange = new EventEmitter<SearchResponse[]>();
-  @Output() searchFocused = new EventEmitter<void>();
-  @Output() searchSubmit = new EventEmitter<void>();
+  @Input() showSearch = false;
+  @Output() searchTextChange = new EventEmitter<string>();
   searchQuery = '';
   isLoggedIn = signal(false);
   isOnAuthPage = signal(false);
@@ -34,7 +33,6 @@ export class Header implements OnInit, OnDestroy {
   constructor(
     private tokenService: TokenService,
     private router: Router,
-    private searchService: SearchService,
     @Inject(PLATFORM_ID) private platformId: object,
   ) {}
 
@@ -55,6 +53,7 @@ export class Header implements OnInit, OnDestroy {
 
   clearSearch(): void {
     this.searchQuery = '';
+    this.searchTextChange.emit('');
   }
 
   ngOnDestroy(): void {
@@ -82,28 +81,7 @@ export class Header implements OnInit, OnDestroy {
     }
   }
 
-  onSearchInputFocus(): void {
-    this.searchFocused.emit();
-  }
-
-  onSearchSubmit(): void {
-    this.searchSubmit.emit();
-  }
-
   onSearchQueryChange(): void {
-    if (this.searchQuery.trim()) {
-      this.searchService.search(this.searchQuery, SearchType.ALL).subscribe({
-        next: (results) => {
-          console.log('Search results:', results);
-          this.searchQueryChange.emit(results);
-        },
-        error: (error) => {
-          console.error('Search error:', error);
-          this.searchQueryChange.emit([]);
-        },
-      });
-    } else {
-      this.searchQueryChange.emit([]);
-    }
+    this.searchTextChange.emit(this.searchQuery);
   }
 }

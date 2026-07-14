@@ -1,11 +1,11 @@
-<div class="relative w-[80vw] h-full grow overflow-hidden">
+<div class="relative w-full h-full overflow-hidden">
   @if (loading()) {
     <p class="absolute inset-0 flex items-center justify-center text-[#03045E]/60 text-lg pointer-events-none">
-      Loading graph…
+      Chargement du graphe…
     </p>
   } @else if (!hasGraph()) {
     <p class="absolute inset-0 flex items-center justify-center text-[#03045E]/60 text-lg pointer-events-none">
-      Search and select a school to display its graph.
+      Recherchez et sélectionnez une école pour afficher son graphe.
     </p>
   }
   <div #graphContainer class="graph-container w-full h-full"></div>

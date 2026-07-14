@@ -1,67 +1,54 @@
 import { Component, signal } from '@angular/core';
 import { Header } from '../../components/header/header';
-import { SearchContainer } from '../../components/search-container/search-container';
-import { FilterDrawer } from '../../components/filter-drawer/filter-drawer';
-import { IconSwitchButton } from '../../components/icon-switch-button/icon-switch-button';
 import { FlowchartGraph, NodeSelection } from '../../components/flowchart-graph/flowchart-graph';
 import { EntityCard } from '../../components/entity-card/entity-card';
-import { SearchResponse } from '../../services/search';
+import { EntityList } from '../../components/entity-list/entity-list';
+import { ReviewModal } from '../../components/review-modal/review-modal';
+
+type ViewState = 'graph' | 'list';
 
 @Component({
   selector: 'app-home',
-  imports: [Header, SearchContainer, FilterDrawer, IconSwitchButton, FlowchartGraph, EntityCard],
+  imports: [Header, FlowchartGraph, EntityCard, EntityList, ReviewModal],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
-  isSearchOpen = signal(false);
-  searchResults = signal<SearchResponse[]>([]);
+  searchQueryText = signal('');
   graphCenter = signal<NodeSelection | null>(null);
   selectedEntity = signal<NodeSelection | null>(null);
+  reviewTarget = signal<NodeSelection | null>(null);
+  viewMode = signal<ViewState>('list');
 
-  onSearchFocused(): void {
-    this.isSearchOpen.set(true);
-  }
-
-  onSearchQueryChange(results: SearchResponse[]): void {
-    this.searchResults.set(results);
-    this.isSearchOpen.set(true);
-  }
-
-  onEntitySelected(entity: SearchResponse): void {
-    this.centerGraph(entity);
-    this.closeSearchContainer();
-  }
-
-  onSearchSubmit(): void {
-    const first = this.searchResults()[0];
-    if (first) {
-      this.centerGraph(first);
-      this.closeSearchContainer();
-    }
+  onSearchTextChange(text: string): void {
+    this.searchQueryText.set(text);
   }
 
   onNodeSelected(selection: NodeSelection): void {
     this.selectedEntity.set(selection);
   }
 
+  onListCardSelected(selection: NodeSelection): void {
+    this.viewMode.set('graph');
+    this.selectedEntity.set(null);
+    this.graphCenter.set(selection);
+    this.selectedEntity.set(selection);
+  }
+
+  goBackToList(): void {
+    this.viewMode.set('list');
+    this.selectedEntity.set(null);
+  }
+
   closeEntityCard(): void {
     this.selectedEntity.set(null);
   }
 
-  closeSearchContainer(): void {
-    this.isSearchOpen.set(false);
-    this.searchResults.set([]);
+  openReviewModal(selection: NodeSelection): void {
+    this.reviewTarget.set(selection);
   }
 
-  openSearchContainer(): void {
-    this.isSearchOpen.set(true);
-  }
-
-  private centerGraph(entity: SearchResponse): void {
-    const type: NodeSelection['type'] =
-      entity.type.toUpperCase() === 'COMPANY' ? 'COMPANY' : 'SCHOOL';
-    this.selectedEntity.set(null);
-    this.graphCenter.set({ type, id: entity.id });
+  closeReviewModal(): void {
+    this.reviewTarget.set(null);
   }
 }

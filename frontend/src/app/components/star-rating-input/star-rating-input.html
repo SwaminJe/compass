@@ -1,0 +1,42 @@
+<div class="flex items-center gap-1" (mouseleave)="onPointerLeave()">
+  @for (star of starIndices; track star) {
+    <div
+      class="relative w-8 h-8 transition-transform duration-150 ease-out"
+      [class]="disabled ? 'cursor-default' : 'cursor-pointer hover:scale-125 active:scale-95'"
+      (mousemove)="onPointerMove($event, star)"
+      (click)="onPointerClick($event, star)"
+    >
+      <svg
+        class="absolute inset-0 w-8 h-8"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="var(--color-primary)"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polygon
+          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+        />
+      </svg>
+      <div
+        class="absolute inset-0 overflow-hidden transition-[width] duration-150 ease-out"
+        [style.width.%]="fillPercent(star)"
+      >
+        <svg
+          class="w-8 h-8"
+          viewBox="0 0 24 24"
+          fill="var(--color-primary)"
+          stroke="var(--color-primary)"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+          />
+        </svg>
+      </div>
+    </div>
+  }
+</div>

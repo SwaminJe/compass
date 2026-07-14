@@ -1,0 +1,27 @@
+<div class="flex flex-col gap-2">
+  <div class="flex items-center justify-between text-sm text-gray-700">
+    <span>{{ label }}</span>
+    <span class="font-semibold text-[#03045E]">{{ minVal() }} - {{ maxVal() }}</span>
+  </div>
+  <div #track class="relative h-1.5 rounded-full bg-gray-200 mx-2">
+    <div
+      class="absolute h-1.5 rounded-full bg-[#03045E]"
+      [style.left.%]="minPercent()"
+      [style.width.%]="maxPercent() - minPercent()"
+    ></div>
+    <div
+      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#03045E] cursor-pointer touch-none"
+      [style.left.%]="minPercent()"
+      (pointerdown)="onThumbDown('min', $event)"
+      (pointermove)="onThumbMove($event)"
+      (pointerup)="onThumbUp()"
+    ></div>
+    <div
+      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#03045E] cursor-pointer touch-none"
+      [style.left.%]="maxPercent()"
+      (pointerdown)="onThumbDown('max', $event)"
+      (pointermove)="onThumbMove($event)"
+      (pointerup)="onThumbUp()"
+    ></div>
+  </div>
+</div>

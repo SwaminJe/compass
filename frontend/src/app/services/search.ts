@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface SearchResponse {
-  id: number;
+  id: string;
   name: string;
   ratingAvg: number;
   reviewCount: number;

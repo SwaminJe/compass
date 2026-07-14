@@ -1,0 +1,78 @@
+<div class="review-list">
+  @if (loading() && reviews().length === 0) {
+    <p class="review-list-empty">Chargement…</p>
+  } @else if (reviews().length === 0) {
+    <p class="review-list-empty">Aucun avis pour le moment.</p>
+  }
+
+  @for (review of reviews(); track review.id) {
+    <div class="review-item">
+      <button type="button" class="review-row" (click)="toggle(review)">
+        <span class="review-row-name">{{ shortName(review.displayName) }}</span>
+        <span class="review-row-sep">-</span>
+        <span class="review-row-title">{{ review.title }}</span>
+        <span class="review-row-stars">
+          @for (star of starsFor(review.ratingGlobal); track $index) {
+            @if (star === 'full') {
+              <span class="star filled">★</span>
+            }
+            @if (star === 'half') {
+              <span class="star-half-wrap">
+                <span class="star-half-empty">★</span>
+                <span class="star-half-full">★</span>
+              </span>
+            }
+            @if (star === 'empty') {
+              <span class="star">★</span>
+            }
+          }
+        </span>
+      </button>
+
+      <div class="review-detail" [class.open]="isOpen(review.id)">
+        <div class="review-detail-inner">
+          @if (details()[review.id]; as detail) {
+            <div class="review-detail-card">
+              <div class="card-top">
+                <div class="card-info">
+                  <div class="card-name">{{ shortName(detail.displayName) }}</div>
+                  <div class="card-sub">
+                    {{ typeLabel(detail) }} : {{ detail.dateStart }} - {{ detail.dateEnd }}
+                  </div>
+                </div>
+                <div class="card-right">
+                  <div class="stars">
+                    @for (star of starsFor(detail.ratingGlobal); track $index) {
+                      @if (star === 'full') {
+                        <span class="star filled">★</span>
+                      }
+                      @if (star === 'half') {
+                        <span class="star-half-wrap">
+                          <span class="star-half-empty">★</span>
+                          <span class="star-half-full">★</span>
+                        </span>
+                      }
+                      @if (star === 'empty') {
+                        <span class="star">★</span>
+                      }
+                    }
+                    <span class="rating-val">{{ detail.ratingGlobal }}</span>
+                  </div>
+                </div>
+              </div>
+              <p class="card-content">{{ detail.content }}</p>
+            </div>
+          } @else {
+            <p class="review-detail-loading">Chargement…</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (hasNext()) {
+    <button type="button" class="review-load-more" (click)="loadMore()" [disabled]="loading()">
+      Voir plus d'avis
+    </button>
+  }
+</div>

@@ -4,8 +4,8 @@ import java.util.List;
 
 public record SearchRequestDTO(
         String name,
-        String city,
-        String tag,
+        List<String> cities,
+        List<String> tags,
         String type,
         List<RatingFilterDTO> ratings
 ) {}

@@ -25,13 +25,13 @@ import { SearchService, SearchType } from '../../services/search';
 
 export interface NodeSelection {
   type: 'SCHOOL' | 'COMPANY';
-  id: number;
+  id: string;
 }
 
 type EntityDetail = SchoolResponse | CompanyResponse;
 
 interface Neighbor {
-  id: number;
+  id: string;
   name: string;
   weight: number;
 }
@@ -61,7 +61,7 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
   private neighborType: NodeSelection['type'] = 'COMPANY';
   private centerDetail: EntityDetail | null = null;
   private centerType: NodeSelection['type'] = 'SCHOOL';
-  private neighborDetails = new Map<number, EntityDetail>();
+  private neighborDetails = new Map<string, EntityDetail>();
   private viewReady = false;
 
   private svg!: d3.Selection<SVGSVGElement, unknown, null, undefined>;
@@ -293,9 +293,9 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
       const lines: TextLine[] = [{ text: c.nb.name, className: 'node-title', size: 16 }];
       if (detail) {
         lines.push({ text: this.starString(detail.ratingAvg), className: 'node-stars', size: 15 });
-        lines.push({ text: `${detail.reviewCount} reviews`, className: 'node-sub', size: 12 });
+        lines.push({ text: `${detail.reviewCount} avis`, className: 'node-sub', size: 12 });
       }
-      this.drawCenteredLines(g, lines, c.textColor);
+      this.drawCenteredLines(g, lines, c.textColor, c.side - 16);
     });
 
     // --- Central node ---
@@ -303,7 +303,7 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
     const reviews = this.centerDetail?.reviewCount ?? 0;
     const rating = this.centerDetail?.ratingAvg ?? 0;
     const side = this.centerSide;
-    const reviewLabel = this.centerType === 'SCHOOL' ? `${reviews} avis` : `${reviews} reviews`;
+    const reviewLabel = `${reviews} avis`;
 
     const centerG = this.zoomLayer
       .append('g')
@@ -333,26 +333,19 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
         { text: reviewLabel, className: 'school-sub', size: 14 },
       ],
       '#ffffff',
+      side - 24,
     );
-
-    // Heart in the top-right corner (visual-only, not centered).
-    centerG
-      .append('text')
-      .attr('x', side / 2 - 18)
-      .attr('y', -side / 2 + 26)
-      .attr('text-anchor', 'middle')
-      .attr('class', 'school-heart')
-      .attr('fill', '#ffffff')
-      .text('♥');
 
     this.centerView();
   }
 
   // Stacks lines centered both vertically and horizontally around (0,0).
+  // If maxWidth is given, lines wider than it get their font-size shrunk to fit.
   private drawCenteredLines(
     g: d3.Selection<SVGGElement, unknown, null, undefined>,
     lines: TextLine[],
     fill: string,
+    maxWidth?: number,
   ): void {
     const gap = 4;
     const heights = lines.map((l) => l.size * 1.2);
@@ -360,7 +353,8 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
     let y = -total / 2;
     lines.forEach((line, i) => {
       const h = heights[i];
-      g.append('text')
+      const text = g
+        .append('text')
         .attr('x', 0)
         .attr('y', y + h / 2)
         .attr('text-anchor', 'middle')
@@ -369,6 +363,16 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
         .attr('class', line.className)
         .style('font-size', `${line.size}px`)
         .text(line.text);
+
+      if (maxWidth) {
+        const node = text.node();
+        const actualWidth = node?.getComputedTextLength() ?? 0;
+        if (actualWidth > maxWidth) {
+          const scaledSize = Math.max(line.size * (maxWidth / actualWidth), line.size * 0.5);
+          text.style('font-size', `${scaledSize}px`);
+        }
+      }
+
       y += h + gap;
     });
   }

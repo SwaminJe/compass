@@ -9,5 +9,8 @@ public record PagedSearchResponseDTO(
         List<SearchResponseDTO> items,
 
         @Schema(description = "Indicates if there is a next page available")
-        Boolean hasNext
+        Boolean hasNext,
+
+        @Schema(description = "Total number of results matching the current filters, across all pages")
+        Long totalCount
 ) {}

@@ -1,7 +1,7 @@
-<p id="connect_title">Create your account</p>
+<p id="connect_title">Crée ton compte</p>
 <input
   type="text"
-  placeholder="Name"
+  placeholder="Nom"
   [value]="name()"
   (input)="name.set($any($event.target).value)"
 />
@@ -13,17 +13,17 @@
 />
 <input
   type="password"
-  placeholder="Password"
+  placeholder="Mot de passe"
   [value]="password()"
   (input)="password.set($any($event.target).value)"
 />
 <input
   type="password"
-  placeholder="Confirm Password"
+  placeholder="Confirmer le mot de passe"
   [value]="confirmPassword()"
   (input)="confirmPassword.set($any($event.target).value)"
 />
 @if (errorMessage()) {
   <p class="error">{{ errorMessage() }}</p>
 }
-<button (click)="onSignup()">Sign Up</button>
+<button (click)="onSignup()">S'inscrire</button>

@@ -1,4 +1,4 @@
-import { Component, Input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -10,10 +10,20 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterDropdown {
-  @Input() title: string = 'Filter Options';
+  @Input() title: string = 'Filtres';
   @Input() options: string[] = ['Option 1', 'Option 2', 'Option 3'];
-  
-  isOpen = signal(false);
+  @Input() optionLabels: Record<string, string> = {};
+  @Output() selectionChange = new EventEmitter<string[]>();
+
+  labelFor(option: string): string {
+    return this.optionLabels[option] ?? option;
+  }
+
+  @Input() set selected(values: string[] | undefined) {
+    this.selectedOptions.set(new Set(values ?? []));
+  }
+
+  isOpen = signal(true);
   selectedOptions = signal<Set<string>>(new Set());
 
   toggleOpen(): void {
@@ -28,6 +38,7 @@ export class FilterDropdown {
       selected.add(option);
     }
     this.selectedOptions.set(selected);
+    this.selectionChange.emit(Array.from(selected));
   }
 
   isOptionSelected(option: string): boolean {

@@ -1,0 +1,158 @@
+<div class="flex items-start justify-between mt-2">
+  <div class="flex flex-col gap-1">
+    <div class="flex items-center gap-2">
+      <h2 class="text-3xl font-bold text-black">{{ entity.name }}</h2>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-black"
+      >
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        <polyline points="15 3 21 3 21 9" />
+        <line x1="10" y1="14" x2="21" y2="3" />
+      </svg>
+    </div>
+    @if (entity.city) {
+      <p class="text-sm italic text-black/50">{{ entity.city }}</p>
+    }
+  </div>
+  @if (imageUrl) {
+    <img
+      [src]="imageUrl"
+      [alt]="entity.name"
+      class="w-10 h-10 rounded-full object-cover shrink-0 border border-black/10"
+    />
+  } @else {
+    <span
+      class="flex items-center justify-center w-10 h-10 rounded-full text-white font-semibold shrink-0"
+      [class]="isCompany ? 'bg-[#0096C7]' : 'bg-[#03045E]'"
+    >
+      {{ badgeLetter }}
+    </span>
+  }
+</div>
+
+<!-- Domain -->
+<div class="mt-6">
+  <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">
+    {{ domainLabel }}
+  </h3>
+  <p class="mt-1 text-black/80">{{ domainValue }}</p>
+</div>
+
+<!-- Description -->
+<div class="mt-6">
+  <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">Description</h3>
+  <p class="mt-1 text-black/80 leading-relaxed">{{ entity.description }}</p>
+</div>
+
+<!-- Key points -->
+@if (entity.keyPoints.length) {
+  <div class="mt-6">
+    <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">Points clés</h3>
+    <ul class="mt-2 flex flex-col gap-2">
+      @for (point of entity.keyPoints; track point) {
+        <li class="flex items-center gap-2 text-black/80">
+          <span
+            class="flex items-center justify-center w-5 h-5 rounded-full bg-[#0096C7] text-white shrink-0"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          {{ point }}
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+<!-- Reviews -->
+<div class="mt-6 rounded-xl border border-black/10 p-4">
+  <div class="flex items-center justify-between">
+    <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">
+      {{ entity.reviewCount }} avis
+    </h3>
+    @if (isLoggedIn()) {
+      <button
+        (click)="addReview.emit()"
+        class="text-xs font-semibold text-white bg-[#03045E] hover:bg-[#1a1a80] rounded-full px-3 py-1.5 transition-colors"
+      >
+        + Ajouter un avis
+      </button>
+    }
+  </div>
+  <div class="mt-3 flex flex-col gap-2">
+    @for (sub of subRatings; track sub.label) {
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-black/70 text-sm">{{ sub.label }}</span>
+        <div class="flex items-center gap-0.5">
+          @for (star of stars; track star) {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              [attr.fill]="isStarFilled(star, sub.value) ? '#FFD166' : 'none'"
+              stroke="#FFD166"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+              />
+            </svg>
+          }
+        </div>
+      </div>
+    }
+    <div class="flex items-center justify-between gap-3 pt-2 mt-1 border-t border-black/10">
+      <span class="text-black font-semibold text-sm">Total</span>
+      <div class="flex items-center gap-0.5">
+        @for (star of stars; track star) {
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            [attr.fill]="isStarFilled(star, entity.ratingAvg) ? '#FFD166' : 'none'"
+            stroke="#FFD166"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+            />
+          </svg>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Commentaires -->
+<div class="mt-6">
+  <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">Commentaires</h3>
+  <div class="mt-2">
+    <app-entity-review-list [entityType]="isCompany ? 'COMPANY' : 'SCHOOL'" [entityId]="entity.id" />
+  </div>
+</div>

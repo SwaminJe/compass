@@ -35,24 +35,70 @@ public class SearchService {
         // Target SearchResponseDTO as the final query result type
         CriteriaQuery<SearchResponseDTO> cq = cb.createQuery(SearchResponseDTO.class);
         Root<SearchEntity> root = cq.from(SearchEntity.class);
+        List<Predicate> predicates = buildPredicates(cb, root, request);
+
+        cq.where(predicates.toArray(new Predicate[0]));
+        cq.orderBy(cb.desc(root.get("ratingAvg")));
+
+        // Instantiates SearchResponseDTO directly from the SQL select clause (id, type)
+        cq.select(cb.construct(SearchResponseDTO.class, root.get("id"), root.get("type")));
+
+        List<SearchResponseDTO> items = em.createQuery(cq)
+                .setFirstResult(page * size)
+                .setMaxResults(size + 1)
+                .getResultList();
+
+        boolean hasNext = items.size() > size;
+        if (hasNext) {
+            items = new ArrayList<>(items);
+            items.removeLast();
+        }
+
+        CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
+        Root<SearchEntity> countRoot = countQuery.from(SearchEntity.class);
+        List<Predicate> countPredicates = buildPredicates(cb, countRoot, request);
+        countQuery.select(cb.count(countRoot)).where(countPredicates.toArray(new Predicate[0]));
+        long totalCount = em.createQuery(countQuery).getSingleResult();
+
+        return new PagedSearchResponseDTO(items, hasNext, totalCount);
+    }
+
+    private List<Predicate> buildPredicates(CriteriaBuilder cb, Root<SearchEntity> root, SearchRequestDTO request) {
         List<Predicate> predicates = new ArrayList<>();
 
         if (request.name() != null && !request.name().isBlank()) {
             predicates.add(cb.like(cb.lower(root.get("name")), "%" + request.name().toLowerCase() + "%"));
         }
 
-        if (request.city() != null && !request.city().isBlank()) {
-            predicates.add(cb.equal(cb.lower(root.get("city")), request.city().toLowerCase()));
+        if (request.cities() != null && !request.cities().isEmpty()) {
+            List<Predicate> cityPredicates = new ArrayList<>();
+            for (String city : request.cities()) {
+                if (city != null && !city.isBlank()) {
+                    cityPredicates.add(cb.equal(cb.lower(root.get("city")), city.toLowerCase()));
+                }
+            }
+            if (!cityPredicates.isEmpty()) {
+                predicates.add(cb.or(cityPredicates.toArray(new Predicate[0])));
+            }
         }
 
-        if (request.tag() != null && !request.tag().isBlank()) {
+        if (request.tags() != null && !request.tags().isEmpty()) {
             Expression<String> arrayToString = cb.function(
                     "array_to_string",
                     String.class,
                     root.get("tags"),
                     cb.literal(",")
             );
-            predicates.add(cb.like(cb.lower(arrayToString), "%" + request.tag().toLowerCase() + "%"));
+            Expression<String> lowerTags = cb.lower(arrayToString);
+            List<Predicate> tagPredicates = new ArrayList<>();
+            for (String tag : request.tags()) {
+                if (tag != null && !tag.isBlank()) {
+                    tagPredicates.add(cb.like(lowerTags, "%" + tag.toLowerCase() + "%"));
+                }
+            }
+            if (!tagPredicates.isEmpty()) {
+                predicates.add(cb.or(tagPredicates.toArray(new Predicate[0])));
+            }
         }
 
         if (request.type() != null && !request.type().isBlank()) {
@@ -94,23 +140,6 @@ public class SearchService {
             }
         }
 
-        cq.where(predicates.toArray(new Predicate[0]));
-        cq.orderBy(cb.desc(root.get("ratingAvg")));
-
-        // Instantiates SearchResponseDTO directly from the SQL select clause (id, type)
-        cq.select(cb.construct(SearchResponseDTO.class, root.get("id"), root.get("type")));
-
-        List<SearchResponseDTO> items = em.createQuery(cq)
-                .setFirstResult(page * size)
-                .setMaxResults(size + 1)
-                .getResultList();
-
-        boolean hasNext = items.size() > size;
-        if (hasNext) {
-            items = new ArrayList<>(items);
-            items.removeLast();
-        }
-
-        return new PagedSearchResponseDTO(items, hasNext);
+        return predicates;
     }
 }

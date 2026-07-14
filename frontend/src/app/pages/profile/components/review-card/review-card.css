@@ -3,6 +3,8 @@
   border: 0.5px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 16px 18px;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .review-card.dimmed {
@@ -17,19 +19,29 @@
   margin-bottom: 10px;
 }
 
+.card-info {
+  min-width: 0;
+  flex: 1;
+}
+
 .card-name {
   font-size: 14px;
   font-weight: 500;
   color: var(--color-text);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .card-sub {
   font-size: 12px;
   color: var(--color-text-muted);
   margin-top: 2px;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .card-right {
@@ -37,6 +49,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .badge {
@@ -92,6 +105,8 @@
   color: var(--color-text-muted);
   line-height: 1.6;
   margin-bottom: 10px;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .rejection-box {

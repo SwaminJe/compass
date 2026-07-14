@@ -1,0 +1,54 @@
+<div class="flex h-full w-full">
+  <app-filter-drawer
+    [domainOptions]="domainOptions()"
+    [cityOptions]="cityOptions()"
+    (filtersChange)="onFiltersChange($event)"
+  />
+  <div class="flex-1 h-full overflow-y-auto px-8 py-6 min-w-0">
+    <h1 class="text-lg text-black/70 mb-4">
+      <span class="font-bold text-black">{{ totalCount() }}</span> résultats
+    </h1>
+
+    <div class="flex flex-col gap-6">
+      @for (item of pagedItems(); track item.id) {
+        <app-entity-list-card
+          [type]="item.type"
+          [id]="item.id"
+          [name]="cards()[item.id]?.name ?? ''"
+          [card]="cards()[item.id] ?? null"
+          [loading]="!cards()[item.id]"
+          (select)="onCardSelect($event)"
+          (addReview)="onAddReview($event)"
+        />
+      }
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="flex items-center justify-center gap-2 mt-8 pb-4">
+        <button
+          (click)="goToPage(currentPage() - 1)"
+          [disabled]="currentPage() === 1"
+          class="px-3 py-1.5 rounded-lg text-sm font-medium text-[#03045E] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#03045E]/5"
+        >
+          Précédent
+        </button>
+        @for (page of pageNumbers(); track page) {
+          <button
+            (click)="goToPage(page)"
+            class="w-9 h-9 rounded-lg text-sm font-medium"
+            [class]="page === currentPage() ? 'bg-[#03045E] text-white' : 'text-[#03045E] hover:bg-[#03045E]/5'"
+          >
+            {{ page }}
+          </button>
+        }
+        <button
+          (click)="goToPage(currentPage() + 1)"
+          [disabled]="currentPage() === totalPages()"
+          class="px-3 py-1.5 rounded-lg text-sm font-medium text-[#03045E] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#03045E]/5"
+        >
+          Suivant
+        </button>
+      </div>
+    }
+  </div>
+</div>
