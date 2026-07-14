@@ -1,17 +1,20 @@
 package fr.compass.core.review.service;
 
 import com.google.firebase.auth.FirebaseAuth;
-import fr.compass.core.review.dto.PagedReviewResponse;
-import fr.compass.core.review.dto.ReviewCardResponse;
-import fr.compass.core.review.dto.ReviewDetailResponse;
+import fr.compass.core.company.entity.CompanyEntity;
+import fr.compass.core.company.repository.CompanyRepository;
+import fr.compass.core.review.dto.*;
 import fr.compass.core.review.entity.InternshipReview;
 import fr.compass.core.review.entity.ReviewEntity;
 import fr.compass.core.review.entity.SchoolReview;
 import fr.compass.core.review.repository.IntershipReviewRepository;
 import fr.compass.core.review.repository.ReviewRepository;
 import fr.compass.core.review.repository.SchoolReviewRepository;
+import fr.compass.core.school.entity.SchoolEntity;
+import fr.compass.core.school.repository.SchoolRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
 
 import java.util.ArrayList;
@@ -30,6 +33,12 @@ public class ReviewService {
 
     @Inject
     IntershipReviewRepository internshipReviewRepository;
+
+    @Inject
+    SchoolRepository schoolRepository;
+
+    @Inject
+    CompanyRepository companyRepository;
 
     public PagedReviewResponse getBySchool(UUID schoolId, int page, int size) {
         List<Object[]> rows = schoolReviewRepository.findAllBySchoolIdPaged(schoolId, page, size);
@@ -78,6 +87,116 @@ public class ReviewService {
         );
     }
 
+    @Transactional
+    public UUID createSchoolReview(CreateSchoolReviewRequest request, String uid) {
+        SchoolEntity school = schoolRepository.findById(request.schoolId());
+        if (school == null) throw new WebApplicationException("School not found", 404);
+
+        ReviewEntity review = new ReviewEntity();
+        review.setUserId(uid);
+        review.setType(ReviewEntity.ReviewType.school);
+        review.setTitle(request.title());
+        review.setDateStart(request.dateStart());
+        review.setDateEnd(request.dateEnd());
+        review.setRatingGlobal(request.ratingGlobal());
+        review.setContent(request.content());
+        review.setAnonymous(request.anonymous());
+        review.setStatus(ReviewEntity.ReviewStatus.pending);
+        reviewRepository.persist(review);
+
+        SchoolReview sr = new SchoolReview();
+        sr.setReview(review);
+        sr.setSchool(school);
+        sr.setProgram(request.program());
+        sr.setRatingCourses(request.ratingCourses());
+        sr.setRatingJobMmarket(request.ratingJobMarket());
+        sr.setRatingTeaching(request.ratingTeaching());
+        sr.setRatingWorkload(request.ratingWorkload());
+        sr.setRatingFaculty(request.ratingFaculty());
+        schoolReviewRepository.persist(sr);
+
+        return review.getId();
+    }
+
+    @Transactional
+    public UUID createInternshipReview(CreateInternshipReviewRequest request, String uid) {
+        CompanyEntity company = companyRepository.findById(request.companyId());
+        if (company == null) throw new WebApplicationException("Company not found", 404);
+
+        SchoolEntity school = request.schoolId() != null ? schoolRepository.findById(request.schoolId()) : null;
+
+        ReviewEntity review = new ReviewEntity();
+        review.setUserId(uid);
+        review.setType(ReviewEntity.ReviewType.internship);
+        review.setTitle(request.title());
+        review.setDateStart(request.dateStart());
+        review.setDateEnd(request.dateEnd());
+        review.setRatingGlobal(request.ratingGlobal());
+        review.setContent(request.content());
+        review.setAnonymous(request.anonymous());
+        review.setStatus(ReviewEntity.ReviewStatus.pending);
+        reviewRepository.persist(review);
+
+        InternshipReview ir = new InternshipReview();
+        ir.setReview(review);
+        ir.setCompany(company);
+        ir.setSchool(school);
+        ir.setPosition(request.position());
+        ir.setType(InternshipReview.InternshipType.valueOf(request.type()));
+        ir.setDurationWeeks(request.durationWeeks());
+        ir.setSearchDurationWeeks(request.searchDurationWeeks());
+        ir.setRatingAtmosphere(request.ratingAtmosphere());
+        ir.setRatingSupervision(request.ratingSupervision());
+        ir.setRatingTasks(request.ratingTasks());
+        if (request.salaryRange() != null) {
+            ir.setSalaryRange(InternshipReview.SalaryRange.valueOf(request.salaryRange()));
+        }
+        internshipReviewRepository.persist(ir);
+
+        return review.getId();
+    }
+
+    @Transactional
+    public void updateStatus(UUID id, String status) {
+        ReviewEntity review = reviewRepository.findById(id);
+        if (review == null) throw new WebApplicationException("Review not found", 404);
+
+        ReviewEntity.ReviewStatus newStatus;
+        try {
+            newStatus = ReviewEntity.ReviewStatus.valueOf(status);
+        } catch (IllegalArgumentException e) {
+            throw new WebApplicationException("Invalid status", 400);
+        }
+
+        ReviewEntity.ReviewStatus oldStatus = review.getStatus();
+        review.setStatus(newStatus);
+        reviewRepository.persist(review);
+
+        if (newStatus == ReviewEntity.ReviewStatus.published) {
+            recalculateStats(review);
+        } else if (oldStatus == ReviewEntity.ReviewStatus.published) {
+            recalculateStats(review);
+        }
+    }
+
+    private void recalculateStats(ReviewEntity review) {
+        if (review.getType() == ReviewEntity.ReviewType.school) {
+            SchoolReview sr = reviewRepository.getSchoolReview(review.getId());
+            if (sr != null) recalculateSchoolStats(sr.getSchool().getId());
+        } else {
+            InternshipReview ir = reviewRepository.getInternshipReview(review.getId());
+            if (ir != null) recalculateCompanyStats(ir.getCompany().getId());
+        }
+    }
+
+    private void recalculateSchoolStats(UUID schoolId) {
+        schoolReviewRepository.recalculateSchoolStats(schoolId);
+    }
+
+    private void recalculateCompanyStats(UUID companyId) {
+        internshipReviewRepository.recalculateCompanyStats(companyId);
+    }
+
     private PagedReviewResponse toPagedResponse(List<Object[]> rows, int size) {
         boolean hasNext = rows.size() > size;
         List<Object[]> slice = hasNext ? rows.subList(0, size) : rows;
@@ -90,7 +209,6 @@ public class ReviewService {
             String userId = (String) row[3];
             Boolean anonymous = (Boolean) row[4];
             String type = (String) row[6];
-
             String displayName = resolveDisplayNameFromFields(anonymous, userId);
             items.add(new ReviewCardResponse(id, title, ratingGlobal, displayName, type));
         }

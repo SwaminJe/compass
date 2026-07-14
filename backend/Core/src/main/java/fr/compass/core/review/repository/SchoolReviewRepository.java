@@ -4,8 +4,8 @@ import fr.compass.core.review.entity.ReviewEntity;
 import fr.compass.core.review.entity.SchoolReview;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.EntityManager;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 
 import java.util.List;
 import java.util.UUID;
@@ -45,5 +45,56 @@ public class SchoolReviewRepository implements PanacheRepositoryBase<SchoolRevie
                 .setParameter("limit", size + 1)
                 .setParameter("offset", page * size)
                 .getResultList();
+    }
+
+    public void recalculateSchoolStats(UUID schoolId) {
+        em.createNativeQuery("""
+                UPDATE schools s SET
+                    rating_avg = COALESCE((
+                        SELECT AVG(r.rating_global)
+                        FROM reviews r
+                        JOIN school_reviews sr ON sr.review_id = r.id
+                        WHERE sr.school_id = :schoolId AND r.status = 'published'
+                    ), 0),
+                    review_count = (
+                        SELECT COUNT(*)
+                        FROM reviews r
+                        JOIN school_reviews sr ON sr.review_id = r.id
+                        WHERE sr.school_id = :schoolId AND r.status = 'published'
+                    ),
+                    rating_courses_avg = COALESCE((
+                        SELECT AVG(sr.rating_courses)
+                        FROM school_reviews sr
+                        JOIN reviews r ON r.id = sr.review_id
+                        WHERE sr.school_id = :schoolId AND r.status = 'published'
+                    ), 0),
+                    rating_job_market_avg = COALESCE((
+                        SELECT AVG(sr.rating_job_market)
+                        FROM school_reviews sr
+                        JOIN reviews r ON r.id = sr.review_id
+                        WHERE sr.school_id = :schoolId AND r.status = 'published'
+                    ), 0),
+                    rating_teaching_avg = COALESCE((
+                        SELECT AVG(sr.rating_teaching)
+                        FROM school_reviews sr
+                        JOIN reviews r ON r.id = sr.review_id
+                        WHERE sr.school_id = :schoolId AND r.status = 'published'
+                    ), 0),
+                    rating_workload_avg = COALESCE((
+                        SELECT AVG(sr.rating_workload)
+                        FROM school_reviews sr
+                        JOIN reviews r ON r.id = sr.review_id
+                        WHERE sr.school_id = :schoolId AND r.status = 'published'
+                    ), 0),
+                    rating_faculty_avg = COALESCE((
+                        SELECT AVG(sr.rating_faculty)
+                        FROM school_reviews sr
+                        JOIN reviews r ON r.id = sr.review_id
+                        WHERE sr.school_id = :schoolId AND r.status = 'published'
+                    ), 0)
+                WHERE s.id = :schoolId
+                """)
+                .setParameter("schoolId", schoolId)
+                .executeUpdate();
     }
 }

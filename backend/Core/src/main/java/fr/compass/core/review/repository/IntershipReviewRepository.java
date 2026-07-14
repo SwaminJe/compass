@@ -43,4 +43,43 @@ public class IntershipReviewRepository implements PanacheRepositoryBase<Internsh
                 .setParameter("offset", page * size)
                 .getResultList();
     }
+
+    public void recalculateCompanyStats(UUID companyId) {
+        em.createNativeQuery("""
+                UPDATE companies c SET
+                    rating_avg = COALESCE((
+                        SELECT AVG(r.rating_global)
+                        FROM reviews r
+                        JOIN internship_reviews ir ON ir.review_id = r.id
+                        WHERE ir.company_id = :companyId AND r.status = 'published'
+                    ), 0),
+                    review_count = (
+                        SELECT COUNT(*)
+                        FROM reviews r
+                        JOIN internship_reviews ir ON ir.review_id = r.id
+                        WHERE ir.company_id = :companyId AND r.status = 'published'
+                    ),
+                    rating_atmosphere_avg = COALESCE((
+                        SELECT AVG(ir.rating_atmosphere)
+                        FROM internship_reviews ir
+                        JOIN reviews r ON r.id = ir.review_id
+                        WHERE ir.company_id = :companyId AND r.status = 'published'
+                    ), 0),
+                    rating_supervision_avg = COALESCE((
+                        SELECT AVG(ir.rating_supervision)
+                        FROM internship_reviews ir
+                        JOIN reviews r ON r.id = ir.review_id
+                        WHERE ir.company_id = :companyId AND r.status = 'published'
+                    ), 0),
+                    rating_tasks_avg = COALESCE((
+                        SELECT AVG(ir.rating_tasks)
+                        FROM internship_reviews ir
+                        JOIN reviews r ON r.id = ir.review_id
+                        WHERE ir.company_id = :companyId AND r.status = 'published'
+                    ), 0)
+                WHERE c.id = :companyId
+                """)
+                .setParameter("companyId", companyId)
+                .executeUpdate();
+    }
 }

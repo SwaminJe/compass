@@ -102,7 +102,7 @@ CREATE TABLE reviews (
    type                review_type   NOT NULL,
    date_start          DATE          NOT NULL,
    date_end            DATE          NOT NULL,
-   rating_global       FLOAT         NOT NULL CHECK (rating_global BETWEEN 0 AND 5),
+   rating_global       FLOAT         NOT NULL CHECK (rating_global BETWEEN 1 AND 5),
    title               VARCHAR(255)  NOT NULL DEFAULT '',
    content             TEXT          NOT NULL CHECK (char_length(content) BETWEEN 100 AND 2000),
    anonymous           BOOLEAN       NOT NULL DEFAULT FALSE,
