@@ -14,7 +14,6 @@ import {
 } from '../../models/review-request.models';
 
 type RatingField =
-  | 'ratingGlobal'
   | 'ratingCourses'
   | 'ratingJobMarket'
   | 'ratingTeaching'
@@ -73,7 +72,6 @@ export class ReviewModal implements OnInit {
     this.steps = this.isCompany
       ? [
           { kind: 'info' },
-          { kind: 'rating', field: 'ratingGlobal', question: INTERNSHIP_RATING_LABELS.ratingGlobal },
           { kind: 'rating', field: 'ratingAtmosphere', question: INTERNSHIP_RATING_LABELS.ratingAtmosphere },
           { kind: 'rating', field: 'ratingSupervision', question: INTERNSHIP_RATING_LABELS.ratingSupervision },
           { kind: 'rating', field: 'ratingTasks', question: INTERNSHIP_RATING_LABELS.ratingTasks },
@@ -81,7 +79,6 @@ export class ReviewModal implements OnInit {
         ]
       : [
           { kind: 'info' },
-          { kind: 'rating', field: 'ratingGlobal', question: SCHOOL_RATING_LABELS.ratingGlobal },
           { kind: 'rating', field: 'ratingCourses', question: SCHOOL_RATING_LABELS.ratingCourses },
           { kind: 'rating', field: 'ratingJobMarket', question: SCHOOL_RATING_LABELS.ratingJobMarket },
           { kind: 'rating', field: 'ratingTeaching', question: SCHOOL_RATING_LABELS.ratingTeaching },
@@ -167,7 +164,6 @@ export class ReviewModal implements OnInit {
       dateEnd: d.dateEnd!,
       title: d.title!.trim(),
       content: d.content!.trim(),
-      ratingGlobal: d.ratingGlobal!,
       ratingCourses: d.ratingCourses!,
       ratingJobMarket: d.ratingJobMarket,
       ratingTeaching: d.ratingTeaching,
@@ -186,7 +182,6 @@ export class ReviewModal implements OnInit {
       dateEnd: d.dateEnd!,
       title: d.title!.trim(),
       content: d.content!.trim(),
-      ratingGlobal: d.ratingGlobal!,
       position: d.position!,
       type: d.type as InternshipType,
       durationWeeks: d.durationWeeks!,

@@ -187,8 +187,8 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
 
     this.zoomBehavior = d3
       .zoom<SVGSVGElement, unknown>()
-      // Limit zoom-out (min 0.6) and zoom-in (max 2.5).
-      .scaleExtent([0.6, 2.5])
+      // Limit zoom-out (min 0.2) and zoom-in (max 2.5).
+      .scaleExtent([0.2, 2.5])
       .on('zoom', (event) => {
         this.zoomLayer.attr('transform', event.transform.toString());
       });
@@ -222,24 +222,37 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
     this.zoomLayer.selectAll('*').remove();
 
     const n = this.neighbors.length;
-    const weights = this.neighbors.map((nb) => nb.weight);
-    const minW = d3.min(weights) ?? 0;
-    const maxW = d3.max(weights) ?? 1;
+    const reviewCounts = this.neighbors.map(
+      (nb) => this.neighborDetails.get(nb.id)?.reviewCount ?? 0,
+    );
+    const minR = d3.min(reviewCounts) ?? 0;
+    const maxR = d3.max(reviewCounts) ?? 1;
 
-    const sideScale = d3.scaleLinear().domain([minW, maxW]).range([90, 140]);
-    const radius = Math.max(300, 150 + n * 30);
+    const sideScale = d3.scaleLinear().domain([minR, maxR]).range([90, 140]);
+    const unitRadius = Math.max(150, 90 + n * 14);
 
     const nodes = this.neighbors.map((nb, i) => {
-      const angle = (2 * Math.PI * i) / Math.max(n, 1) - Math.PI / 2;
-      const side = minW === maxW ? 115 : sideScale(nb.weight);
-      const t = minW === maxW ? 0.6 : (nb.weight - minW) / (maxW - minW);
+      const baseAngle = (2 * Math.PI * i) / Math.max(n, 1) - Math.PI / 2;
+      // Small jitter so the layout doesn't look too mechanical, while still
+      // reading as two rings with every other node further out.
+      const angle = baseAngle + (Math.random() - 0.5) * 0.12;
+      // Alternate distance from center: even index = 1 unit, odd index = 1.8 units.
+      // With an odd count the last node would otherwise land at the same
+      // distance as index 0, right next to it around the circle — use the
+      // midpoint radius there to break that seam collision.
+      const isOddSeam = n % 2 === 1 && i === n - 1;
+      const baseFactor = isOddSeam ? 1.25 : i % 2 === 0 ? 1 : 1.5;
+      const radius = unitRadius * baseFactor * (1 + (Math.random() - 0.5) * 0.1);
+      const reviewCount = reviewCounts[i];
+      const side = minR === maxR ? 115 : sideScale(reviewCount);
+      const t = minR === maxR ? 0.6 : (reviewCount - minR) / (maxR - minR);
       return {
         nb,
         x: radius * Math.cos(angle),
         y: radius * Math.sin(angle),
         side,
         fill: this.colorRamp(t),
-        textColor: t > 0.5 ? '#ffffff' : '#03045E',
+        textColor: t > 0.3 ? '#ffffff' : '#03045E',
       };
     });
 
@@ -254,18 +267,6 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
         .attr('y2', c.y)
         .attr('stroke', '#0077B6')
         .attr('stroke-width', this.edgeWidth);
-
-      // Label rotated to follow the link, sitting just above the line.
-      let deg = (Math.atan2(c.y, c.x) * 180) / Math.PI;
-      if (deg > 90) deg -= 180;
-      else if (deg < -90) deg += 180;
-      edges
-        .append('text')
-        .attr('transform', `translate(${c.x * 0.5}, ${c.y * 0.5}) rotate(${deg})`)
-        .attr('text-anchor', 'middle')
-        .attr('dy', -6)
-        .attr('class', 'edge-label')
-        .text(`${c.nb.weight} links`);
     });
 
     // --- Neighbor nodes ---

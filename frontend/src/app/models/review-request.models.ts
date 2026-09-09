@@ -14,7 +14,6 @@ export interface CreateSchoolReviewRequest {
   dateEnd: string;
   title: string;
   content: string;
-  ratingGlobal: number;
   ratingCourses: number;
   ratingJobMarket?: number;
   ratingTeaching?: number;
@@ -31,7 +30,6 @@ export interface CreateInternshipReviewRequest {
   dateEnd: string;
   title: string;
   content: string;
-  ratingGlobal: number;
   position: string;
   type: InternshipType;
   durationWeeks: number;
@@ -49,7 +47,6 @@ export interface ReviewDraft {
   title?: string;
   content?: string;
   anonymous: boolean;
-  ratingGlobal?: number;
   ratingCourses?: number;
   ratingJobMarket?: number;
   ratingTeaching?: number;
@@ -67,7 +64,6 @@ export interface ReviewDraft {
 }
 
 export const SCHOOL_RATING_LABELS = {
-  ratingGlobal: 'Quelle note globale donnez-vous à cette école ?',
   ratingCourses: 'Que pensez-vous de la qualité des cours ?',
   ratingJobMarket: "Que pensez-vous de l'insertion professionnelle ?",
   ratingTeaching: "Que pensez-vous de la qualité de l'enseignement ?",
@@ -76,7 +72,6 @@ export const SCHOOL_RATING_LABELS = {
 } as const;
 
 export const INTERNSHIP_RATING_LABELS = {
-  ratingGlobal: 'Quelle note globale donnez-vous à ce stage/cette alternance ?',
   ratingAtmosphere: "Que pensez-vous de l'ambiance de travail ?",
   ratingSupervision: "Que pensez-vous de l'encadrement ?",
   ratingTasks: 'Que pensez-vous des missions confiées ?',

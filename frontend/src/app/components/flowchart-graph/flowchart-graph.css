@@ -26,12 +26,6 @@
   font-weight: 500;
 }
 
-:host ::ng-deep .edge-label {
-  font-style: italic;
-  fill: #6b7280;
-  font-size: 0.75rem;
-}
-
 :host ::ng-deep .school-heart {
   font-size: 1.1rem;
 }

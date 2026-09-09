@@ -6,7 +6,12 @@ import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +20,11 @@ public class IntershipReviewRepository implements PanacheRepositoryBase<Internsh
 
     @Inject
     EntityManager em;
+
+    @Inject
+    JsonWebToken jwt;
+
+    private final HttpClient httpClient = HttpClient.newHttpClient();
 
     public List<InternshipReview> findByCompanyId(UUID companyId) {
         return list("company.id = ?1 AND review.status = ?2 ORDER BY review.createdAt DESC",
@@ -99,5 +109,39 @@ public class IntershipReviewRepository implements PanacheRepositoryBase<Internsh
                 """)
                 .setParameter("companyId", companyId)
                 .executeUpdate();
+
+        Object[] stats = (Object[]) em.createNativeQuery("""
+                SELECT rating_avg, review_count, name FROM companies WHERE id = :companyId
+                """)
+                .setParameter("companyId", companyId)
+                .getSingleResult();
+
+        Float ratingAvg = ((Number) stats[0]).floatValue();
+        Integer reviewCount = ((Number) stats[1]).intValue();
+        String name = (String) stats[2];
+
+        String jsonPayload = String.format(
+                "{\"id\":\"%s\",\"name\":\"%s\",\"ratingAvg\":%s,\"reviewCount\":%d}",
+                companyId, name.replace("\"", "\\\""), ratingAvg, reviewCount
+        );
+
+        try {
+            HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
+                    .uri(URI.create("http://localhost:8081/companies/" + companyId + "/stats"))
+                    .header("Content-Type", "application/json")
+                    .method("PATCH", HttpRequest.BodyPublishers.ofString(jsonPayload));
+
+            if (jwt.getRawToken() != null) {
+                requestBuilder.header("Authorization", "Bearer " + jwt.getRawToken());
+            }
+
+            HttpResponse<String> response = httpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() >= 300) {
+                System.err.println("Failed to sync Neo4j company " + companyId + " (Status: " + response.statusCode() + "): " + response.body());
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to sync Neo4j company " + companyId + ": " + e.getMessage());
+        }
     }
 }

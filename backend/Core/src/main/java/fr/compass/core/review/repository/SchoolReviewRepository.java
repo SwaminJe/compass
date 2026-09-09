@@ -6,7 +6,12 @@ import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +20,11 @@ public class SchoolReviewRepository implements PanacheRepositoryBase<SchoolRevie
 
     @Inject
     EntityManager em;
+
+    @Inject
+    JsonWebToken jwt;
+
+    private final HttpClient httpClient = HttpClient.newHttpClient();
 
     public List<SchoolReview> findBySchoolId(UUID schoolId) {
         return list("school.id = ?1 AND review.status = ?2 ORDER BY review.createdAt DESC",
@@ -28,14 +38,6 @@ public class SchoolReviewRepository implements PanacheRepositoryBase<SchoolRevie
                 FROM reviews r
                 JOIN school_reviews sr ON sr.review_id = r.id
                 WHERE sr.school_id = :schoolId AND r.status = 'published'
-                
-                UNION ALL
-                
-                SELECT r.id, r.title, r.rating_global, r.user_id, r.anonymous, r.created_at, 'internship' as type
-                FROM reviews r
-                JOIN internship_reviews ir ON ir.review_id = r.id
-                WHERE ir.school_id = :schoolId AND r.status = 'published'
-                
                 ORDER BY created_at DESC
                 LIMIT :limit OFFSET :offset
                 """;
@@ -116,5 +118,39 @@ public class SchoolReviewRepository implements PanacheRepositoryBase<SchoolRevie
                 """)
                 .setParameter("schoolId", schoolId)
                 .executeUpdate();
+
+        Object[] stats = (Object[]) em.createNativeQuery("""
+                SELECT rating_avg, review_count, name FROM schools WHERE id = :schoolId
+                """)
+                .setParameter("schoolId", schoolId)
+                .getSingleResult();
+
+        Float ratingAvg = ((Number) stats[0]).floatValue();
+        Integer reviewCount = ((Number) stats[1]).intValue();
+        String name = (String) stats[2];
+
+        String jsonPayload = String.format(
+                "{\"id\":\"%s\",\"name\":\"%s\",\"ratingAvg\":%s,\"reviewCount\":%d}",
+                schoolId, name.replace("\"", "\\\""), ratingAvg, reviewCount
+        );
+
+        try {
+            HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
+                    .uri(URI.create("http://localhost:8081/schools/" + schoolId + "/stats"))
+                    .header("Content-Type", "application/json")
+                    .method("PATCH", HttpRequest.BodyPublishers.ofString(jsonPayload));
+
+            if (jwt.getRawToken() != null) {
+                requestBuilder.header("Authorization", "Bearer " + jwt.getRawToken());
+            }
+
+            HttpResponse<String> response = httpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() >= 300) {
+                System.err.println("Failed to sync Neo4j school " + schoolId + " (Status: " + response.statusCode() + "): " + response.body());
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to sync Neo4j school " + schoolId + ": " + e.getMessage());
+        }
     }
 }

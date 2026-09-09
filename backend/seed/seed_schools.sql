@@ -2,244 +2,564 @@
 -- SEED SCHOOLS
 -- 10 écoles françaises réelles
 -- ============================================================
-INSERT INTO schools (id, name, image, city, domains, description, key_points, rating_avg, review_count, created_at)
-VALUES ('a0000000-0000-0000-0000-000000000001',
+INSERT INTO
+    schools (
+        id,
+        name,
+        image,
+        city,
+        domains,
+        description,
+        key_points,
+        rating_avg,
+        review_count,
+        created_at
+    )
+VALUES (
+        'a0000000-0000-0000-0000-000000000001',
         'EPITA',
         'public/entityavatar/epita.jpeg',
         'Paris',
-        ARRAY['Informatique', 'Intelligence Artificielle', 'Cybersécurité'],
+        ARRAY[
+            'Informatique',
+            'Intelligence Artificielle',
+            'Cybersécurité'
+        ],
         'École d''ingénieurs spécialisée en informatique et technologies du numérique.',
-        ARRAY['Pédagogie par projets très intensive', 'Fort réseau dans le secteur tech', 'Spécialisations reconnues en IA et cybersécurité', 'Vie associative très développée'],
-        0, 33, NOW()),
-       ('a0000000-0000-0000-0000-000000000002',
+        ARRAY[
+            'Pédagogie par projets très intensive',
+            'Fort réseau dans le secteur tech',
+            'Spécialisations reconnues en IA et cybersécurité',
+            'Vie associative très développée'
+        ],
+        4.0,
+        33,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000002',
         'EPITECH',
         'public/entityavatar/epitech.png',
         'Paris',
-        ARRAY['Informatique', 'Innovation', 'Entrepreneuriat'],
+        ARRAY[
+            'Informatique',
+            'Innovation',
+            'Entrepreneuriat'
+        ],
         'École européenne d''informatique, connue pour son approche par projets.',
-        ARRAY['Apprentissage par l''auto-formation', 'Forte culture entrepreneuriale', 'Réseau international dans la tech', 'Projets innovants et hackathons fréquents'],
-        0, 7, NOW()),
-       ('a0000000-0000-0000-0000-000000000003',
+        ARRAY[
+            'Apprentissage par l''auto-formation',
+            'Forte culture entrepreneuriale',
+            'Réseau international dans la tech',
+            'Projets innovants et hackathons fréquents'
+        ],
+        3.83,
+        3,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000003',
         'HEC Paris',
         'public/entityavatar/hec.png',
         'Jouy-en-Josas',
-        ARRAY['Management', 'Finance', 'Entrepreneuriat'],
+        ARRAY[
+            'Management',
+            'Finance',
+            'Entrepreneuriat'
+        ],
         'Grande école de commerce française, classée parmi les meilleures d''Europe.',
-        ARRAY['Réseau alumni exceptionnel', 'Classement international de premier plan', 'Forte culture entrepreneuriale', 'Excellents débouchés en finance et conseil'],
-        0, 6, NOW()),
-       ('a0000000-0000-0000-0000-000000000004',
+        ARRAY[
+            'Réseau alumni exceptionnel',
+            'Classement international de premier plan',
+            'Forte culture entrepreneuriale',
+            'Excellents débouchés en finance et conseil'
+        ],
+        4.0,
+        3,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000004',
         'Sciences Po Paris',
         'public/entityavatar/sciencespo.jpeg',
         'Paris',
-        ARRAY['Sciences Politiques', 'Relations Internationales', 'Communication'],
+        ARRAY[
+            'Sciences Politiques',
+            'Relations Internationales',
+            'Communication'
+        ],
         'Institut d''études politiques de référence, formant aux carrières publiques et privées.',
-        ARRAY['Formation pluridisciplinaire unique', 'Ouverture internationale forte', 'Réseau puissant dans les sphères publiques et privées', 'Diversité des profils étudiants'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000005',
+        ARRAY[
+            'Formation pluridisciplinaire unique',
+            'Ouverture internationale forte',
+            'Réseau puissant dans les sphères publiques et privées',
+            'Diversité des profils étudiants'
+        ],
+        4.25,
+        2,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000005',
         'CentraleSupélec',
         'public/entityavatar/centrale.png',
         'Gif-sur-Yvette',
-        ARRAY['Ingénierie', 'Mathématiques', 'Physique'],
+        ARRAY[
+            'Ingénierie',
+            'Mathématiques',
+            'Physique'
+        ],
         'Grande école d''ingénieurs issue de la fusion de l''École Centrale Paris et de Supélec.',
-        ARRAY['Formation généraliste de très haut niveau', 'Réseau Centrale très valorisé', 'Excellence en mathématiques et physique', 'Débouchés variés dans l''industrie et le conseil'],
-        0, 8, NOW()),
-       ('a0000000-0000-0000-0000-000000000006',
+        ARRAY[
+            'Formation généraliste de très haut niveau',
+            'Réseau Centrale très valorisé',
+            'Excellence en mathématiques et physique',
+            'Débouchés variés dans l''industrie et le conseil'
+        ],
+        4.25,
+        2,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000006',
         'ESSEC Business School',
         'public/entityavatar/essec.png',
         'Cergy',
-        ARRAY['Commerce', 'Finance', 'Marketing'],
+        ARRAY[
+            'Commerce',
+            'Finance',
+            'Marketing'
+        ],
         'Grande école de commerce avec un fort ancrage international.',
-        ARRAY['Fort ancrage international', 'Spécialisation finance reconnue', 'Partenariats nombreux avec les entreprises', 'Campus moderne bien équipé'],
-        0, 6, NOW()),
-       ('a0000000-0000-0000-0000-000000000007',
+        ARRAY[
+            'Fort ancrage international',
+            'Spécialisation finance reconnue',
+            'Partenariats nombreux avec les entreprises',
+            'Campus moderne bien équipé'
+        ],
+        3.75,
+        2,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000007',
         'Télécom Paris',
         'public/entityavatar/telecom.png',
         'Paris',
-        ARRAY['Télécommunications', 'Informatique', 'Réseaux'],
+        ARRAY[
+            'Télécommunications',
+            'Informatique',
+            'Réseaux'
+        ],
         'Grande école d''ingénieurs spécialisée dans les technologies de l''information.',
-        ARRAY['Excellence en télécommunications et numérique', 'Lien fort avec la recherche académique', 'Réseau dense dans le secteur tech', 'Taux d''insertion quasi parfait'],
-        0, 6, NOW()),
-       ('a0000000-0000-0000-0000-000000000008',
+        ARRAY[
+            'Excellence en télécommunications et numérique',
+            'Lien fort avec la recherche académique',
+            'Réseau dense dans le secteur tech',
+            'Taux d''insertion quasi parfait'
+        ],
+        4.25,
+        2,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000008',
         'INSA Lyon',
         'public/entityavatar/insa.png',
         'Lyon',
-        ARRAY['Ingénierie', 'Génie Civil', 'Informatique'],
+        ARRAY[
+            'Ingénierie',
+            'Génie Civil',
+            'Informatique'
+        ],
         'Institut National des Sciences Appliquées de Lyon, école d''ingénieurs publique.',
-        ARRAY['École publique avec excellent rapport qualité-prix', 'Campus multiculturel et convivial', 'Formation pluridisciplinaire solide', 'Fort tissu industriel lyonnais'],
-        0, 6, NOW()),
-       ('a0000000-0000-0000-0000-000000000009',
+        ARRAY[
+            'École publique avec excellent rapport qualité-prix',
+            'Campus multiculturel et convivial',
+            'Formation pluridisciplinaire solide',
+            'Fort tissu industriel lyonnais'
+        ],
+        3.75,
+        2,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000009',
         'EDHEC Business School',
         'public/entityavatar/edhec.jpeg',
         'Lille',
-        ARRAY['Finance', 'Management', 'Droit des affaires'],
+        ARRAY[
+            'Finance',
+            'Management',
+            'Droit des affaires'
+        ],
         'École de commerce reconnue pour son excellence en finance et son réseau international.',
-        ARRAY['Référence en finance de marché', 'Professeurs praticiens de haut niveau', 'Réseau puissant dans le secteur financier', 'Vie étudiante dynamique à Lille'],
-        0, 5, NOW()),
-       ('a0000000-0000-0000-0000-000000000010',
+        ARRAY[
+            'Référence en finance de marché',
+            'Professeurs praticiens de haut niveau',
+            'Réseau puissant dans le secteur financier',
+            'Vie étudiante dynamique à Lille'
+        ],
+        3.75,
+        2,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000010',
         'Mines ParisTech',
         'public/entityavatar/mines.png',
         'Paris',
-        ARRAY['Ingénierie', 'Mathématiques Appliquées', 'Énergie'],
+        ARRAY[
+            'Ingénierie',
+            'Mathématiques Appliquées',
+            'Énergie'
+        ],
         'Grande école d''ingénieurs parmi les plus sélectives de France.',
-        ARRAY['Parmi les écoles les plus sélectives de France', 'Corps des Mines au réseau exceptionnel', 'Rigueur mathématique de très haut niveau', 'Débouchés parmi les meilleurs du marché'],
-        0, 6, NOW()),
-       ('a0000000-0000-0000-0000-000000000011',
-        'École Polytechnique',
+        ARRAY[
+            'Parmi les écoles les plus sélectives de France',
+            'Corps des Mines au réseau exceptionnel',
+            'Rigueur mathématique de très haut niveau',
+            'Débouchés parmi les meilleurs du marché'
+        ],
+        4.75,
+        2,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000011',
+        'Polytechnique',
         'public/entityavatar/polytechnique.png',
         'Palaiseau',
-        ARRAY['Ingénierie', 'Physique', 'Mathématiques'],
-        'L''école d''ingénieurs la plus prestigieuse de France, formant l''élite scientifique et dirigeante.',
-        ARRAY['Excellence académique absolue', 'Rayonnement international', 'Formation pluridisciplinaire', 'Réseau de l''X extrêmement puissant'],
-        0, 2, NOW()),
-       ('a0000000-0000-0000-0000-000000000012',
+        ARRAY['Sciences', 'Ingénierie'],
+        'L''X, l''excellence scientifique française.',
+        ARRAY[
+            'Elite académique',
+            'Recherche de pointe',
+            'Réseau influent'
+        ],
+        4.5,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000012',
         'ENS Lyon',
-        'public/entityavatar/ens_lyon.png',
+        'public/entityavatar/enslyon.png',
         'Lyon',
-        ARRAY['Sciences', 'Lettres', 'Enseignement'],
-        'École Normale Supérieure de Lyon, référence pour la recherche et l''enseignement supérieur.',
-        ARRAY['Excellence en recherche', 'Formation de haut niveau', 'Campus interdisciplinaire', 'Prestige académique'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000013',
-        'EFREI',
-        'public/entityavatar/efrei.png',
-        'Villejuif',
-        ARRAY['Informatique', 'Numérique', 'Management'],
-        'Grande école d''ingénieurs généraliste du numérique.',
-        ARRAY['Proximité avec les entreprises', 'Large choix de majeures', 'Pédagogie active', 'Vie associative riche'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000014',
-        'ESIEA',
-        'public/entityavatar/esiea.png',
-        'Paris',
-        ARRAY['Informatique', 'Electronique', 'Cybersécurité'],
-        'École d''ingénieurs spécialisée dans les sciences et technologies du numérique.',
-        ARRAY['Expertise en cybersécurité', 'Projets concrets', 'Lien fort avec l''industrie', 'Innovation pédagogique'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000015',
-        'UTC',
-        'public/entityavatar/utc.png',
-        'Compiègne',
-        ARRAY['Ingénierie', 'Génie Mécanique', 'Génie Informatique'],
-        'Université de Technologie de Compiègne, pionnière des écoles d''ingénieurs post-bac.',
-        ARRAY['Modèle pédagogique à la carte', 'Rayonnement international', 'Forte culture de l''innovation', 'Excellent taux d''insertion'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000016',
-        'Audencia',
-        'public/entityavatar/audencia.png',
-        'Nantes',
-        ARRAY['Management', 'Commerce', 'Communication'],
-        'École de management reconnue pour son engagement RSE et son ouverture culturelle.',
-        ARRAY['Spécialisation communication forte', 'Engagement RSE reconnu', 'Campus dynamique à Nantes', 'Réseau alumni actif'],
-        0, 2, NOW()),
-       ('a0000000-0000-0000-0000-000000000017',
-        'KEDGE Business School',
-        'public/entityavatar/kedge.png',
-        'Marseille',
-        ARRAY['Commerce', 'Supply Chain', 'Management'],
-        'Grande école de commerce multi-campus, leader en supply chain.',
-        ARRAY['Expertise en supply chain', 'Présence multi-campus internationale', 'Pédagogie basée sur l''action', 'Ecosystème entrepreneurial'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000018',
-        'SKEMA Business School',
-        'public/entityavatar/skema.png',
-        'Lille',
-        ARRAY['Global Management', 'Finance', 'Business'],
-        'École de commerce globale avec des campus sur tous les continents.',
-        ARRAY['Stratégie multi-campus mondiale', 'Programmes internationaux', 'Forte attractivité', 'Excellence en finance'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000019',
-        'ISEP',
-        'public/entityavatar/isep.png',
-        'Paris',
-        ARRAY['Numérique', 'Electronique', 'Télécoms'],
-        'Grande école d''ingénieurs du numérique au cœur de Paris.',
-        ARRAY['Excellence technique', 'Forte employabilité', 'Proximité avec les entreprises tech', 'Parcours personnalisables'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000020',
-        'ENSTA Paris',
-        'public/entityavatar/ensta.png',
-        'Palaiseau',
-        ARRAY['Ingénierie', 'Systèmes Complexes', 'Energie'],
-        'La plus ancienne école d''ingénieurs de France, membre de l''Institut Polytechnique de Paris.',
-        ARRAY['Expertise en ingénierie système', 'Lien avec la défense et l''énergie', 'Haut niveau scientifique', 'Petite promotion soudée'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000021',
-        'Eurecom',
-        'public/entityavatar/eurecom.png',
-        'Sophia Antipolis',
-        ARRAY['Télécommunications', 'Cybersécurité', 'Data Science'],
-        'École d''ingénieurs et centre de recherche international en sciences du numérique.',
-        ARRAY['Cadre exceptionnel à Sophia Antipolis', 'Forte dimension recherche internationale', 'Partenariats industriels prestigieux', 'Enseignement 100% en anglais'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000022',
-        'Grenoble INP - Ensimag',
-        'public/entityavatar/ensimag.png',
-        'Grenoble',
-        ARRAY['Informatique', 'Mathématiques Appliquées'],
-        'Grande école d''ingénieurs en informatique et mathématiques appliquées de Grenoble.',
-        ARRAY['Référence en informatique et maths', 'Ecosystème technologique grenoblois', 'Forte culture scientifique', 'Débouchés excellents en finance et tech'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000023',
-        'ENSEA',
-        'public/entityavatar/ensea.png',
-        'Cergy',
-        ARRAY['Electronique', 'Systèmes Embarqués', 'Automatique'],
-        'École Nationale Supérieure de l''Électronique et de ses Applications.',
-        ARRAY['Expertise reconnue en électronique', 'Proximité avec l''industrie aéronautique', 'Vie associative dynamique', 'Formation technique solide'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000024',
+        ARRAY['Sciences', 'Recherche'],
+        'Ecole Normale Supérieure de Lyon.',
+        ARRAY[
+            'Excellence académique',
+            'Formation des enseignants',
+            'Recherche'
+        ],
+        4.8,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000013',
         'ISAE-SUPAERO',
         'public/entityavatar/supaero.png',
         'Toulouse',
-        ARRAY['Aéronautique', 'Espace', 'Ingénierie'],
-        'Leader mondial de l''enseignement supérieur en ingénierie aérospatiale.',
-        ARRAY['Prestige mondial dans l''aérospatial', 'Liens étroits avec Airbus et le CNES', 'Equipements de recherche de pointe', 'Campus toulousain exceptionnel'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000025',
+        ARRAY['Aérospatial', 'Ingénierie'],
+        'Leader mondial de l''enseignement supérieur pour l''aérospatial.',
+        ARRAY[
+            'Expertise aérospatiale',
+            'Toulouse tech hub',
+            'Projets innovants'
+        ],
+        4.6,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000014',
+        'ENSTA Paris',
+        'public/entityavatar/ensta.png',
+        'Palaiseau',
+        ARRAY[
+            'Ingénierie',
+            'Transport',
+            'Energie'
+        ],
+        'Ecole d''ingénieurs généraliste de premier plan.',
+        ARRAY[
+            'Expertise transport',
+            'Energie durable',
+            'IP Paris'
+        ],
+        4.4,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000015',
+        'Ponts ParisTech',
+        'public/entityavatar/ponts.png',
+        'Champs-sur-Marne',
+        ARRAY[
+            'Génie Civil',
+            'Finance',
+            'Urbanisme'
+        ],
+        'Plus ancienne école d''ingénieurs du monde.',
+        ARRAY[
+            'Génie civil',
+            'Finance quantitative',
+            'Développement durable'
+        ],
+        4.7,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000016',
+        'Audencia',
+        'public/entityavatar/audencia.png',
+        'Nantes',
+        ARRAY['Management', 'Communication'],
+        'Ecole de management innovante.',
+        ARRAY[
+            'RSE',
+            'Nantes dynamisme',
+            'International'
+        ],
+        4.2,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000017',
+        'Grenoble EM',
+        'public/entityavatar/gem.png',
+        'Grenoble',
+        ARRAY['Management', 'Technologie'],
+        'School of Management for the future.',
+        ARRAY[
+            'Management de la technologie',
+            'Innovation',
+            'Ecosystème grenoblois'
+        ],
+        4.3,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000018',
+        'SKEMA',
+        'public/entityavatar/skema.png',
+        'Sophia Antipolis',
+        ARRAY[
+            'Management',
+            'Global Business'
+        ],
+        'Ecole internationale sur plusieurs continents.',
+        ARRAY[
+            'Présence mondiale',
+            'Multi-campus',
+            'Entrepreneuriat'
+        ],
+        4.1,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000019',
+        'NEOMA',
+        'public/entityavatar/neoma.png',
+        'Reims',
+        ARRAY['Commerce', 'Audit'],
+        'Ecole de commerce reconnue.',
+        ARRAY[
+            'Audit et conseil',
+            'Vie associative',
+            'Réseau alumni'
+        ],
+        4.0,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000020',
+        'KEDGE',
+        'public/entityavatar/kedge.png',
+        'Marseille',
+        ARRAY['Management', 'Supply Chain'],
+        'School of business with impact.',
+        ARRAY[
+            'Supply chain',
+            'Bordeaux & Marseille',
+            'Impact social'
+        ],
+        3.9,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000021',
+        'UTC',
+        'public/entityavatar/utc.png',
+        'Compiègne',
+        ARRAY['Ingénierie', 'Innovation'],
+        'Université de Technologie de Compiègne.',
+        ARRAY[
+            'Choix des cours',
+            'Technopôle',
+            'Recherche appliquée'
+        ],
+        4.5,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000022',
+        'IMT Atlantique',
+        'public/entityavatar/imtatlantique.png',
+        'Brest',
+        ARRAY['Télécoms', 'Energie'],
+        'Grande école Mines-Télécom.',
+        ARRAY[
+            'Nucléaire',
+            'IA',
+            'Brest & Nantes'
+        ],
+        4.4,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000023',
+        'Arts et Métiers',
+        'public/entityavatar/artsetmetiers.png',
+        'Paris',
+        ARRAY['Ingénierie', 'Industrie'],
+        'Grande école de technologie.',
+        ARRAY[
+            'Gadzarts',
+            'Réseau énorme',
+            'Industrie 4.0'
+        ],
+        4.6,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000024',
+        'Toulouse Business School',
+        'public/entityavatar/tbs.png',
+        'Toulouse',
+        ARRAY['Management', 'Aéronautique'],
+        'Business school in Toulouse.',
+        ARRAY[
+            'Management aérospatial',
+            'Toulouse lifestyle',
+            'International'
+        ],
+        4.2,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000025',
+        'Rennes SB',
+        'public/entityavatar/rennessb.png',
+        'Rennes',
+        ARRAY['Global Management'],
+        'Most international business school in France.',
+        ARRAY[
+            'International faculty',
+            'Rennes dynamism',
+            'Global vision'
+        ],
+        4.1,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000026',
         'ICN Business School',
         'public/entityavatar/icn.png',
         'Nancy',
-        ARRAY['Management', 'Art', 'Technologie'],
-        'École de management pionnière de la pédagogie Art-Technology-Management.',
-        ARRAY['Pédagogie innovante ATM', 'Triple accréditation internationale', 'Forte ouverture culturelle', 'Campus moderne à Nancy et Paris'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000026',
-        'NEOMA Business School',
-        'public/entityavatar/neoma.png',
-        'Reims',
-        ARRAY['Commerce', 'Management', 'Finance'],
-        'Grande école de commerce issue de la fusion entre Reims Management School et Rouen Business School.',
-        ARRAY['Réseau alumni puissant', 'Forte attractivité internationale', 'Expertise reconnue en management', 'Campus dynamiques'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000027',
-        'TBS Education',
-        'public/entityavatar/tbs.png',
-        'Toulouse',
-        ARRAY['Management', 'Aéronautique', 'Conseil'],
-        'École de commerce toulousaine reconnue pour son expertise en management de l''aéronautique.',
-        ARRAY['Expertise unique en Air & Space Management', 'Ancrage territorial fort', 'Triple couronne (EQUIS, AMBA, AACSB)', 'Ouverture internationale'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000028',
-        'ESME Sudria',
-        'public/entityavatar/esme.png',
-        'Ivry-sur-Seine',
-        ARRAY['Ingénierie', 'Energie', 'Systèmes Embarqués'],
-        'Grande école d''ingénieurs généraliste pluridisciplinaire.',
-        ARRAY['Formation généraliste équilibrée', 'Forte dimension projets', 'Lien avec l''innovation technologique', 'Anciens élèves très actifs'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000029',
-        'IPSA',
-        'public/entityavatar/ipsa.png',
-        'Ivry-sur-Seine',
-        ARRAY['Aéronautique', 'Spatial'],
-        'École d''ingénieurs de l''air et de l''espace.',
-        ARRAY['Spécialisation 100% aéro et spatial', 'Passion des étudiants pour le secteur', 'Projets associatifs techniques de haut niveau', 'Insertion rapide dans l''industrie'],
-        0, 0, NOW()),
-       ('a0000000-0000-0000-0000-000000000030',
-        'CY Tech',
-        'public/entityavatar/cytech.png',
-        'Cergy',
-        ARRAY['Mathématiques', 'Informatique', 'Génie Civil'],
-        'Grande école d''ingénieurs publique, née de l''EISTI.',
-        ARRAY['Excellence en mathématiques appliquées', 'Formation publique de qualité', 'Ouverture vers le design et le management', 'Ancrage dans CY Cergy Paris Université'],
-        0, 0, NOW());
+        ARRAY[
+            'Management',
+            'Art',
+            'Technologie'
+        ],
+        'The creative business school.',
+        ARRAY[
+            'Artem project',
+            'Nancy & Paris',
+            'Management créatif'
+        ],
+        4.0,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000027',
+        'ECE Paris',
+        'public/entityavatar/ece.png',
+        'Paris',
+        ARRAY['Ingénierie Digitale'],
+        'Ecole d''ingénieurs du numérique.',
+        ARRAY[
+            'Projets tech',
+            'Paris centre',
+            'Débouchés numériques'
+        ],
+        3.8,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000028',
+        'EFREI Paris',
+        'public/entityavatar/efrei.png',
+        'Villejuif',
+        ARRAY['Informatique', 'Digital'],
+        'Grande école du numérique.',
+        ARRAY[
+            'Expertise informatique',
+            'Campus moderne',
+            'Insertion pro'
+        ],
+        3.9,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000029',
+        'EM Lyon',
+        'public/entityavatar/emlyon.png',
+        'Ecully',
+        ARRAY[
+            'Entrepreneuriat',
+            'Management'
+        ],
+        'School for Early Makers.',
+        ARRAY[
+            'Entrepreneuriat',
+            'Lyon hub',
+            'Alumni powerful'
+        ],
+        4.7,
+        1,
+        NOW()
+    ),
+    (
+        'a0000000-0000-0000-0000-000000000030',
+        'IESEG',
+        'public/entityavatar/ieseg.png',
+        'Lille',
+        ARRAY['Management', 'Commerce'],
+        'Empowering changemakers.',
+        ARRAY[
+            'Lille & La Défense',
+            'Internationalisation',
+            'Excellence académique'
+        ],
+        4.4,
+        1,
+        NOW()
+    );

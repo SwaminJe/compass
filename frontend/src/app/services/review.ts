@@ -77,7 +77,7 @@ export class ReviewService {
 
   updateReviewStatus(id: string, status: string): Observable<void> {
     return this.http.patch<void>(
-      `${this.baseUrl}/reviews/${id}/status`,
+      `${this.baseUrl}/reviews/${id}`,
       { status },
       { headers: this.authHeaders() },
     );

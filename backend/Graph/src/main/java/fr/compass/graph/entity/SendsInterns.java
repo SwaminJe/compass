@@ -1,6 +1,8 @@
 package fr.compass.graph.entity;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.neo4j.ogm.annotation.*;
 
 @Data
@@ -10,6 +12,8 @@ public class SendsInterns {
     @GeneratedValue
     private Long id;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @StartNode
     private School school;
 
