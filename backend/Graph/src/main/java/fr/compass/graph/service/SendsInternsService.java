@@ -18,7 +18,7 @@ public class SendsInternsService {
     AuthService authService;
 
     public SendsInternsResponse create(String authHeader, SendsInternsRequest request) {
-        authService.verifyToken(authHeader);
+        authService.verifyUser(authHeader);
         return sendsInternsRepository.create(request);
     }
 

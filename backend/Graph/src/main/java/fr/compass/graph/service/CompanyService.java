@@ -18,7 +18,7 @@ public class CompanyService {
     AuthService authService;
 
     public CompanyResponse create(String authHeader, CompanyRequest request) {
-        authService.verifyToken(authHeader);
+        authService.verifyAdmin(authHeader);
         return companyRepository.create(request);
     }
 
@@ -31,7 +31,7 @@ public class CompanyService {
     }
 
     public CompanyResponse updateStats(String id, String authHeader, CompanyRequest request) {
-        authService.verifyToken(authHeader);
+        authService.verifyUser(authHeader);
         return companyRepository.updateStats(id, request.getRatingAvg(), request.getReviewCount());
     }
 }

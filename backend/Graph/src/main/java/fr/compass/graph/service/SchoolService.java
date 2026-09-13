@@ -18,7 +18,7 @@ public class SchoolService {
     AuthService authService;
 
     public SchoolResponse create(String authHeader, SchoolRequest request) {
-        authService.verifyToken(authHeader);
+        authService.verifyAdmin(authHeader);
         return schoolRepository.create(request);
     }
 
@@ -31,7 +31,7 @@ public class SchoolService {
     }
 
     public SchoolResponse updateStats(String id, String authHeader, SchoolRequest request) {
-        authService.verifyToken(authHeader);
+        authService.verifyUser(authHeader);
         return schoolRepository.updateStats(id, request.getRatingAvg(), request.getReviewCount());
     }
 }

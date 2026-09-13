@@ -2,6 +2,7 @@ package fr.compass.graph.resource;
 
 import fr.compass.graph.dto.SchoolRequest;
 import fr.compass.graph.dto.SchoolResponse;
+import fr.compass.graph.service.AuthService;
 import fr.compass.graph.service.SchoolService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
