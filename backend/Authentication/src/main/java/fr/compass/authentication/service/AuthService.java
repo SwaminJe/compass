@@ -60,7 +60,7 @@ public class AuthService {
             }
 
             String role = document.getString("role");
-            if (!"user".equals(role)) {
+            if (!"user".equals(role) && !"admin".equals(role)) {
                 throw new WebApplicationException("Access denied: Registered user role required", 403);
             }
 
