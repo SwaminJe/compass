@@ -1,4 +1,4 @@
-package fr.compass.moderation.entity;
+package fr.compass.core.review.entity;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.*;
@@ -28,7 +28,7 @@ public class ReportEntity extends PanacheEntityBase {
     private UUID messageId;
 
     @Column(name = "reason", nullable = false, columnDefinition = "TEXT")
-    private  String reason;
+    private String reason;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();

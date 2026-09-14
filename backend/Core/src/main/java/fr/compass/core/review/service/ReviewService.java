@@ -3,11 +3,14 @@ package fr.compass.core.review.service;
 import com.google.firebase.auth.FirebaseAuth;
 import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.company.repository.CompanyRepository;
+import fr.compass.core.review.client.ModerationClient;
 import fr.compass.core.review.dto.*;
 import fr.compass.core.review.entity.InternshipReview;
+import fr.compass.core.review.entity.ReportEntity;
 import fr.compass.core.review.entity.ReviewEntity;
 import fr.compass.core.review.entity.SchoolReview;
 import fr.compass.core.review.repository.IntershipReviewRepository;
+import fr.compass.core.review.repository.ReportRepository;
 import fr.compass.core.review.repository.ReviewRepository;
 import fr.compass.core.review.repository.SchoolReviewRepository;
 import fr.compass.core.school.entity.SchoolEntity;
@@ -25,6 +28,8 @@ import java.util.UUID;
 @ApplicationScoped
 public class ReviewService {
 
+    private static final String MODERATION_UNAVAILABLE_REASON = "Modération automatique indisponible, revue manuelle nécessaire.";
+
     @Inject
     ReviewRepository reviewRepository;
 
@@ -39,6 +44,12 @@ public class ReviewService {
 
     @Inject
     CompanyRepository companyRepository;
+
+    @Inject
+    ModerationClient moderationClient;
+
+    @Inject
+    ReportRepository reportRepository;
 
     public PagedReviewResponse getBySchool(UUID schoolId, int page, int size) {
         List<Object[]> rows = schoolReviewRepository.findAllBySchoolIdPaged(schoolId, page, size);
@@ -88,9 +99,19 @@ public class ReviewService {
     }
 
     @Transactional
-    public UUID createSchoolReview(CreateSchoolReviewRequest request, String uid) {
+    public CreateReviewReponse createSchoolReview(CreateSchoolReviewRequest request, String uid) {
         SchoolEntity school = schoolRepository.findById(request.schoolId());
         if (school == null) throw new WebApplicationException("School not found", 404);
+
+        String textToModerate = "Titre: " + request.title() + "\nAvis: " + request.content();
+        ModerationResult moderation = moderationClient.moderate(school.getName(), textToModerate);
+
+        if (moderation != null && "rejete".equals(moderation.category())) {
+            return new CreateReviewReponse(null, "rejected", moderation.reason());
+        }
+
+        ReviewEntity.ReviewStatus status = resolveStatus(moderation);
+        String rejectionReason = resolveRejectionReason(moderation);
 
         ReviewEntity review = new ReviewEntity();
         review.setUserId(uid);
@@ -101,7 +122,8 @@ public class ReviewService {
         review.setRatingGlobal(1f);
         review.setContent(request.content());
         review.setAnonymous(request.anonymous());
-        review.setStatus(ReviewEntity.ReviewStatus.pending);
+        review.setStatus(status);
+        review.setRejectionReason(rejectionReason);
         reviewRepository.persist(review);
 
         SchoolReview sr = new SchoolReview();
@@ -117,15 +139,29 @@ public class ReviewService {
 
         schoolReviewRepository.updateSchoolReviewGlobalRating(review.getId());
 
-        return review.getId();
+        if (status == ReviewEntity.ReviewStatus.published) {
+            schoolReviewRepository.recalculateSchoolStats(school.getId());
+        }
+
+        return new CreateReviewReponse(review.getId(), status.name(), rejectionReason);
     }
 
     @Transactional
-    public UUID createInternshipReview(CreateInternshipReviewRequest request, String uid) {
+    public CreateReviewReponse createInternshipReview(CreateInternshipReviewRequest request, String uid) {
         CompanyEntity company = companyRepository.findById(request.companyId());
         if (company == null) throw new WebApplicationException("Company not found", 404);
 
         SchoolEntity school = request.schoolId() != null ? schoolRepository.findById(request.schoolId()) : null;
+
+        String textToModerate = "Titre: " + request.title() + "\nAvis: " + request.content();
+        ModerationResult moderation = moderationClient.moderate(company.getName(), textToModerate);
+
+        if (moderation != null && "rejete".equals(moderation.category())) {
+            return new CreateReviewReponse(null, "rejected", moderation.reason());
+        }
+
+        ReviewEntity.ReviewStatus status = resolveStatus(moderation);
+        String rejectionReason = resolveRejectionReason(moderation);
 
         ReviewEntity review = new ReviewEntity();
         review.setUserId(uid);
@@ -136,7 +172,8 @@ public class ReviewService {
         review.setRatingGlobal(1f);
         review.setContent(request.content());
         review.setAnonymous(request.anonymous());
-        review.setStatus(ReviewEntity.ReviewStatus.pending);
+        review.setStatus(status);
+        review.setRejectionReason(rejectionReason);
         reviewRepository.persist(review);
 
         InternshipReview ir = new InternshipReview();
@@ -157,11 +194,15 @@ public class ReviewService {
 
         internshipReviewRepository.updateInternshipReviewGlobalRating(review.getId());
 
-        return review.getId();
+        if (status == ReviewEntity.ReviewStatus.published) {
+            internshipReviewRepository.recalculateCompanyStats(company.getId());
+        }
+
+        return new CreateReviewReponse(review.getId(), status.name(), rejectionReason);
     }
 
     @Transactional
-    public void updateStatus(UUID id, String status) {
+    public void updateStatus(UUID id, String status, String reason) {
         ReviewEntity review = reviewRepository.findById(id);
         if (review == null) throw new WebApplicationException("Review not found", 404);
 
@@ -172,14 +213,19 @@ public class ReviewService {
             throw new WebApplicationException("Invalid status", 400);
         }
 
-        ReviewEntity.ReviewStatus oldStatus = review.getStatus();
+        if (newStatus != ReviewEntity.ReviewStatus.published && newStatus != ReviewEntity.ReviewStatus.rejected) {
+            throw new WebApplicationException("Status must be published or rejected", 400);
+        }
+
         review.setStatus(newStatus);
-        reviewRepository.persist(review);
 
         if (newStatus == ReviewEntity.ReviewStatus.published) {
+            review.setRejectionReason(null);
+            reviewRepository.persist(review);
             recalculateStats(review);
-        } else if (oldStatus == ReviewEntity.ReviewStatus.published) {
-            recalculateStats(review);
+        } else {
+            review.setRejectionReason(reason);
+            reviewRepository.persist(review);
         }
     }
 
@@ -226,6 +272,61 @@ public class ReviewService {
 
     private String resolveDisplayNameFromFields(Boolean anonymous, String userId) {
         if (Boolean.TRUE.equals(anonymous) || userId == null) return "Anonyme";
+        try {
+            String name = FirebaseAuth.getInstance().getUser(userId).getDisplayName();
+            return (name != null && !name.isBlank()) ? name : "Anonyme";
+        } catch (Exception e) {
+            return "Anonyme";
+        }
+    }
+
+    private ReviewEntity.ReviewStatus resolveStatus(ModerationResult moderation) {
+        if (moderation == null) return ReviewEntity.ReviewStatus.pending;
+        if ("ok".equals(moderation.category())) return ReviewEntity.ReviewStatus.published;
+        return ReviewEntity.ReviewStatus.pending;
+    }
+
+    private String resolveRejectionReason(ModerationResult moderation) {
+        if (moderation == null) return MODERATION_UNAVAILABLE_REASON;
+        if ("ok".equals(moderation.category())) return null;
+        return moderation.reason();
+    }
+
+    @Transactional public void reportReview(UUID id, ReportRequest request, String uid) {
+        ReviewEntity review = reviewRepository.findById(id);
+        if (review == null) throw new WebApplicationException("Review not found", 404);
+
+        ReportEntity report = new ReportEntity();
+        report.setReporterId(uid);
+        report.setReviewId(id);
+        report.setReason(request.reason());
+        reportRepository.persist(report);
+
+        boolean wasPublished = review.getStatus() == ReviewEntity.ReviewStatus.published;
+        review.setStatus(ReviewEntity.ReviewStatus.pending);
+        review.setRejectionReason(request.reason());
+        reviewRepository.persist(review);
+
+        if (wasPublished) {
+            recalculateStats(review);
+        }
+    }
+
+    public List<PendingReviewResponse> getPendingReviews() {
+        List<ReviewEntity> pending = reviewRepository.findPending();
+        return pending.stream()
+                .map(review -> new PendingReviewResponse(
+                        review.getId(),
+                        review.getTitle(),
+                        review.getContent(),
+                        resolveRealDisplayName(review.getUserId()),
+                        reportRepository.countDistinctReporterByReviewId(review.getId())
+                ))
+                .toList();
+    }
+
+    private String resolveRealDisplayName(String userId) {
+        if (userId == null) return "Anonyme";
         try {
             String name = FirebaseAuth.getInstance().getUser(userId).getDisplayName();
             return (name != null && !name.isBlank()) ? name : "Anonyme";

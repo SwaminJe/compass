@@ -1,9 +1,7 @@
 package fr.compass.core.review.resource;
 
 import fr.compass.core.config.AuthService;
-import fr.compass.core.review.dto.CreateInternshipReviewRequest;
-import fr.compass.core.review.dto.CreateSchoolReviewRequest;
-import fr.compass.core.review.dto.ReviewStatusRequest;
+import fr.compass.core.review.dto.*;
 import fr.compass.core.review.service.ReviewService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -56,8 +54,9 @@ public class ReviewResource {
             @HeaderParam("Authorization") String authHeader,
             @Valid CreateSchoolReviewRequest request) {
         String uid = authService.verifyToken(authHeader);
-        UUID id = reviewService.createSchoolReview(request, uid);
-        return Response.status(201).entity(id).build();
+        CreateReviewReponse response = reviewService.createSchoolReview(request, uid);
+        int statusCode = response.id() != null ? 201 : 200;
+        return Response.status(statusCode).entity(response).build();
     }
 
     @POST
@@ -67,8 +66,21 @@ public class ReviewResource {
             @HeaderParam("Authorization") String authHeader,
             @Valid CreateInternshipReviewRequest request) {
         String uid = authService.verifyToken(authHeader);
-        UUID id = reviewService.createInternshipReview(request, uid);
-        return Response.status(201).entity(id).build();
+        CreateReviewReponse response = reviewService.createInternshipReview(request, uid);
+        int statusCode = response.id() != null ? 201 : 200;
+        return Response.status(statusCode).entity(response).build();
+    }
+
+    @POST
+    @Path("/{id}/report")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response reportReview(
+            @HeaderParam("Authorization") String authHeader,
+            @PathParam("id") UUID id,
+            @Valid ReportRequest request) {
+        String uid = authService.verifyToken(authHeader);
+        reviewService.reportReview(id, request, uid);
+        return Response.noContent().build();
     }
 
     @PATCH
@@ -78,8 +90,16 @@ public class ReviewResource {
             @HeaderParam("Authorization") String authHeader,
             @PathParam("id") UUID id,
             @Valid ReviewStatusRequest request) {
-        authService.verifyToken(authHeader);
-        reviewService.updateStatus(id, request.status());
+        authService.verifyAdmin(authHeader);
+        reviewService.updateStatus(id, request.status(), request.reason());
         return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/pending")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response getPendingReviews(@HeaderParam("Authorization") String authHeader) {
+        authService.verifyAdmin(authHeader);
+        return Response.ok(reviewService.getPendingReviews()).build();
     }
 }
