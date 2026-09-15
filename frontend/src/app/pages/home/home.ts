@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Header } from '../../components/header/header';
 import { FlowchartGraph, NodeSelection } from '../../components/flowchart-graph/flowchart-graph';
 import { EntityCard } from '../../components/entity-card/entity-card';
@@ -13,12 +14,22 @@ type ViewState = 'graph' | 'list';
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home {
+export class Home implements OnInit {
   searchQueryText = signal('');
   graphCenter = signal<NodeSelection | null>(null);
   selectedEntity = signal<NodeSelection | null>(null);
   reviewTarget = signal<NodeSelection | null>(null);
   viewMode = signal<ViewState>('list');
+
+  constructor(private route: ActivatedRoute) {}
+
+  ngOnInit(): void {
+    const q = this.route.snapshot.queryParamMap.get('q');
+    if (q) {
+      this.searchQueryText.set(q);
+      this.viewMode.set('list');
+    }
+  }
 
   onSearchTextChange(text: string): void {
     this.searchQueryText.set(text);
