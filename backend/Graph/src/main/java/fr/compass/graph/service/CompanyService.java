@@ -34,4 +34,14 @@ public class CompanyService {
         authService.verifyUser(authHeader);
         return companyRepository.updateStats(id, request.getRatingAvg(), request.getReviewCount());
     }
+
+    public CompanyResponse update(String id, String authHeader, CompanyRequest request) {
+        authService.verifyAdmin(authHeader);
+        return companyRepository.update(id, request);
+    }
+
+    public void delete(String id, String authHeader) {
+        authService.verifyAdmin(authHeader);
+        companyRepository.delete(id);
+    }
 }

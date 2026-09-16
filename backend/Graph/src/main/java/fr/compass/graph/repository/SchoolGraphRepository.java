@@ -11,6 +11,7 @@ import org.neo4j.ogm.session.SessionFactory;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 @ApplicationScoped
 public class SchoolGraphRepository {
@@ -20,7 +21,7 @@ public class SchoolGraphRepository {
 
     public SchoolResponse create(SchoolRequest request) {
         School school = new School();
-        school.setId(request.getId());
+        school.setId(request.getId() != null ? request.getId() : UUID.randomUUID().toString());
         school.setName(request.getName());
         school.setRatingAvg(request.getRatingAvg() != null ? request.getRatingAvg() : 0.0f);
         school.setReviewCount(request.getReviewCount() != null ? request.getReviewCount() : 0);
@@ -49,6 +50,22 @@ public class SchoolGraphRepository {
         if (reviewCount != null) school.setReviewCount(reviewCount);
         sessionFactory.openSession().save(school);
         return toResponse(school);
+    }
+
+    public SchoolResponse update(String id, SchoolRequest request) {
+        School school = sessionFactory.openSession().load(School.class, id);
+        if (school == null) throw new WebApplicationException("School not found", 404);
+        if (request.getName() != null) school.setName(request.getName());
+        if (request.getRatingAvg() != null) school.setRatingAvg(request.getRatingAvg());
+        if (request.getReviewCount() != null) school.setReviewCount(request.getReviewCount());
+        sessionFactory.openSession().save(school);
+        return toResponse(school);
+    }
+
+    public void delete(String id) {
+        School school = sessionFactory.openSession().load(School.class, id);
+        if (school == null) throw new WebApplicationException("School not found", 404);
+        sessionFactory.openSession().delete(school);
     }
 
     private SchoolResponse toResponse(School school) {

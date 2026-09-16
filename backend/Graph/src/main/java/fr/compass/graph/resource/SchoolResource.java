@@ -2,7 +2,6 @@ package fr.compass.graph.resource;
 
 import fr.compass.graph.dto.SchoolRequest;
 import fr.compass.graph.dto.SchoolResponse;
-import fr.compass.graph.service.AuthService;
 import fr.compass.graph.service.SchoolService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -42,5 +41,20 @@ public class SchoolResource {
     @SecurityRequirement(name = "BearerAuth")
     public SchoolResponse updateStats(@PathParam("id") String id, @HeaderParam("Authorization") String authHeader, SchoolRequest request) {
         return schoolService.updateStats(id, authHeader, request);
+    }
+
+    @PATCH
+    @Path("/{id}")
+    @SecurityRequirement(name = "BearerAuth")
+    public SchoolResponse update(@PathParam("id") String id, @HeaderParam("Authorization") String authHeader, SchoolRequest request) {
+        return schoolService.update(id, authHeader, request);
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response delete(@PathParam("id") String id, @HeaderParam("Authorization") String authHeader) {
+        schoolService.delete(id, authHeader);
+        return Response.noContent().build();
     }
 }

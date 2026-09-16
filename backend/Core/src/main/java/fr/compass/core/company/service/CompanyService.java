@@ -1,8 +1,10 @@
 package fr.compass.core.company.service;
 
 import com.google.firebase.auth.FirebaseAuth;
+import fr.compass.core.config.AuthService;
 import fr.compass.core.company.dto.CompanyCardResponse;
 import fr.compass.core.company.dto.CompanyDetailResponse;
+import fr.compass.core.company.dto.CompanyRequestDto;
 import fr.compass.core.company.dto.InternshipReviewSummary;
 import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.company.repository.CompanyRepository;
@@ -18,7 +20,12 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -34,6 +41,9 @@ public class CompanyService {
 
     @Inject
     ForumMessageRepository forumMessageRepository;
+
+    @Inject
+    AuthService authService;
 
     @Transactional
     public CompanyCardResponse getCard(UUID id) {
@@ -106,6 +116,95 @@ public class CompanyService {
                 .reviews(reviewSummaries)
                 .forum(forumSummaries)
                 .build();
+    }
+
+    @Transactional
+    public CompanyEntity createCompany(String authHeader, CompanyRequestDto dto) {
+        authService.verifyAdmin(authHeader);
+
+        CompanyEntity company = new CompanyEntity();
+        company.setName(dto.name);
+        company.setImage(dto.image);
+        company.setCity(dto.city);
+        company.setSector(dto.sector);
+        company.setSiren(dto.siren);
+        company.setDescription(dto.description);
+        company.setKeyPoints(dto.keyPoints);
+        company.setRatingAvg(0f);
+        company.setReviewCount(0);
+        company.setValidated(true);
+
+        companyRepository.persist(company);
+
+        syncToNeo4j("http://localhost:8081/companies", "POST", company.getId().toString(), company.getName(), company.getRatingAvg(), company.getReviewCount(), authHeader);
+
+        return company;
+    }
+
+    @Transactional
+    public CompanyEntity updateCompany(UUID id, String authHeader, CompanyRequestDto dto) {
+        authService.verifyAdmin(authHeader);
+
+        CompanyEntity company = companyRepository.findById(id);
+        if (company == null) {
+            throw new WebApplicationException("Company not found", 404);
+        }
+
+        if (dto.name != null) company.setName(dto.name);
+        if (dto.image != null) company.setImage(dto.image);
+        if (dto.city != null) company.setCity(dto.city);
+        if (dto.sector != null) company.setSector(dto.sector);
+        if (dto.siren != null) company.setSiren(dto.siren);
+        if (dto.description != null) company.setDescription(dto.description);
+        if (dto.keyPoints != null) company.setKeyPoints(dto.keyPoints);
+
+        syncToNeo4j("http://localhost:8081/companies/" + company.getId(), "PATCH", company.getId().toString(), company.getName(), company.getRatingAvg(), company.getReviewCount(), authHeader);
+
+        return company;
+    }
+
+    @Transactional
+    public void deleteCompany(UUID id, String authHeader) {
+        authService.verifyAdmin(authHeader);
+
+        CompanyEntity company = companyRepository.findById(id);
+        if (company == null) {
+            throw new WebApplicationException("Company not found", 404);
+        }
+        companyRepository.delete(company);
+
+        syncToNeo4j("http://localhost:8081/companies/" + id, "DELETE", id.toString(), null, null, null, authHeader);
+    }
+
+    private void syncToNeo4j(String urlString, String method, String id, String name, Float ratingAvg, Integer reviewCount, String authHeader) {
+        try {
+            String jsonPayload = "DELETE".equalsIgnoreCase(method) ? "{}" : String.format(Locale.US, "{\"id\":\"%s\",\"name\":\"%s\",\"ratingAvg\":%f,\"reviewCount\":%d}",
+                    id, name, ratingAvg != null ? ratingAvg : 0f, reviewCount != null ? reviewCount : 0);
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
+                    .uri(URI.create(urlString))
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json");
+
+            if ("DELETE".equalsIgnoreCase(method)) {
+                requestBuilder.DELETE();
+            } else {
+                requestBuilder.method(method, HttpRequest.BodyPublishers.ofString(jsonPayload));
+            }
+
+            if (authHeader != null) {
+                requestBuilder.header("Authorization", authHeader);
+            }
+
+            HttpResponse<String> response = client.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() >= 300) {
+                System.err.println("Failed to sync Neo4j entity " + id + " (Status: " + response.statusCode() + ")");
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to sync Neo4j entity " + id + ": " + e.getMessage());
+        }
     }
 
     private String getDisplayName(String userId, boolean anonymous) {

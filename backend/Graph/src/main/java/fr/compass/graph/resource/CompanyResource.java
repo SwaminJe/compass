@@ -42,4 +42,19 @@ public class CompanyResource {
     public CompanyResponse updateStats(@PathParam("id") String id, @HeaderParam("Authorization") String authHeader, CompanyRequest request) {
         return companyService.updateStats(id, authHeader, request);
     }
+
+    @PATCH
+    @Path("/{id}")
+    @SecurityRequirement(name = "BearerAuth")
+    public CompanyResponse update(@PathParam("id") String id, @HeaderParam("Authorization") String authHeader, CompanyRequest request) {
+        return companyService.update(id, authHeader, request);
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response delete(@PathParam("id") String id, @HeaderParam("Authorization") String authHeader) {
+        companyService.delete(id, authHeader);
+        return Response.noContent().build();
+    }
 }

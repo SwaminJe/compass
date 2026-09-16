@@ -34,4 +34,14 @@ public class SchoolService {
         authService.verifyUser(authHeader);
         return schoolRepository.updateStats(id, request.getRatingAvg(), request.getReviewCount());
     }
+
+    public SchoolResponse update(String id, String authHeader, SchoolRequest request) {
+        authService.verifyAdmin(authHeader);
+        return schoolRepository.update(id, request);
+    }
+
+    public void delete(String id, String authHeader) {
+        authService.verifyAdmin(authHeader);
+        schoolRepository.delete(id);
+    }
 }
