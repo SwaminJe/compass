@@ -14,5 +14,5 @@
 @if (errorMessage()) {
   <p class="error">{{ errorMessage() }}</p>
 }
-<p>Mot de passe oublié ? Réinitialiser le mot de passe</p>
+<p class="forgot-link">Mot de passe oublié ?<br /> <a routerLink="/forgot">Réinitialiser le mot de passe</a></p>
 <button (click)="onLogin()">Connexion</button>

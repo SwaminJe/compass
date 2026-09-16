@@ -2,18 +2,30 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  width: 70%;
-  background-color: var(--color-surface-subtle);
+  justify-content: center;
+  gap: 24px;
+  width: 340px;
+  height: 480px;
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: 15px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  animation: form-enter 0.3s ease;
+}
+@keyframes form-enter {
+  from {
+    transform: translateX(16px);
+  }
+  to {
+    transform: none;
+  }
 }
 #connect_title {
   text-align: center;
   font-size: 24px;
   font-weight: 500;
-  margin: 0;
+  margin: 0 0 10px;
 }
 input {
   width: 80%;
@@ -31,6 +43,7 @@ input::placeholder {
 button {
   width: 50%;
   padding: 11px;
+  margin-top: 10px;
   background-color: var(--color-primary);
   color: var(--color-text-light);
   border: none;
