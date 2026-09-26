@@ -44,8 +44,8 @@ public class ForumMessageEntity extends PanacheEntityBase {
     @Column(name = "status", nullable = false)
     private MessageStatus status = MessageStatus.pending;
 
-    @Column(name = "anonymous")
-    private Boolean anonymous;
+    @Column(name = "anonymous", nullable = false)
+    private Boolean anonymous = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();

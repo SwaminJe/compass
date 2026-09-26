@@ -207,14 +207,14 @@ public class SchoolService {
         }
     }
 
-    private String getDisplayName(String userId, boolean anonymous) {
+    public String getDisplayName(String userId, boolean anonymous) {
         if (anonymous) {
-            return "Anonyme";
+            return "Anonymous";
         }
         try {
             return FirebaseAuth.getInstance().getUser(userId).getDisplayName();
         } catch (Exception e) {
-            return null;
+            return "User";
         }
     }
 }

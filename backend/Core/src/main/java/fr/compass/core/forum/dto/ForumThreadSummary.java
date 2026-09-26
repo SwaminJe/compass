@@ -13,4 +13,5 @@ public class ForumThreadSummary {
     private String displayName;
     private String title;
     private Integer messageCount;
+    private Boolean anonymous;
 }
