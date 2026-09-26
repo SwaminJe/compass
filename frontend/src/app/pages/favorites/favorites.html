@@ -1,0 +1,46 @@
+<app-header />
+
+<div class="favorites-page">
+  @if (!isLoggedIn()) {
+    <p class="state-msg">Connecte-toi pour voir tes favoris.</p>
+  } @else {
+    <div class="favorites-toolbar">
+      <h1 class="page-title">Favorite {{ activeTab() === 'SCHOOL' ? 'schools' : 'companies' }}</h1>
+
+      <div class="tab-switch">
+        <button
+          class="tab-btn"
+          [class.tab-btn-active]="activeTab() === 'SCHOOL'"
+          (click)="setTab('SCHOOL')"
+        >
+          Schools
+        </button>
+        <button
+          class="tab-btn"
+          [class.tab-btn-active]="activeTab() === 'COMPANY'"
+          (click)="setTab('COMPANY')"
+        >
+          Companies
+        </button>
+      </div>
+    </div>
+
+    @if (currentIds.length === 0) {
+      <p class="state-msg">Aucun favori pour le moment.</p>
+    } @else {
+      <div class="favorites-list">
+        @for (id of currentIds; track id) {
+          <app-entity-list-card
+            [type]="activeTab()"
+            [id]="id"
+            [name]="cards()[id]?.name ?? ''"
+            [card]="cards()[id] ?? null"
+            [loading]="!cards()[id]"
+            [isFavorite]="true"
+            (toggleFavorite)="onToggleFavorite($event)"
+          />
+        }
+      </div>
+    }
+  }
+</div>

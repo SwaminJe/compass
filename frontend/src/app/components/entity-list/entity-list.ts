@@ -1,11 +1,16 @@
 import { Component, EventEmitter, Input, OnInit, Output, computed, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { GraphEntityService } from '../../services/graph-entity';
-import { EntityCardService, SchoolCardResponse, CompanyCardResponse } from '../../services/entity-card';
+import {
+  EntityCardService,
+  SchoolCardResponse,
+  CompanyCardResponse,
+} from '../../services/entity-card';
 import { EntitySearchService, SearchRequest } from '../../services/entity-search';
 import { FilterDrawer, EntityFilters } from '../filter-drawer/filter-drawer';
 import { NodeSelection } from '../flowchart-graph/flowchart-graph';
 import { EntityListCard } from '../entity-list-card/entity-list-card';
+import { FavoriteService } from '../../services/favorite';
 
 const PAGE_SIZE = 10;
 
@@ -55,6 +60,7 @@ export class EntityList implements OnInit {
     private graphEntityService: GraphEntityService,
     private entityCardService: EntityCardService,
     private entitySearchService: EntitySearchService,
+    protected favoriteService: FavoriteService,
   ) {}
 
   ngOnInit(): void {
@@ -92,15 +98,17 @@ export class EntityList implements OnInit {
       ratings,
     };
 
-    this.entitySearchService.search(request, this.currentPage() - 1, this.pageSize).subscribe((response) => {
-      this.totalCount.set(response.totalCount);
-      const items: ListItem[] = response.items.map((it) => ({
-        type: it.type.toUpperCase() === 'COMPANY' ? 'COMPANY' : 'SCHOOL',
-        id: it.id,
-      }));
-      this.pagedItems.set(items);
-      items.forEach((item) => this.loadCard(item));
-    });
+    this.entitySearchService
+      .search(request, this.currentPage() - 1, this.pageSize)
+      .subscribe((response) => {
+        this.totalCount.set(response.totalCount);
+        const items: ListItem[] = response.items.map((it) => ({
+          type: it.type.toUpperCase() === 'COMPANY' ? 'COMPANY' : 'SCHOOL',
+          id: it.id,
+        }));
+        this.pagedItems.set(items);
+        items.forEach((item) => this.loadCard(item));
+      });
   }
 
   private loadCard(item: ListItem): void {
@@ -144,5 +152,9 @@ export class EntityList implements OnInit {
 
   onAddReview(selection: NodeSelection): void {
     this.addReview.emit(selection);
+  }
+
+  onToggleFavorite(selection: NodeSelection): void {
+    this.favoriteService.toggleFavorite(selection);
   }
 }

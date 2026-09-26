@@ -17,8 +17,10 @@
           [name]="cards()[item.id]?.name ?? ''"
           [card]="cards()[item.id] ?? null"
           [loading]="!cards()[item.id]"
+          [isFavorite]="favoriteService.isFavorite(item)"
           (select)="onCardSelect($event)"
           (addReview)="onAddReview($event)"
+          (toggleFavorite)="onToggleFavorite($event)"
         />
       }
     </div>
@@ -36,7 +38,11 @@
           <button
             (click)="goToPage(page)"
             class="w-9 h-9 rounded-lg text-sm font-medium"
-            [class]="page === currentPage() ? 'bg-[#03045E] text-white' : 'text-[#03045E] hover:bg-[#03045E]/5'"
+            [class]="
+              page === currentPage()
+                ? 'bg-[#03045E] text-white'
+                : 'text-[#03045E] hover:bg-[#03045E]/5'
+            "
           >
             {{ page }}
           </button>

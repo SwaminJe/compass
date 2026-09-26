@@ -74,6 +74,10 @@ export class Header implements OnInit, OnDestroy {
     this.router.navigate(['/']);
   }
 
+  onFavorites(): void {
+    this.router.navigate(['/favorites']);
+  }
+
   onProfile(): void {
     const uid = this.tokenService.getUid();
     if (uid) {

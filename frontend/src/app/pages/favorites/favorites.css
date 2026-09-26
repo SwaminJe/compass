@@ -1,0 +1,57 @@
+.favorites-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 84px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.favorites-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.tab-switch {
+  display: flex;
+  gap: 4px;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-full);
+  padding: 4px;
+}
+
+.tab-btn {
+  padding: 8px 20px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  transition: background-color 0.15s ease;
+}
+
+.tab-btn-active {
+  background: var(--color-primary);
+  color: var(--color-text-light);
+}
+
+.favorites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.state-msg {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: 48px 0;
+}
