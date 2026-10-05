@@ -25,6 +25,9 @@ import { TokenService } from '../../services/token';
 export class Header implements OnInit, OnDestroy {
   @Input() showSearch = false;
   @Output() searchTextChange = new EventEmitter<string>();
+  @Input() set query(value: string | null | undefined) {
+    this.searchQuery = value ?? '';
+  }
   searchQuery = '';
   isLoggedIn = signal(false);
   isOnAuthPage = signal(false);
@@ -49,11 +52,6 @@ export class Header implements OnInit, OnDestroy {
         this.isLoggedIn.set(this.tokenService.isLoggedIn());
       }
     });
-  }
-
-  clearSearch(): void {
-    this.searchQuery = '';
-    this.searchTextChange.emit('');
   }
 
   ngOnDestroy(): void {

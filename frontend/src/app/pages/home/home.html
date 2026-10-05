@@ -1,5 +1,5 @@
 <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle,#e5e7eb_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none"></div>
-<app-header #header [showSearch]="viewMode() === 'list'" (searchTextChange)="onSearchTextChange($event)" />
+<app-header [showSearch]="viewMode() === 'list'" [query]="searchQueryText()" (searchTextChange)="onSearchTextChange($event)" />
 
 <div class="flex pt-16 w-full h-full">
     <div class="relative flex flex-col flex-1 h-full min-w-0">
@@ -18,7 +18,9 @@
       } @else {
         <app-entity-list
           [searchQuery]="searchQueryText()"
-          (cardSelected)="onListCardSelected($event); header.clearSearch()"
+          [filters]="filters()"
+          (filtersChange)="onFiltersChange($event)"
+          (cardSelected)="onListCardSelected($event)"
           (addReview)="openReviewModal($event)"
         />
       }

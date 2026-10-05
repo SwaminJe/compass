@@ -20,8 +20,8 @@ export class Landing {
   }
 
   onSearch(): void {
-    const q = this.searchText.trim();
-    this.router.navigate(['/'], { queryParams: q ? { q } : {} });
+    const query = this.searchText.trim();
+    this.router.navigate(['/'], { queryParams: query ? { query } : {} });
   }
 
   useExample(example: string): void {

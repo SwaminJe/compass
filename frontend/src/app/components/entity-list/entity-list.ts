@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, computed, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
+import { EMPTY_FILTERS } from '../../utils/search-url';
 import { GraphEntityService } from '../../services/graph-entity';
 import {
   EntityCardService,
@@ -54,7 +55,20 @@ export class EntityList implements OnInit {
   domainOptions = computed(() => Array.from(this.domainOptionsSet()).sort());
   cityOptions = computed(() => Array.from(this.cityOptionsSet()).sort());
 
-  filters = signal<EntityFilters>({ types: [], domains: [], cities: [], ratings: {} });
+  private _filters: EntityFilters = EMPTY_FILTERS;
+  @Input()
+  set filters(value: EntityFilters) {
+    this._filters = value ?? EMPTY_FILTERS;
+    this.currentPage.set(1);
+    this.runSearch();
+  }
+  get filters(): EntityFilters {
+    return this._filters;
+  }
+  @Output() filtersChange = new EventEmitter<EntityFilters>();
+
+  private lastRequestKey: string | null = null;
+  private searchSub?: Subscription;
 
   constructor(
     private graphEntityService: GraphEntityService,
@@ -69,9 +83,7 @@ export class EntityList implements OnInit {
   }
 
   onFiltersChange(filters: EntityFilters): void {
-    this.filters.set(filters);
-    this.currentPage.set(1);
-    this.runSearch();
+    this.filtersChange.emit(filters);
   }
 
   goToPage(page: number): void {
@@ -84,7 +96,7 @@ export class EntityList implements OnInit {
   }
 
   private runSearch(): void {
-    const f = this.filters();
+    const f = this.filters;
     const type = f.types.length === 1 ? f.types[0].toUpperCase() : undefined;
     const ratings = Object.entries(f.ratings)
       .filter(([, r]) => r.min > 1 || r.max < 5)
@@ -98,7 +110,14 @@ export class EntityList implements OnInit {
       ratings,
     };
 
-    this.entitySearchService
+    const key = JSON.stringify([request, this.currentPage()]);
+    if (key === this.lastRequestKey) {
+      return;
+    }
+    this.lastRequestKey = key;
+
+    this.searchSub?.unsubscribe();
+    this.searchSub = this.entitySearchService
       .search(request, this.currentPage() - 1, this.pageSize)
       .subscribe((response) => {
         this.totalCount.set(response.totalCount);

@@ -2,6 +2,7 @@
   <app-filter-drawer
     [domainOptions]="domainOptions()"
     [cityOptions]="cityOptions()"
+    [value]="filters"
     (filtersChange)="onFiltersChange($event)"
   />
   <div class="flex-1 h-full overflow-y-auto px-8 py-6 min-w-0">

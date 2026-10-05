@@ -20,6 +20,21 @@ export class FilterDrawer {
   @Input() cityOptions: string[] = [];
   @Output() filtersChange = new EventEmitter<EntityFilters>();
 
+  @Input() set value(filters: EntityFilters | undefined) {
+    // Ignore echoes of our own emit and never clobber an edit still being debounced.
+    if (!filters || this.debounceHandle) {
+      return;
+    }
+    const current = { types: this.types(), domains: this.domains(), cities: this.cities(), ratings: this.ratings() };
+    if (JSON.stringify(current) === JSON.stringify(filters)) {
+      return;
+    }
+    this.types.set(filters.types);
+    this.domains.set(filters.domains);
+    this.cities.set(filters.cities);
+    this.ratings.set(filters.ratings);
+  }
+
   types = signal<string[]>([]);
   domains = signal<string[]>([]);
   cities = signal<string[]>([]);
@@ -80,6 +95,7 @@ export class FilterDrawer {
       clearTimeout(this.debounceHandle);
     }
     this.debounceHandle = setTimeout(() => {
+      this.debounceHandle = null;
       this.filtersChange.emit({
         types: this.types(),
         domains: this.domains(),
