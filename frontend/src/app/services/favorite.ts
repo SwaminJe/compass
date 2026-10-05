@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { NodeSelection } from '../components/flowchart-graph/flowchart-graph';
 import { TokenService } from './token';
+import { environment } from '../../environments/environment';
 
 interface LikeResponseDto {
   id: string;
@@ -16,7 +17,7 @@ interface LikeResponseDto {
   providedIn: 'root',
 })
 export class FavoriteService {
-  private baseUrl = 'http://localhost:8082';
+  private baseUrl = environment.apiCore;
 
   private schoolIds = signal<Set<string>>(new Set());
   private companyIds = signal<Set<string>>(new Set());

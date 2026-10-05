@@ -3,12 +3,13 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { UserProfile } from '../models/profile.models';
 import { TokenService } from './token';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProfileService {
-  private baseUrl = 'http://localhost:8082';
+  private baseUrl = environment.apiCore;
 
   constructor(
     private http: HttpClient,

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface SearchResponse {
   id: string;
@@ -20,7 +21,7 @@ export enum SearchType {
   providedIn: 'root',
 })
 export class SearchService {
-  private baseUrl = 'http://localhost:8081';
+  private baseUrl = environment.apiGraph;
 
   constructor(private http: HttpClient) {}
 

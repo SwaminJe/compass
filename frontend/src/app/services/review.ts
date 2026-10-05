@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TokenService } from './token';
 import { CreateSchoolReviewRequest, CreateInternshipReviewRequest } from '../models/review-request.models';
+import { environment } from '../../environments/environment';
 
 export interface ReviewCardResponse {
   id: string;
@@ -51,7 +52,7 @@ export interface ReviewDetailResponse {
   providedIn: 'root',
 })
 export class ReviewService {
-  private baseUrl = 'http://localhost:8082';
+  private baseUrl = environment.apiCore;
 
   constructor(
     private http: HttpClient,

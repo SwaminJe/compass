@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface LoginResponse {
   token: string;
@@ -15,7 +16,7 @@ export interface LoginResponse {
   providedIn: 'root',
 })
 export class Auth {
-  private baseUrl = 'http://localhost:8080/users';
+  private baseUrl = `${environment.apiAuth}/users`;
 
   constructor(private http: HttpClient) {}
 

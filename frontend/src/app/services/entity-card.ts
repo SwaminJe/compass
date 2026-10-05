@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface SchoolCardResponse {
   id: string;
@@ -47,7 +48,7 @@ export function entityImageUrl(image: string | null | undefined): string | null 
   providedIn: 'root',
 })
 export class EntityCardService {
-  private baseUrl = 'http://localhost:8082';
+  private baseUrl = environment.apiCore;
 
   constructor(private http: HttpClient) {}
 

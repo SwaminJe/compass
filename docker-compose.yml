@@ -1,0 +1,148 @@
+# Production/dev-deploy stack for compass.lucasbonnet.fr.
+# Only nginx publishes ports to the host (80/443); everything else talks over
+# the internal compose network by service name. Secrets come from ./.env
+# (see .env.example). Local dev still uses backend/docker-compose.yml.
+
+services:
+  neo4j:
+    image: neo4j:5.26.23
+    container_name: neo4j-compass
+    restart: unless-stopped
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p ${NEO4J_PASSWORD} 'RETURN 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16
+    container_name: postgres-compass
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  authentication:
+    build:
+      context: ./backend
+      dockerfile: Authentication/Dockerfile
+    container_name: compass-authentication
+    restart: unless-stopped
+    environment:
+      - FIREBASE_SERVICE_ACCOUNT_PATH=/app/firebase-service-account.json
+    volumes:
+      - ./backend/Authentication/src/main/resources/firebase-service-account.json:/app/firebase-service-account.json:ro
+
+  graph:
+    build:
+      context: ./backend
+      dockerfile: Graph/Dockerfile
+    container_name: compass-graph
+    restart: unless-stopped
+    environment:
+      - QUARKUS_NEO4J_URI=bolt://neo4j:7687
+      - QUARKUS_NEO4J_AUTHENTICATION_USERNAME=neo4j
+      - QUARKUS_NEO4J_AUTHENTICATION_PASSWORD=${NEO4J_PASSWORD}
+      - FIREBASE_SERVICE_ACCOUNT_PATH=/app/firebase-service-account.json
+    volumes:
+      - ./backend/Graph/src/main/resources/firebase-service-account.json:/app/firebase-service-account.json:ro
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+  core:
+    build:
+      context: ./backend
+      dockerfile: Core/Dockerfile
+    container_name: compass-core
+    restart: unless-stopped
+    environment:
+      - QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      - QUARKUS_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - QUARKUS_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - FIREBASE_SERVICE_ACCOUNT_PATH=/app/firebase-service-account.json
+    volumes:
+      - ./backend/Core/src/main/resources/firebase-service-account.json:/app/firebase-service-account.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  moderation:
+    build:
+      context: ./backend
+      dockerfile: Moderation/Dockerfile
+    container_name: compass-moderation
+    restart: unless-stopped
+    environment:
+      - QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      - QUARKUS_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - QUARKUS_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - FIREBASE_SERVICE_ACCOUNT_PATH=/app/firebase-service-account.json
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+    volumes:
+      - ./backend/Moderation/src/main/resources/firebase-service-account.json:/app/firebase-service-account.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: compass-frontend
+    restart: unless-stopped
+    environment:
+      - PORT=4000
+      - SSR_API_BASE=${SSR_API_BASE}
+    depends_on:
+      - authentication
+      - graph
+      - core
+      - moderation
+
+  nginx:
+    image: nginx:alpine
+    container_name: compass-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - certbot_certs:/etc/letsencrypt:ro
+      - certbot_www:/var/www/certbot:ro
+    depends_on:
+      - frontend
+      - authentication
+      - graph
+      - core
+      - moderation
+
+  certbot:
+    image: certbot/certbot
+    container_name: compass-certbot
+    restart: unless-stopped
+    volumes:
+      - certbot_certs:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    # Renew twice a day; nginx picks up new certs on its next reload.
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot; sleep 12h & wait $${!}; done;'"
+
+volumes:
+  neo4j_data:
+  postgres_data:
+  certbot_certs:
+  certbot_www:
