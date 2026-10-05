@@ -48,4 +48,14 @@ public class UserService {
         String uid = authService.verifyToken(authHeader);
         userRepository.delete(uid);
     }
+
+    public UserResponse ban(String authHeader, String targetUid) {
+        authService.verifyAdmin(authHeader);
+        return userRepository.ban(targetUid);
+    }
+
+    public UserResponse unban(String authHeader, String targetUid) {
+        authService.verifyAdmin(authHeader);
+        return userRepository.unban(targetUid);
+    }
 }

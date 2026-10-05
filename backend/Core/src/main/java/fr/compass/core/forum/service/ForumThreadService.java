@@ -9,6 +9,8 @@ import fr.compass.core.forum.entity.ForumMessageEntity;
 import fr.compass.core.forum.entity.ForumThreadEntity;
 import fr.compass.core.forum.repository.ForumMessageRepository;
 import fr.compass.core.forum.repository.ForumThreadRepository;
+import fr.compass.core.review.client.ModerationClient;
+import fr.compass.core.review.dto.ModerationResult;
 import fr.compass.core.school.entity.SchoolEntity;
 import fr.compass.core.school.service.SchoolService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -24,6 +26,7 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 public class ForumThreadService {
 
+    private static final String MODERATION_UNAVAILABLE_REASON = "Modération automatique indisponible, revue manuelle nécessaire.";
     @Inject
     ForumThreadRepository threadRepository;
 
@@ -35,6 +38,9 @@ public class ForumThreadService {
 
     @Inject
     SchoolService schoolService;
+
+    @Inject
+    ModerationClient moderationClient;
 
     public List<ForumThreadSummary> getThreadsBySchool(UUID schoolId) {
         return threadRepository.findBySchoolId(schoolId).stream()
@@ -56,18 +62,29 @@ public class ForumThreadService {
         thread.setTitle(dto.getTitle());
         thread.setUserId(userId);
 
+        String establishmentName;
         if (dto.getSchoolId() != null) {
             SchoolEntity school = SchoolEntity.findById(dto.getSchoolId());
             if (school == null) throw new WebApplicationException("School not found", 404);
             thread.setSchool(school);
+            establishmentName = school.getName();
         } else if (dto.getCompanyId() != null) {
             CompanyEntity company = CompanyEntity.findById(dto.getCompanyId());
             if (company == null) throw new WebApplicationException("Company not found", 404);
             thread.setCompany(company);
+            establishmentName = company.getName();
         } else {
             throw new WebApplicationException("Thread must be associated with a school or a company", 400);
         }
 
+        String textToModerate = "Titre : " + dto.getTitle() + "\nMessage : " + dto.getContent();
+        ModerationResult moderation = moderationClient.moderateForum(establishmentName, textToModerate);
+
+        ForumThreadEntity.ThreadStatus threadStatus = resolveThreadStatus(moderation);
+        ForumMessageEntity.MessageStatus messageStatus = resolveMessageStatus(moderation);
+        String rejectionReason = resolveRejectionReason(moderation);
+
+        thread.setStatus(threadStatus);
         threadRepository.persist(thread);
 
         ForumMessageEntity firstMessage = new ForumMessageEntity();
@@ -76,7 +93,10 @@ public class ForumThreadService {
         firstMessage.setContent(dto.getContent());
         firstMessage.setIsFirst(true);
         firstMessage.setAnonymous(dto.getAnonymous() != null && dto.getAnonymous());
-        firstMessage.setStatus(ForumMessageEntity.MessageStatus.visible);
+        firstMessage.setStatus(messageStatus);
+        firstMessage.setRejectionReason(rejectionReason);
+        firstMessage.setAiDecision(resolveAiDecision(moderation));
+        firstMessage.setAiDecisionAt(moderation != null ? LocalDateTime.now() : null);
         messageRepository.persist(firstMessage);
 
         return mapToResponse(thread);
@@ -93,10 +113,10 @@ public class ForumThreadService {
             thread.setTitle(dto.getTitle());
         }
         thread.setUpdatedAt(LocalDateTime.now());
-        
+
         ForumMessageEntity firstMessage = messageRepository.findFirstByThreadId(id)
                 .orElseThrow(() -> new WebApplicationException("First message not found", 404));
-        
+
         if (dto.getContent() != null) {
             firstMessage.setContent(dto.getContent());
         }
@@ -132,12 +152,41 @@ public class ForumThreadService {
         }
     }
 
+    private ForumThreadEntity.ThreadStatus resolveThreadStatus(ModerationResult moderation) {
+        if (moderation == null) return ForumThreadEntity.ThreadStatus.pending;
+        return switch (moderation.category()) {
+            case "ok" -> ForumThreadEntity.ThreadStatus.visible;
+            case "rejete" -> ForumThreadEntity.ThreadStatus.rejected;
+            default -> ForumThreadEntity.ThreadStatus.pending;
+        };
+    }
+
+    private ForumMessageEntity.MessageStatus resolveMessageStatus(ModerationResult moderation) {
+        if (moderation == null) return ForumMessageEntity.MessageStatus.pending;
+        return switch (moderation.category()) {
+            case "ok" -> ForumMessageEntity.MessageStatus.visible;
+            case "rejete" -> ForumMessageEntity.MessageStatus.rejected;
+            default -> ForumMessageEntity.MessageStatus.pending;
+        };
+    }
+
+    private String resolveRejectionReason(ModerationResult moderation) {
+        if (moderation == null) return MODERATION_UNAVAILABLE_REASON;
+        if ("ok".equals(moderation.category())) return null;
+        return moderation.reason();
+    }
+
+    private ForumMessageEntity.AiDecision resolveAiDecision(ModerationResult moderation) {
+        if (moderation == null) return null;
+        return ForumMessageEntity.AiDecision.valueOf(moderation.category());
+    }
+
     private ForumThreadSummary mapToSummary(ForumThreadEntity entity) {
         long count = messageRepository.count("thread.id = ?1 AND status = ?2", entity.getId(), ForumMessageEntity.MessageStatus.visible);
-        
+
         ForumMessageEntity firstMessage = messageRepository.findFirstByThreadId(entity.getId()).orElse(null);
         boolean anonymous = firstMessage != null && firstMessage.getAnonymous() != null && firstMessage.getAnonymous();
-        
+
         return ForumThreadSummary.builder()
                 .id(entity.getId())
                 .userId(anonymous ? "anonymous" : entity.getUserId())

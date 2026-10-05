@@ -53,7 +53,7 @@ public class ReviewResource {
     public Response createSchoolReview(
             @HeaderParam("Authorization") String authHeader,
             @Valid CreateSchoolReviewRequest request) {
-        String uid = authService.verifyToken(authHeader);
+        String uid = authService.verifyUser(authHeader);
         CreateReviewReponse response = reviewService.createSchoolReview(request, uid);
         int statusCode = response.id() != null ? 201 : 200;
         return Response.status(statusCode).entity(response).build();
@@ -65,7 +65,7 @@ public class ReviewResource {
     public Response createInternshipReview(
             @HeaderParam("Authorization") String authHeader,
             @Valid CreateInternshipReviewRequest request) {
-        String uid = authService.verifyToken(authHeader);
+        String uid = authService.verifyUser(authHeader);
         CreateReviewReponse response = reviewService.createInternshipReview(request, uid);
         int statusCode = response.id() != null ? 201 : 200;
         return Response.status(statusCode).entity(response).build();
@@ -78,7 +78,7 @@ public class ReviewResource {
             @HeaderParam("Authorization") String authHeader,
             @PathParam("id") UUID id,
             @Valid ReportRequest request) {
-        String uid = authService.verifyToken(authHeader);
+        String uid = authService.verifyUser(authHeader);
         reviewService.reportReview(id, request, uid);
         return Response.noContent().build();
     }
@@ -98,8 +98,30 @@ public class ReviewResource {
     @GET
     @Path("/pending")
     @SecurityRequirement(name = "BearerAuth")
-    public Response getPendingReviews(@HeaderParam("Authorization") String authHeader) {
+    public Response getPendingReviews(
+            @HeaderParam("Authorization") String authHeader,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("20") int size) {
         authService.verifyAdmin(authHeader);
-        return Response.ok(reviewService.getPendingReviews()).build();
+        return Response.ok(reviewService.getPendingReviews(page, size)).build();
+    }
+
+    @GET
+    @Path("/rejected")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response getRejectedReviews(
+            @HeaderParam("Authorization") String authHeader,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("20") int size) {
+        authService.verifyAdmin(authHeader);
+        return Response.ok(reviewService.getRejectedReviews(page, size)).build();
+    }
+
+    @GET
+    @Path("/stats")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response getModerationStats(@HeaderParam("Authorization") String authHeader) {
+        authService.verifyAdmin(authHeader);
+        return Response.ok(reviewService.getModerationStats()).build();
     }
 }

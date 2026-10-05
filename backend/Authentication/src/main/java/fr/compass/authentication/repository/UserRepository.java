@@ -271,4 +271,42 @@ public class UserRepository {
             throw new WebApplicationException(e.getMessage(), 400);
         }
     }
+
+    public UserResponse ban(String uid) {
+        try {
+            Firestore db = FirestoreClient.getFirestore();
+            var doc = db.collection(COLLECTION).document(uid).get().get();
+            if (!doc.exists()) throw new WebApplicationException("User not found", 404);
+
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("role", "banned");
+            db.collection(COLLECTION).document(uid).update(updates).get();
+
+            return findByUid(uid);
+
+        } catch (WebApplicationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 400);
+        }
+    }
+
+    public UserResponse unban(String uid) {
+        try {
+            Firestore db = FirestoreClient.getFirestore();
+            var doc = db.collection(COLLECTION).document(uid).get().get();
+            if (!doc.exists()) throw new WebApplicationException("User not found", 404);
+
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("role", "user");
+            db.collection(COLLECTION).document(uid).update(updates).get();
+
+            return findByUid(uid);
+
+        } catch (WebApplicationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 400);
+        }
+    }
 }

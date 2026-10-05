@@ -37,7 +37,18 @@ public class ForumMessageEntity extends PanacheEntityBase {
     private Integer reportCount = 0;
 
     @Column(name = "ai_confidence")
-    private Float aiCondidence;
+    private Float aiConfidence;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "ai_decision")
+    private AiDecision aiDecision;
+
+    @Column(name = "ai_decision_at")
+    private LocalDateTime aiDecisionAt;
+
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
@@ -51,6 +62,10 @@ public class ForumMessageEntity extends PanacheEntityBase {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public enum MessageStatus {
-        pending, visible, hidden
+        pending, visible, hidden, rejected
+    }
+
+    public enum AiDecision {
+        ok, incertain, rejete
     }
 }

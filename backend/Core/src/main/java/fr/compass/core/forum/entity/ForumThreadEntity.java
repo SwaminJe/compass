@@ -48,6 +48,6 @@ public class ForumThreadEntity extends PanacheEntityBase {
     private LocalDateTime updatedAt = LocalDateTime.now();
 
     public enum ThreadStatus {
-        visible, hidden
+        visible, hidden, pending, rejected
     }
 }

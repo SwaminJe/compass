@@ -68,4 +68,18 @@ public class UserResource {
         userService.delete(authHeader);
         return Response.noContent().build();
     }
+
+    @PATCH
+    @Path("/{uid}/ban")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response ban(@HeaderParam("Authorization") String authHeader, @PathParam("uid") String uid) {
+        return Response.ok(userService.ban(authHeader, uid)).build();
+    }
+
+    @PATCH
+    @Path("/{uid}/unban")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response unban(@HeaderParam("Authorization") String authHeader, @PathParam("uid") String uid) {
+        return Response.ok(userService.unban(authHeader, uid)).build();
+    }
 }

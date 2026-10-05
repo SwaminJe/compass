@@ -58,6 +58,14 @@ public class ReviewEntity extends PanacheEntityBase {
     @Column(name = "ai_confidence")
     private Float aiConfidence;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "ai_decision")
+    private AiDecision aiDecision;
+
+    @Column(name = "ai_decision_at")
+    private LocalDateTime aiDecisionAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -70,5 +78,9 @@ public class ReviewEntity extends PanacheEntityBase {
 
     public enum ReviewStatus {
         pending, published, rejected
+    }
+
+    public enum AiDecision {
+        ok, incertain, rejete
     }
 }

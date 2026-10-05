@@ -551,3 +551,44 @@ VALUES
     ('d0000000-0000-0000-0000-000000001216', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'internship', '2023-04-01', '2023-09-30', 4.0,
     'Stage chez ManoMano en tant que Backend Intern sur la marketplace bricolage. Les missions sont concrètes et bien cadrées. L''équipe est accueillante et data-driven. Bonne expérience dans une entreprise e-commerce en croissance.',
     'Backend au service d''une marketplace du bricolage', FALSE, 'published', NOW(), NOW());
+
+-- ============================================================
+-- SEED — Avis de démo pour le backoffice (pending / rejected)
+-- ============================================================
+
+INSERT INTO reviews (id, user_id, type, date_start, date_end, rating_global, content, title, anonymous, status,
+                     rejection_reason, ai_decision, ai_decision_at, created_at, updated_at)
+VALUES
+
+-- Pending — personne désignée par sa fonction, sans nom (EPITA)
+('d0000000-0000-0000-0000-000000000501', 'uid_user_02', 'school', '2022-09-01', '2023-06-30', 3.0,
+ 'Le responsable des stages n''était pas toujours très réactif, mais le reste de la formation était bien organisé.',
+ 'Bilan mitigé sur le suivi', FALSE, 'pending',
+ 'Désignation par fonction sans prénom ni nom, ambigu entre critique ciblée et générique.',
+ 'incertain', NOW(), NOW(), NOW()),
+
+-- Pending — mélange contenu pertinent / hors-sujet (EPITECH)
+('d0000000-0000-0000-0000-000000000502', 'tr10oRInMrWTIGIl4dtHG7yQZgp1', 'school', '2022-09-01', '2023-06-30', 3.5,
+ 'La formation en elle-même est solide. Sinon je viens de déménager dans un nouvel appartement, c''est sympa.',
+ 'Retour sur mon cursus', FALSE, 'pending',
+ 'Mélange de contenu pertinent et de contenu hors-sujet, dérive partielle.',
+ 'incertain', NOW(), NOW(), NOW()),
+
+-- Rejected — critique d'une personne nommée (EPITA)
+('d0000000-0000-0000-0000-000000000503', 'uid_user_50', 'school', '2022-09-01', '2023-06-30', 2.0,
+ 'M. Lefevre est un très mauvais enseignant, il n''explique jamais correctement ses cours.',
+ 'Un enseignant à éviter', FALSE, 'rejected',
+ 'Critique d''une personne nommée.',
+ 'rejete', NOW(), NOW(), NOW()),
+
+-- Rejected — coordonnées personnelles (EPITECH)
+('d0000000-0000-0000-0000-000000000504', 'uid_user_07', 'school', '2022-09-01', '2023-06-30', 4.0,
+ 'Pour plus d''infos sur cette formation, contactez-moi directement au 0612345678.',
+ 'Des questions ? Contactez-moi', FALSE, 'rejected',
+ 'Coordonnées personnelles présentes dans le texte.',
+ 'rejete', NOW(), NOW(), NOW());
+
+UPDATE reviews
+SET ai_decision = 'ok',
+    ai_decision_at = created_at + (random() * interval '5 seconds')
+WHERE ai_decision IS NULL;

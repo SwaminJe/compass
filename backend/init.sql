@@ -11,6 +11,7 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE TYPE review_type AS ENUM ('school', 'internship');
 CREATE TYPE review_status AS ENUM ('pending', 'published', 'rejected');
+CREATE TYPE ai_decision_category AS ENUM ('ok', 'incertain', 'rejete');
 
 CREATE TYPE internship_type AS ENUM ('stage', 'alternance');
 CREATE TYPE salary_range AS ENUM (
@@ -22,8 +23,8 @@ CREATE TYPE salary_range AS ENUM (
     'more_than_1500'
 );
 
-CREATE TYPE forum_thread_status AS ENUM ('visible', 'hidden');
-CREATE TYPE forum_message_status AS ENUM ('pending', 'visible', 'hidden');
+CREATE TYPE forum_thread_status AS ENUM ('pending', 'visible', 'hidden', 'rejected');
+CREATE TYPE forum_message_status AS ENUM ('pending', 'visible', 'hidden', 'rejected');
 
 -- ============================================================
 -- SCHOOLS
@@ -111,6 +112,8 @@ CREATE TABLE reviews (
    status              review_status NOT NULL DEFAULT 'pending',
    rejection_reason    TEXT,
    ai_confidence       FLOAT         CHECK (ai_confidence BETWEEN 0 AND 100),
+   ai_decision         ai_decision_category,
+   ai_decision_at      TIMESTAMP,
    created_at          TIMESTAMP     NOT NULL DEFAULT NOW(),
    updated_at          TIMESTAMP     NOT NULL DEFAULT NOW()
 );
@@ -184,6 +187,9 @@ CREATE TABLE forum_messages (
    is_first        BOOLEAN              NOT NULL DEFAULT FALSE,
    report_count    INT                  NOT NULL DEFAULT 0,
    ai_confidence   FLOAT                CHECK (ai_confidence BETWEEN 0 AND 100),
+   ai_decision     ai_decision_category,
+   ai_decision_at  TIMESTAMP,
+   rejection_reason TEXT,
    status          forum_message_status NOT NULL DEFAULT 'pending',
    created_at      TIMESTAMP            NOT NULL DEFAULT NOW(),
    anonymous       BOOLEAN              NOT NULL DEFAULT FALSE

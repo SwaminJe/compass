@@ -1,0 +1,8 @@
+package fr.compass.core.forum.dto;
+
+public record ForumModerationStatsResponse(
+        double averageDecisionTimeSeconds,
+        long aiValidatedCount,
+        long incertainValidatedCount,
+        long incertainTotalCount
+) {}

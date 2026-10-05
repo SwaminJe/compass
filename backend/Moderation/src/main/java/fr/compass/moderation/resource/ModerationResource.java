@@ -1,5 +1,6 @@
 package fr.compass.moderation.resource;
 
+import fr.compass.moderation.dto.ForumModerationRequest;
 import fr.compass.moderation.dto.ModerationRequest;
 import fr.compass.moderation.service.ModerationService;
 import jakarta.inject.Inject;
@@ -22,5 +23,11 @@ public class ModerationResource {
     @Path("/review")
     public Response moderateReview(@Valid ModerationRequest request) {
         return Response.ok(moderationService.moderate(request.schoolOrCompany(), request.review())).build();
+    }
+
+    @POST
+    @Path("/forum")
+    public Response moderateForumMessage(@Valid ForumModerationRequest request) {
+        return Response.ok(moderationService.moderateForumMessage(request.schoolOrCompany(), request.message())).build();
     }
 }

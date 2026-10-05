@@ -1,6 +1,6 @@
 package fr.compass.core.review.service;
 
-import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.*;
 import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.company.repository.CompanyRepository;
 import fr.compass.core.review.client.ModerationClient;
@@ -20,15 +20,20 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @ApplicationScoped
 public class ReviewService {
 
     private static final String MODERATION_UNAVAILABLE_REASON = "Modération automatique indisponible, revue manuelle nécessaire.";
+    private static final int REPORT_THRESHOLD = 3;
 
     @Inject
     ReviewRepository reviewRepository;
@@ -106,10 +111,6 @@ public class ReviewService {
         String textToModerate = "Titre: " + request.title() + "\nAvis: " + request.content();
         ModerationResult moderation = moderationClient.moderate(school.getName(), textToModerate);
 
-        if (moderation != null && "rejete".equals(moderation.category())) {
-            return new CreateReviewReponse(null, "rejected", moderation.reason());
-        }
-
         ReviewEntity.ReviewStatus status = resolveStatus(moderation);
         String rejectionReason = resolveRejectionReason(moderation);
 
@@ -124,6 +125,8 @@ public class ReviewService {
         review.setAnonymous(request.anonymous());
         review.setStatus(status);
         review.setRejectionReason(rejectionReason);
+        review.setAiDecision(resolveAiDecision(moderation));
+        review.setAiDecisionAt(resolveAiDecisionAt(moderation));
         reviewRepository.persist(review);
 
         SchoolReview sr = new SchoolReview();
@@ -156,10 +159,6 @@ public class ReviewService {
         String textToModerate = "Titre: " + request.title() + "\nAvis: " + request.content();
         ModerationResult moderation = moderationClient.moderate(company.getName(), textToModerate);
 
-        if (moderation != null && "rejete".equals(moderation.category())) {
-            return new CreateReviewReponse(null, "rejected", moderation.reason());
-        }
-
         ReviewEntity.ReviewStatus status = resolveStatus(moderation);
         String rejectionReason = resolveRejectionReason(moderation);
 
@@ -174,6 +173,8 @@ public class ReviewService {
         review.setAnonymous(request.anonymous());
         review.setStatus(status);
         review.setRejectionReason(rejectionReason);
+        review.setAiDecision(resolveAiDecision(moderation));
+        review.setAiDecisionAt(resolveAiDecisionAt(moderation));
         reviewRepository.persist(review);
 
         InternshipReview ir = new InternshipReview();
@@ -222,10 +223,116 @@ public class ReviewService {
         if (newStatus == ReviewEntity.ReviewStatus.published) {
             review.setRejectionReason(null);
             reviewRepository.persist(review);
+            reportRepository.deleteByReviewId(id);
             recalculateStats(review);
         } else {
             review.setRejectionReason(reason);
             reviewRepository.persist(review);
+        }
+    }
+
+    @Transactional
+    public void reportReview(UUID id, ReportRequest request, String uid) {
+        ReviewEntity review = reviewRepository.findById(id);
+        if (review == null) throw new WebApplicationException("Review not found", 404);
+
+        ReportEntity report = new ReportEntity();
+        report.setReporterId(uid);
+        report.setReviewId(id);
+        report.setReason(request.reason());
+        reportRepository.persist(report);
+
+        if (review.getStatus() != ReviewEntity.ReviewStatus.published) {
+            return;
+        }
+
+        long distinctReporters = reportRepository.countDistinctReporterByReviewId(id);
+        if (distinctReporters >= REPORT_THRESHOLD) {
+            review.setStatus(ReviewEntity.ReviewStatus.pending);
+            review.setRejectionReason(request.reason());
+            reviewRepository.persist(review);
+            recalculateStats(review);
+        }
+    }
+
+    public PagedModeratedReviewResponse getPendingReviews(int page, int size) {
+        return getModeratedReviews(ReviewEntity.ReviewStatus.pending, page, size);
+    }
+
+    public PagedModeratedReviewResponse getRejectedReviews(int page, int size) {
+        return getModeratedReviews(ReviewEntity.ReviewStatus.rejected, page, size);
+    }
+
+    private PagedModeratedReviewResponse getModeratedReviews(ReviewEntity.ReviewStatus status, int page, int size) {
+        List<ReviewEntity> rows = reviewRepository.findByStatusPaged(status, page, size);
+        boolean hasNext = rows.size() > size;
+        List<ReviewEntity> slice = hasNext ? rows.subList(0, size) : rows;
+
+        List<UUID> reviewIds = slice.stream().map(ReviewEntity::getId).toList();
+        Map<UUID, List<ReportEntity>> reportsByReview = reportRepository.findByReviewIds(reviewIds).stream()
+                .collect(Collectors.groupingBy(ReportEntity::getReviewId));
+
+        List<String> userIds = slice.stream().map(ReviewEntity::getUserId).toList();
+        Map<String, String> displayNames = batchResolveDisplayNames(userIds);
+
+        List<PendingReviewResponse> items = slice.stream()
+                .map(review -> toModeratedReviewResponse(
+                        review,
+                        reportsByReview.getOrDefault(review.getId(), List.of()),
+                        displayNames))
+                .toList();
+
+        return new PagedModeratedReviewResponse(items, hasNext);
+    }
+
+    private PendingReviewResponse toModeratedReviewResponse(ReviewEntity review, List<ReportEntity> reports, Map<String, String> displayNames) {
+        long reportCount = reports.stream().map(ReportEntity::getReporterId).distinct().count();
+        List<String> reportReasons = reports.stream().map(ReportEntity::getReason).toList();
+        String authorName = review.getUserId() != null
+                ? displayNames.getOrDefault(review.getUserId(), "Anonyme")
+                : "Anonyme";
+
+        return new PendingReviewResponse(
+                review.getId(),
+                review.getTitle(),
+                review.getContent(),
+                authorName,
+                reportCount,
+                resolveEstablishmentName(review),
+                review.getType().name(),
+                review.getRejectionReason(),
+                reportReasons
+        );
+    }
+
+    private String resolveEstablishmentName(ReviewEntity review) {
+        if (review.getType() == ReviewEntity.ReviewType.school) {
+            SchoolReview sr = reviewRepository.getSchoolReview(review.getId());
+            return sr != null ? sr.getSchool().getName() : null;
+        } else {
+            InternshipReview ir = reviewRepository.getInternshipReview(review.getId());
+            return ir != null ? ir.getCompany().getName() : null;
+        }
+    }
+
+    private Map<String, String> batchResolveDisplayNames(List<String> userIds) {
+        List<String> distinctIds = userIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (distinctIds.isEmpty()) return Map.of();
+
+        try {
+            List<UserIdentifier> identifiers = distinctIds.stream()
+                    .<UserIdentifier>map(UidIdentifier::new)
+                    .collect(Collectors.toList());
+            GetUsersResult result = FirebaseAuth.getInstance().getUsers(identifiers);
+
+            Map<String, String> names = new HashMap<>();
+            for (UserRecord user : result.getUsers()) {
+                String name = user.getDisplayName();
+                names.put(user.getUid(), (name != null && !name.isBlank()) ? name : "Anonyme");
+            }
+            return names;
+        } catch (Exception e) {
+            return Map.of();
         }
     }
 
@@ -282,8 +389,11 @@ public class ReviewService {
 
     private ReviewEntity.ReviewStatus resolveStatus(ModerationResult moderation) {
         if (moderation == null) return ReviewEntity.ReviewStatus.pending;
-        if ("ok".equals(moderation.category())) return ReviewEntity.ReviewStatus.published;
-        return ReviewEntity.ReviewStatus.pending;
+        return switch (moderation.category()) {
+            case "ok" -> ReviewEntity.ReviewStatus.published;
+            case "rejete" -> ReviewEntity.ReviewStatus.rejected;
+            default -> ReviewEntity.ReviewStatus.pending;
+        };
     }
 
     private String resolveRejectionReason(ModerationResult moderation) {
@@ -292,46 +402,22 @@ public class ReviewService {
         return moderation.reason();
     }
 
-    @Transactional public void reportReview(UUID id, ReportRequest request, String uid) {
-        ReviewEntity review = reviewRepository.findById(id);
-        if (review == null) throw new WebApplicationException("Review not found", 404);
-
-        ReportEntity report = new ReportEntity();
-        report.setReporterId(uid);
-        report.setReviewId(id);
-        report.setReason(request.reason());
-        reportRepository.persist(report);
-
-        boolean wasPublished = review.getStatus() == ReviewEntity.ReviewStatus.published;
-        review.setStatus(ReviewEntity.ReviewStatus.pending);
-        review.setRejectionReason(request.reason());
-        reviewRepository.persist(review);
-
-        if (wasPublished) {
-            recalculateStats(review);
-        }
+    private ReviewEntity.AiDecision resolveAiDecision(ModerationResult moderation) {
+        if (moderation == null) return null;
+        return ReviewEntity.AiDecision.valueOf(moderation.category());
     }
 
-    public List<PendingReviewResponse> getPendingReviews() {
-        List<ReviewEntity> pending = reviewRepository.findPending();
-        return pending.stream()
-                .map(review -> new PendingReviewResponse(
-                        review.getId(),
-                        review.getTitle(),
-                        review.getContent(),
-                        resolveRealDisplayName(review.getUserId()),
-                        reportRepository.countDistinctReporterByReviewId(review.getId())
-                ))
-                .toList();
+    private LocalDateTime resolveAiDecisionAt(ModerationResult moderation) {
+        return moderation != null ? LocalDateTime.now() : null;
     }
 
-    private String resolveRealDisplayName(String userId) {
-        if (userId == null) return "Anonyme";
-        try {
-            String name = FirebaseAuth.getInstance().getUser(userId).getDisplayName();
-            return (name != null && !name.isBlank()) ? name : "Anonyme";
-        } catch (Exception e) {
-            return "Anonyme";
-        }
+    public ReviewModerationStatsResponse getModerationStats() {
+        double avgTime = reviewRepository.getAverageDecisionTimeSeconds();
+        long aiValidatedCount = reviewRepository.countByAiDecision(ReviewEntity.AiDecision.ok);
+        long incertainTotalCount = reviewRepository.countByAiDecision(ReviewEntity.AiDecision.incertain);
+        long incertainValidatedCount = reviewRepository.countByAiDecisionAndStatus(
+                ReviewEntity.AiDecision.incertain, ReviewEntity.ReviewStatus.published);
+
+        return new ReviewModerationStatsResponse(avgTime, aiValidatedCount, incertainValidatedCount, incertainTotalCount);
     }
 }
