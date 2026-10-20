@@ -13,6 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @ApplicationScoped
 public class ModerationService {
@@ -20,8 +21,11 @@ public class ModerationService {
     private static final String MODEL = "mistral-medium-latest";
     private static final String MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions";
 
+    @ConfigProperty(name = "mistral.enabled")
+    boolean enabled;
+
     @ConfigProperty(name = "mistral.api.key")
-    String apiKey;
+    Optional<String> apiKey;
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -323,6 +327,10 @@ public class ModerationService {
     }
 
     private ModerationResponse callMistral(String prompt) {
+        if (!enabled || apiKey.isEmpty()) {
+            throw new WebApplicationException("Mistral moderation disabled", 503);
+        }
+
         try {
             String requestBody = objectMapper.writeValueAsString(Map.of(
                     "model", MODEL,
@@ -333,7 +341,7 @@ public class ModerationService {
             HttpRequest httpRequest = HttpRequest.newBuilder()
                     .uri(URI.create(MISTRAL_URL))
                     .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + apiKey)
+                    .header("Authorization", "Bearer " + apiKey.get())
                     .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                     .build();
 

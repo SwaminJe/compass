@@ -1,96 +1,266 @@
-# Compass
+# Compass — Backend
+
+Backend de Compass : 4 microservices Java 21 / Quarkus, regroupés dans un projet Maven multi-module (`pom.xml` dans ce dossier).
+
+| Service | Port | Stockage | Rôle | Documentation |
+|---|---|---|---|---|
+| Authentication | 8080 | Firebase Auth + Firestore | Comptes utilisateurs, connexion, rôles | [Authentication/README.md](./Authentication/README.md) |
+| Graph | 8081 | Neo4j | Graphe écoles ↔ entreprises, recherche dans le graphe | [Graph/README.md](./Graph/README.md) |
+| Core | 8082 | PostgreSQL | Écoles, entreprises, avis, forum, likes, profils, recherche | [Core/README.md](./Core/README.md) |
+| Moderation | 8083 | — | Modération automatique des avis et messages (Mistral, en dev uniquement) | [Moderation/README.md](./Moderation/README.md) |
+
+---
+
+## Architecture
+
+Le frontend appelle directement Authentication, Graph et Core. Moderation n'est appelé que par Core. Les appels entre services se font en HTTP vers `localhost` :
+
+- **Core → Moderation** : à la création d'un avis, d'un thread ou d'un message du forum, Core demande une classification (`ok`, `incertain`, `rejete`). Si Moderation ne répond pas avec un statut 2xx, le contenu est enregistré en attente (`pending`) pour une revue manuelle.
+- **Core → Graph** : Core synchronise dans Neo4j la création, la modification et la suppression des écoles et entreprises, ainsi que leurs moyennes après recalcul.
+- **Core → API Recherche d'entreprises** (`recherche-entreprises.api.gouv.fr`) : utilisée par `GET /companies/external-search`.
+
+---
+
+## Authentification
+
+- Les comptes sont gérés par **Firebase Authentication**. Chaque utilisateur a un document dans la collection Firestore `users`, qui contient notamment son rôle.
+- Le service Authentication fournit l'inscription et la connexion, et renvoie un token Firebase (`token`) et un `refreshToken`.
+- Les endpoints protégés attendent le header :
+
+  ```
+  Authorization: Bearer <token>
+  ```
+
+- Chaque service vérifie le token lui-même avec le SDK Firebase Admin, puis lit le rôle dans Firestore si besoin :
+
+| Niveau | Condition | Erreur sinon |
+|---|---|---|
+| Token | Token Firebase valide | 401 |
+| Utilisateur inscrit | Rôle `user` ou `admin` | 403 |
+| Admin | Rôle `admin` | 403 |
+
+Rôles existants : `user`, `admin`, `anonymous` (compte créé par `POST /users/anonymous`), `banned`.
 
 ---
 
 ## Prérequis
 
+- Java 21
+- Maven (la CI utilise Maven 3.9 ; le projet n'a pas de wrapper `mvnw`)
 - [Docker](https://www.docker.com/) et Docker Compose
-- [Java 21](https://adoptium.net/)
-- [Maven](https://maven.apache.org/)
-- [psql](https://www.postgresql.org/download/) (client PostgreSQL)
+- `psql` (client PostgreSQL), utilisé par `setup.sh`. `setup.ps1` (Windows) passe par `psql` dans le conteneur et n'en a pas besoin.
 
 ---
 
 ## Installation
 
+### Credentials Firebase
+
 Demande les credentials Firebase à l'équipe et place le fichier `firebase-service-account.json` dans :
 
 ```
 Authentication/src/main/resources/
-Core/src/main/resources/
 Graph/src/main/resources/
+Core/src/main/resources/
 Moderation/src/main/resources/
 ```
 
----
+Ce fichier est ignoré par git. Les 4 services ne démarrent pas sans lui.
 
-## Setup des bases de données
+### Clé Mistral (optionnelle)
 
-Lance le script de setup — il démarre Docker, attend que les services soient prêts et injecte toutes les données de test :
+La modération automatique n'est active qu'en profil dev, avec une clé Mistral fournie par la variable d'environnement `MISTRAL_API_KEY`. Exporte-la dans le terminal (ou la configuration de lancement de l'IDE) qui lance Moderation.
 
-```bash
-chmod +x setup.sh
-./setup.sh
-```
-
-Pour repartir de zéro :
-
-```bash
-docker compose down -v && ./setup.sh
-```
-
----
-
-## Run
-
-```bash
-docker compose up -d
-```
-
-```bash
-cd Authentication
-quarkus:dev
-```
-
-```bash
-cd Graph
-quarkus:dev -Ddebug=5006
-```
-
-```bash
-cd Core
-quarkus:dev -Ddebug=5007
-```
-
-```bash
-cd Moderation
-quarkus:dev -Ddebug=5008
-```
-
-Configure ces ports dans les run/debug configurations de ton IDE.
-
----
-
-## Services
-
-| Service    | Port | Swagger                       |
-|------------|------|-------------------------------|
-| Auth       | 8080 | http://localhost:8080/swagger |
-| Graph      | 8081 | http://localhost:8081/swagger |
-| Core       | 8082 | http://localhost:8082/swagger |
-| Moderation | 8083 | http://localhost:8083/swagger |
-
----
-
-## Documentation des APIs
-- [Core](./Core/README.md) — Profil utilisateur
+Sans clé, Moderation démarre quand même : tous les avis et messages passent alors en attente de revue manuelle. Voir [Moderation/README.md](./Moderation/README.md).
 
 ---
 
 ## Bases de données
 
-| Service    | Port | User    | Password      | Base    |
-|------------|------|---------|---------------|---------|
-| PostgreSQL | 5432 | compass | compass-admin | compass |
-| Neo4j UI   | 7474 | neo4j   | compass-admin | —       |
-| Neo4j      | 7687 | neo4j   | compass-admin | —       |
+Le `docker-compose.yml` de ce dossier définit les bases et les 4 services :
+
+| Service compose | Rôle |
+|---|---|
+| `neo4j` | Neo4j pour Graph |
+| `postgres` | PostgreSQL pour Core (schéma créé par `init.sql` au premier démarrage) |
+| `postgres-test` | PostgreSQL pour les tests d'intégration de Core |
+| `authentication`, `graph`, `core`, `moderation` | Les 4 services construits en conteneurs |
+
+Pour le développement local, seules les bases tournent dans Docker. Les services se lancent avec `mvn quarkus:dev` (voir plus bas).
+
+### Premier lancement : bases et données de test
+
+```bash
+chmod +x setup.sh
+./setup.sh
+docker compose stop authentication graph core moderation
+```
+
+Sous Windows (PowerShell) : `.\setup.ps1` à la place de `./setup.sh`.
+
+Le script démarre Docker, attend que PostgreSQL et Neo4j soient prêts, injecte les données de `seed/` et recalcule les moyennes.
+
+**Important** : `setup.sh` et `setup.ps1` lancent `docker compose up -d`, qui construit et démarre aussi les 4 services en conteneurs. Ces conteneurs occupent les ports 8080 à 8083 : il faut les arrêter (`docker compose stop ...` ci-dessus) avant de lancer les services avec `mvn quarkus:dev`, sinon ils ne pourront pas démarrer.
+
+### Lancements suivants
+
+```bash
+docker compose up -d neo4j postgres
+```
+
+### Repartir de zéro
+
+```bash
+docker compose down -v
+./setup.sh
+docker compose stop authentication graph core moderation
+```
+
+### Connexions
+
+| Base | Port | Base de données |
+|---|---|---|
+| PostgreSQL | 5432 | `compass` |
+| PostgreSQL (tests) | 5434 | `compass_test` |
+| Neo4j (interface web) | 7474 | — |
+| Neo4j (bolt) | 7687 | — |
+
+Les identifiants sont définis dans `docker-compose.yml`.
+
+---
+
+## Lancer les services
+
+Chaque service se lance depuis son propre dossier (le chemin du fichier Firebase est relatif à ce dossier), dans un terminal séparé :
+
+```bash
+cd Authentication
+mvn quarkus:dev -Ddebug=5005
+```
+
+```bash
+cd Graph
+mvn quarkus:dev -Ddebug=5006
+```
+
+```bash
+cd Core
+mvn quarkus:dev -Ddebug=5007
+```
+
+```bash
+cd Moderation
+mvn quarkus:dev -Ddebug=5008
+```
+
+`-Ddebug` fixe le port de debug, pour pouvoir lancer les 4 services en même temps.
+
+Avec IntelliJ, les configurations `.run/` (Authentication, Graph, Core, Moderation) lancent les mêmes commandes avec les mêmes ports de debug.
+
+| Service | URL | Swagger |
+|---|---|---|
+| Authentication | http://localhost:8080 | http://localhost:8080/swagger |
+| Graph | http://localhost:8081 | http://localhost:8081/swagger |
+| Core | http://localhost:8082 | http://localhost:8082/swagger |
+| Moderation | http://localhost:8083 | http://localhost:8083/swagger |
+
+Swagger documente les schémas de requête et de réponse de chaque endpoint.
+
+---
+
+## Configuration
+
+Chaque service a sa configuration dans `src/main/resources/application.properties`.
+
+Profils Quarkus :
+
+| Profil | Quand |
+|---|---|
+| `dev` | `mvn quarkus:dev` |
+| `test` | `mvn test` / `mvn verify` |
+| `prod` | jar packagé (par exemple dans les conteneurs Docker) |
+
+Les propriétés peuvent être surchargées par variables d'environnement (convention Quarkus), comme le fait `docker-compose.yml`.
+
+### Variables d'environnement
+
+| Variable | Service | Rôle |
+|---|---|---|
+| `MISTRAL_API_KEY` | Moderation | Clé de l'API Mistral, lue uniquement en profil dev. Optionnelle. |
+| `FIREBASE_SERVICE_ACCOUNT_PATH` | Tous | Chemin du fichier `firebase-service-account.json` (utilisé par `docker-compose.yml`) |
+| `QUARKUS_DATASOURCE_JDBC_URL` | Core, Moderation | URL JDBC PostgreSQL (utilisée par `docker-compose.yml`) |
+| `QUARKUS_NEO4J_URI` | Graph | URI Neo4j (utilisée par `docker-compose.yml`) |
+
+En local avec `mvn quarkus:dev`, seule `MISTRAL_API_KEY` est utile : les autres valeurs par défaut pointent déjà vers `localhost`.
+
+### Modération Mistral : dev uniquement
+
+| Propriété | Valeur |
+|---|---|
+| `mistral.enabled` | `false` par défaut, `true` sous `%dev` |
+| `mistral.api.key` | Définie seulement sous `%dev`, à partir de `MISTRAL_API_KEY` |
+
+Hors profil dev, ou sans clé, Moderation n'appelle pas Mistral et répond `503`. Core met alors le contenu en attente (`pending`) avec la raison « Modération automatique indisponible, revue manuelle nécessaire. ».
+
+---
+
+## Tests
+
+Depuis ce dossier, tests unitaires de tous les services :
+
+```bash
+mvn test
+```
+
+Pour un seul service :
+
+```bash
+mvn test -pl Core
+```
+
+| Service | Tests |
+|---|---|
+| Authentication | Unitaires (Mockito) et `@QuarkusTest` avec services mockés |
+| Graph | Unitaires (Mockito) et `@QuarkusTest` avec services mockés |
+| Core | Unitaires (Mockito) et tests d'intégration `*IT` (voir [Core/README.md](./Core/README.md#tests)) |
+| Moderation | Aucun |
+
+---
+
+## CI et conventions
+
+### CI GitLab
+
+`.gitlab-ci.yml` (racine du dépôt) se lance sur les merge requests, les branches `main` et `qa`, et à la demande :
+
+| Job | Ce qu'il fait |
+|---|---|
+| `backend-build` | `mvn clean package -DskipTests` dans `backend/` |
+| `front-build` | `npm ci` puis `npm run build` dans `frontend/` |
+| `mr-title-check` | Vérifie le titre de la MR (non bloquant) |
+
+### Format des titres de MR et des commits
+
+```
+<type>(<scope>): <description>
+```
+
+- `type` : `feat`, `fix`, `chore`, `hotfix`
+- `scope` : `*`, `front`, `back`, `db`, `tests`, `ci`
+
+Exemple : `feat(back): forum moderation`
+
+### Conventions de code
+
+- Code, noms de classes, de méthodes et de variables en anglais.
+- Un package par couche dans chaque service (`resource`, `service`, `repository`, `dto`, `entity`, `config`) ; dans Core, d'abord un package par domaine.
+- Beans `@ApplicationScoped`, injection par champ avec `@Inject`.
+- Configuration lue avec `@ConfigProperty` sur un champ.
+- DTO en `record` ou avec Lombok.
+- Erreurs HTTP avec `WebApplicationException(message, status)`.
+
+---
+
+## Déploiement
+
+Le déploiement est géré à part, sur une autre branche. Il n'est pas décrit ici.

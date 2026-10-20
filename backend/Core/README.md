@@ -1,322 +1,215 @@
-# Core — API
+# Core
 
-Base URL : `http://localhost:8082`
+Données métier de Compass dans PostgreSQL : écoles, entreprises, avis, forum, likes, profils et recherche.
 
----
-
-## Authentification
-
-Les endpoints protégés nécessitent un token Firebase dans le header :
-
-```
-Authorization: Bearer <firebase_id_token>
-```
-
-Le token est récupéré après connexion via le service Auth (`POST /users/login`).
+← [Retour au README du backend](../README.md)
 
 ---
 
-## Profil
+## En bref
 
-### `GET /profile/{uid}`
+| | |
+|---|---|
+| Port | 8082 (debug 5007) |
+| Swagger | http://localhost:8082/swagger |
+| Stockage | PostgreSQL (`jdbc:postgresql://localhost:5432/compass`) |
+| Lancement | `cd Core && mvn quarkus:dev -Ddebug=5007` |
 
-Retourne le profil d'un utilisateur.
-
-- **Sans token** ou **token d'un autre utilisateur** → profil public : écoles, stages, avis publiés, messages visibles. Les champs `status` et `rejectionReason` sont `null`. Les contenus anonymes sont masqués.
-- **Token du propriétaire** → profil complet : tout inclus (avis en attente, rejetés, anonymes, statuts).
-
-**Paramètres**
-
-| Nom | Type | Emplacement | Description |
-|-----|------|-------------|-------------|
-| uid | string | path | Firebase UID de l'utilisateur |
-| Authorization | string | header | Bearer token (optionnel) |
-
-**Réponse `200`**
-
-```json
-{
-  "uid": "string",
-  "displayName": "string",
-  "schools": [
-    {
-      "schoolId": "uuid",
-      "schoolName": "EPITA",
-      "description": "...",
-      "domains": ["Informatique", "IA"],
-      "dateStart": "2021-09-01",
-      "dateEnd": "2024-06-30"
-    }
-  ],
-  "companies": [
-    {
-      "companyId": "uuid",
-      "companyName": "Capgemini",
-      "description": "...",
-      "sector": "Conseil & IT",
-      "dateStart": "2023-04-01",
-      "dateEnd": "2023-09-30"
-    }
-  ],
-  "reviews": [
-    {
-      "id": "uuid",
-      "type": "school | internship",
-      "entityName": "EPITA",
-      "dateStart": "2021-09-01",
-      "dateEnd": "2024-06-30",
-      "ratingGlobal": 4.5,
-      "content": "...",
-      "anonymous": false,
-      "status": "published | pending | rejected | null",
-      "rejectionReason": "... | null"
-    }
-  ],
-  "messages": [
-    {
-      "id": "uuid",
-      "content": "...",
-      "threadTitle": "Comment se passe la sélection ?",
-      "entityName": "EPITA",
-      "anonymous": false,
-      "status": "visible | pending | hidden | null",
-      "createdAt": "2024-01-10T10:00:00"
-    }
-  ]
-}
-```
+PostgreSQL se lance avec `docker compose up -d postgres` depuis `backend/` (voir le [README du backend](../README.md#bases-de-données)). Le schéma est créé par `backend/init.sql`. Hibernate est en mode `validate` : il vérifie le schéma au démarrage mais ne le crée pas.
 
 ---
 
-### `PATCH /profile/{uid}/reviews/{reviewId}`
+## Organisation du code
 
-Inverse le statut anonyme d'un avis (`true` → `false` ou `false` → `true`).
+Un package par domaine dans `fr.compass.core`, chacun découpé en `dto`, `entity`, `repository`, `resource`, `service` :
 
-**Authentification requise — propriétaire uniquement**
-
-| Nom | Type | Emplacement | Description |
-|-----|------|-------------|-------------|
-| uid | string | path | Firebase UID du propriétaire |
-| reviewId | uuid | path | ID de l'avis |
-| Authorization | string | header | Bearer token |
-
-| Code | Description |
-|------|-------------|
-| 204 | Succès |
-| 403 | Token absent ou uid différent du propriétaire |
-| 404 | Avis introuvable |
+| Package | Contenu |
+|---|---|
+| `company` | Entreprises, recherche d'entreprises externe |
+| `school` | Écoles |
+| `review` | Avis (école et stage), signalements, client de modération (`review/client/ModerationClient`) |
+| `forum` | Threads et messages du forum |
+| `like` | Écoles et entreprises likées |
+| `search` | Recherche multicritère |
+| `user` | Profils |
+| `config` | Firebase, vérification des tokens et des rôles |
 
 ---
 
-### `DELETE /profile/{uid}/reviews/{reviewId}`
+## Endpoints
 
-Supprime un avis. La suppression est en cascade sur `school_review` ou `internship_review`.
+Schémas de requête et de réponse : voir Swagger (`/swagger`). Le token s'obtient avec `POST /users/login` du service [Authentication](../Authentication/README.md).
 
-**Authentification requise — propriétaire uniquement**
+Niveaux d'auth (détail dans le [README du backend](../README.md#authentification)) :
 
-| Nom | Type | Emplacement | Description |
-|-----|------|-------------|-------------|
-| uid | string | path | Firebase UID du propriétaire |
-| reviewId | uuid | path | ID de l'avis |
-| Authorization | string | header | Bearer token |
+- **Token** : token Firebase valide.
+- **Inscrit** : rôle `user` ou `admin`.
+- **Admin** : rôle `admin`.
+- **Propriétaire** : token dont l'uid est celui du chemin.
+- **Propriétaire ou admin** : auteur du contenu, ou rôle `admin`.
 
-| Code | Description |
-|------|-------------|
-| 204 | Succès |
-| 403 | Token absent ou uid différent du propriétaire |
-| 404 | Avis introuvable |
+### Profil
+
+| Méthode | Chemin | Auth requise | Description |
+|---|---|---|---|
+| GET | `/profile/{uid}` | Optionnelle | Profil d'un utilisateur : écoles, entreprises, avis, messages. Sans token ou avec le token d'un autre utilisateur, profil public : seulement les avis publiés et les messages visibles non anonymes, `status` à `null`. Avec le token du propriétaire, profil complet avec les statuts. |
+| PATCH | `/profile/{uid}/reviews/{reviewId}` | Propriétaire | Inverse le statut anonyme d'un avis |
+| DELETE | `/profile/{uid}/reviews/{reviewId}` | Propriétaire | Supprime un avis |
+| PATCH | `/profile/{uid}/messages/{messageId}` | Propriétaire | Inverse le statut anonyme d'un message du forum |
+| DELETE | `/profile/{uid}/messages/{messageId}` | Propriétaire | Supprime un message du forum |
+
+### Écoles
+
+| Méthode | Chemin | Auth requise | Description |
+|---|---|---|---|
+| GET | `/schools/{id}/card` | Aucune | Card partielle (affichage dans le graphe) |
+| GET | `/schools/{id}` | Aucune | Card complète (page détail) avec avis et forum |
+| POST | `/schools` | Admin | Crée une école et la synchronise dans Graph |
+| PATCH | `/schools/{id}` | Admin | Modifie une école et la synchronise dans Graph |
+| DELETE | `/schools/{id}` | Admin | Supprime une école et la supprime de Graph |
+
+### Entreprises
+
+| Méthode | Chemin | Auth requise | Description |
+|---|---|---|---|
+| GET | `/companies/{id}/card` | Aucune | Card partielle (affichage dans le graphe) |
+| GET | `/companies/{id}` | Aucune | Card complète (page détail) avec avis et forum |
+| GET | `/companies/external-search?q=...` | Aucune | Recherche d'entreprises dans l'API Recherche d'entreprises (`recherche-entreprises.api.gouv.fr`), 10 résultats |
+| POST | `/companies` | Admin | Crée une entreprise et la synchronise dans Graph |
+| PATCH | `/companies/{id}` | Admin | Modifie une entreprise et la synchronise dans Graph |
+| DELETE | `/companies/{id}` | Admin | Supprime une entreprise et la supprime de Graph |
+
+### Avis
+
+Pagination : `page` (défaut `0`) et `size` (défaut `20`).
+
+| Méthode | Chemin | Auth requise | Description |
+|---|---|---|---|
+| GET | `/reviews/school/{schoolId}` | Aucune | Avis d'une école (paginé) |
+| GET | `/reviews/company/{companyId}` | Aucune | Avis d'une entreprise (paginé) |
+| GET | `/reviews/{id}` | Aucune | Un avis |
+| POST | `/reviews/school` | Inscrit | Crée un avis d'école, modéré à la création |
+| POST | `/reviews/internship` | Inscrit | Crée un avis de stage, modéré à la création |
+| POST | `/reviews/{id}/report` | Inscrit | Signale un avis (`reason`) |
+| PATCH | `/reviews/{id}` | Admin | Décision de modération : `status` = `published` ou `rejected`, `reason` optionnelle |
+| GET | `/reviews/pending` | Admin | Avis en attente (paginé) |
+| GET | `/reviews/rejected` | Admin | Avis rejetés (paginé) |
+| GET | `/reviews/stats` | Admin | Statistiques de modération |
+
+Statuts d'un avis : `pending`, `published`, `rejected`.
+
+### Forum
+
+Pagination : `page` (défaut `0`) et `size` (défaut `20`).
+
+| Méthode | Chemin | Auth requise | Description |
+|---|---|---|---|
+| GET | `/forum/school/{schoolId}/threads` | Aucune | Threads d'une école |
+| GET | `/forum/company/{companyId}/threads` | Aucune | Threads d'une entreprise |
+| POST | `/forum/threads` | Inscrit | Crée un thread (`schoolId` ou `companyId`) et son premier message, modérés à la création |
+| PATCH | `/forum/threads/{id}` | Propriétaire ou admin | Modifie un thread |
+| DELETE | `/forum/threads/{id}` | Propriétaire ou admin | Supprime un thread |
+| GET | `/forum/threads/{threadId}/messages` | Aucune | Messages d'un thread |
+| POST | `/forum/threads/{threadId}/messages` | Inscrit | Ajoute un message, modéré à la création |
+| PATCH | `/forum/messages/{id}` | Propriétaire ou admin | Modifie un message |
+| DELETE | `/forum/messages/{id}` | Propriétaire ou admin | Supprime un message. Le premier message d'un thread ne peut pas être supprimé (400) : il faut supprimer le thread. |
+| POST | `/forum/messages/{id}/report` | Inscrit | Signale un message |
+| PATCH | `/forum/messages/{id}/status` | Admin | Décision de modération : `status` = `visible` ou `rejected`, `reason` optionnelle |
+| GET | `/forum/messages/pending` | Admin | Messages en attente (paginé) |
+| GET | `/forum/messages/rejected` | Admin | Messages rejetés (paginé) |
+| GET | `/forum/messages/stats` | Admin | Statistiques de modération |
+
+Statuts d'un message : `pending`, `visible`, `hidden`, `rejected`. Statuts d'un thread : `pending`, `visible`, `hidden`, `rejected`.
+
+### Likes
+
+| Méthode | Chemin | Auth requise | Description |
+|---|---|---|---|
+| POST | `/likes` | Inscrit | Like une école (`schoolId`) ou une entreprise (`companyId`) |
+| GET | `/likes` | Inscrit | Likes de l'utilisateur courant |
+| DELETE | `/likes/school/{schoolId}` | Inscrit | Retire le like d'une école |
+| DELETE | `/likes/company/{companyId}` | Inscrit | Retire le like d'une entreprise |
+
+### Recherche
+
+| Méthode | Chemin | Auth requise | Description |
+|---|---|---|---|
+| POST | `/search?page=0&size=20` | Aucune | Recherche d'écoles et d'entreprises. Corps : `name`, `cities`, `tags`, `type`, `ratings` (filtres sur les notes) |
 
 ---
 
-### `PATCH /profile/{uid}/messages/{messageId}`
+## Modération
 
-Inverse le statut anonyme d'un message forum.
+À la création d'un avis, d'un thread ou d'un message, Core envoie le texte au service [Moderation](../Moderation/README.md) (`POST http://localhost:8083/moderation/review` ou `/moderation/forum`) et fixe le statut selon la réponse :
 
-**Authentification requise — propriétaire uniquement**
+| Réponse de Moderation | Avis | Thread / message | `aiDecision` (avis et messages) |
+|---|---|---|---|
+| `ok` | `published` | `visible` | `ok` |
+| `rejete` | `rejected` | `rejected` | `rejete` |
+| `incertain` | `pending` | `pending` | `incertain` |
+| Statut HTTP ≥ 300 ou erreur réseau | `pending` | `pending` | `null` |
 
-| Nom | Type | Emplacement | Description |
-|-----|------|-------------|-------------|
-| uid | string | path | Firebase UID du propriétaire |
-| messageId | uuid | path | ID du message |
-| Authorization | string | header | Bearer token |
+Dans les cas `rejete` et `incertain`, la raison donnée par Moderation est enregistrée comme raison de rejet. Si Moderation est indisponible, la raison enregistrée est « Modération automatique indisponible, revue manuelle nécessaire. ».
 
-| Code | Description |
-|------|-------------|
-| 204 | Succès |
-| 403 | Token absent ou uid différent du propriétaire |
-| 404 | Message introuvable |
+Hors profil dev, Moderation répond toujours `503` : tous les contenus passent alors en `pending` et attendent une décision d'un admin.
 
 ---
 
-### `DELETE /profile/{uid}/messages/{messageId}`
+## Appels vers les autres services
 
-Supprime un message forum. Si le message est le premier du thread (`is_first = true`), le thread entier est supprimé.
+| Cible | Quand |
+|---|---|
+| Moderation (`localhost:8083`) | Création d'un avis, d'un thread ou d'un message |
+| Graph (`localhost:8081`) | Création, modification, suppression d'une école ou entreprise (token de l'admin), et après recalcul des moyennes (`PATCH /{id}/stats`, avec le token de la requête en cours) |
+| `recherche-entreprises.api.gouv.fr` | `GET /companies/external-search` |
 
-**Authentification requise — propriétaire uniquement**
-
-| Nom | Type | Emplacement | Description |
-|-----|------|-------------|-------------|
-| uid | string | path | Firebase UID du propriétaire |
-| messageId | uuid | path | ID du message |
-| Authorization | string | header | Bearer token |
-
-| Code | Description |
-|------|-------------|
-| 204 | Succès |
-| 403 | Token absent ou uid différent du propriétaire |
-| 404 | Message introuvable |
+Un échec de synchronisation vers Graph est écrit dans la sortie d'erreur et ne bloque pas la requête.
 
 ---
 
-## Écoles
+## Configuration
 
-### `GET /schools/{id}/card`
+`src/main/resources/application.properties` :
 
-Retourne la card partielle d'une école — pour l'affichage dans le graphe.
-
-**Réponse `200`**
-
-```json
-{
-  "id": "uuid",
-  "name": "EPITA",
-  "city": "Paris",
-  "domains": ["Informatique", "IA", "Cybersécurité"],
-  "keyPoints": ["Pédagogie par projets", "Fort réseau"],
-  "description": "...",
-  "ratingAvg": 4.0,
-  "reviewCount": 3
-}
-```
-
-| Code | Description |
-|------|-------------|
-| 200 | Succès |
-| 404 | École introuvable |
+| Propriété | Rôle |
+|---|---|
+| `quarkus.http.port` | Port HTTP (8082) |
+| `quarkus.datasource.*` | Connexion PostgreSQL |
+| `quarkus.hibernate-orm.database.generation` | `validate` |
+| `firebase.service-account-path` | Chemin du fichier `firebase-service-account.json` |
+| `mp.jwt.verify.issuer`, `mp.jwt.verify.publickey.location` | Lecture du token Firebase (transmis à Graph lors de la mise à jour des moyennes) |
 
 ---
 
-### `GET /schools/{id}`
+## Tests
 
-Retourne la card complète d'une école — pour la page détail.
+### Tests unitaires
 
-**Réponse `200`**
-
-```json
-{
-  "id": "uuid",
-  "name": "EPITA",
-  "city": "Paris",
-  "domains": ["Informatique", "IA", "Cybersécurité"],
-  "keyPoints": ["Pédagogie par projets", "Fort réseau"],
-  "description": "...",
-  "ratingAvg": 4.0,
-  "reviewCount": 3,
-  "ratingCourses": 4.0,
-  "ratingJobMarket": 4.5,
-  "ratingTeaching": 3.8,
-  "ratingWorkload": 2.7,
-  "ratingFaculty": 4.0,
-  "reviews": [
-    {
-      "id": "uuid",
-      "userId": "string | null",
-      "displayName": "Prénom Nom | Anonyme | null",
-      "program": "Ingénierie Informatique",
-      "ratingGlobal": 4.5,
-      "content": "..."
-    }
-  ],
-  "forum": [
-    {
-      "id": "uuid",
-      "userId": "string",
-      "displayName": "Prénom Nom | null",
-      "title": "Comment se passe la sélection ?",
-      "messageCount": 3
-    }
-  ]
-}
+```bash
+mvn test -pl Core
 ```
 
-| Code | Description |
-|------|-------------|
-| 200 | Succès |
-| 404 | École introuvable |
+À lancer depuis `backend/`. Tests Mockito dans `src/test/java/**/service/*Test.java`.
 
----
+### Tests d'intégration
 
-## Entreprises
+Les tests `*IT` (`CompanyResourceIT`, `SchoolResourceIT`, `ProfileResourceIT`) sont lancés par le plugin failsafe pendant `mvn verify`.
 
-### `GET /companies/{id}/card`
+Prérequis :
 
-Retourne la card partielle d'une entreprise — pour l'affichage dans le graphe.
+- la base de test `postgres-test` sur le port 5434 :
 
-**Réponse `200`**
+  ```bash
+  docker compose up -d postgres-test
+  ```
 
-```json
-{
-  "id": "uuid",
-  "name": "Capgemini",
-  "city": "Paris",
-  "sector": "Conseil & IT",
-  "keyPoints": ["Leader mondial", "Présence internationale"],
-  "description": "...",
-  "ratingAvg": 3.95,
-  "reviewCount": 11
-}
+- `firebase-service-account.json` dans `Core/src/main/resources/` ;
+- un accès réseau à Firebase : les tests se connectent avec des comptes Firebase de test pour obtenir de vrais tokens.
+
+Commande, depuis `backend/` :
+
+```bash
+mvn verify -pl Core
 ```
 
-| Code | Description |
-|------|-------------|
-| 200 | Succès |
-| 404 | Entreprise introuvable |
-
----
-
-### `GET /companies/{id}`
-
-Retourne la card complète d'une entreprise — pour la page détail.
-
-**Réponse `200`**
-
-```json
-{
-  "id": "uuid",
-  "name": "Capgemini",
-  "city": "Paris",
-  "sector": "Conseil & IT",
-  "keyPoints": ["Leader mondial", "Présence internationale"],
-  "description": "...",
-  "ratingAvg": 3.95,
-  "reviewCount": 11,
-  "ratingAtmosphere": 4.2,
-  "ratingSupervision": 3.9,
-  "ratingTasks": 3.9,
-  "reviews": [
-    {
-      "id": "uuid",
-      "userId": "string | null",
-      "displayName": "Prénom Nom | Anonyme | null",
-      "position": "Data Engineer",
-      "type": "stage | alternance",
-      "ratingGlobal": 4.0,
-      "content": "..."
-    }
-  ],
-  "forum": [
-    {
-      "id": "uuid",
-      "userId": "string",
-      "displayName": "Prénom Nom | null",
-      "title": "Comment se passe le recrutement ?",
-      "messageCount": 3
-    }
-  ]
-}
-```
-
-| Code | Description |
-|------|-------------|
-| 200 | Succès |
-| 404 | Entreprise introuvable |
+La configuration de test (`src/test/resources/application.properties`) recrée le schéma de `compass_test` à chaque lancement (`drop-and-create`) et charge `import-test.sql`.
