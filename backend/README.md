@@ -18,6 +18,7 @@ Le frontend appelle directement Authentication, Graph et Core. Moderation n'est 
 - **Core → Moderation** : à la création d'un avis, d'un thread ou d'un message du forum, Core demande une classification (`ok`, `incertain`, `rejete`). Si Moderation ne répond pas avec un statut 2xx, le contenu est enregistré en attente (`pending`) pour une revue manuelle.
 - **Core → Graph** : Core synchronise dans Neo4j la création, la modification et la suppression des écoles et entreprises, ainsi que leurs moyennes après recalcul.
 - **Core → API Recherche d'entreprises** (`recherche-entreprises.api.gouv.fr`) : utilisée par `GET /companies/external-search`.
+- **Core, Authentication → Brevo** : envoi d'emails transactionnels, désactivé par défaut (voir [Emails (Brevo)](#emails-brevo--désactivés-par-défaut)).
 
 ---
 
@@ -190,8 +191,17 @@ Les propriétés peuvent être surchargées par variables d'environnement (conve
 | `FIREBASE_SERVICE_ACCOUNT_PATH` | Tous | Chemin du fichier `firebase-service-account.json` (utilisé par `docker-compose.yml`) |
 | `QUARKUS_DATASOURCE_JDBC_URL` | Core, Moderation | URL JDBC PostgreSQL (utilisée par `docker-compose.yml`) |
 | `QUARKUS_NEO4J_URI` | Graph | URI Neo4j (utilisée par `docker-compose.yml`) |
+| `MAIL_ENABLED` | Core, Authentication | `true` pour envoyer réellement les emails. `false` par défaut. |
+| `BREVO_API_KEY` | Core, Authentication | Clé de l'API Brevo. Optionnelle. |
+| `MAIL_SENDER_EMAIL` | Core, Authentication | Adresse expéditrice du site, validée dans Brevo. Optionnelle. |
+| `MAIL_SENDER_NAME` | Core, Authentication | Nom de l'expéditeur (`Compass` par défaut) |
+| `MAIL_TEST_RECIPIENT` | Core, Authentication | Si définie, tous les emails partent vers cette adresse au lieu du vrai destinataire. Optionnelle. |
+| `SITE_URL` | Core, Authentication | URL du site passée aux templates (`http://localhost:4200` par défaut) |
+| `BREVO_TEMPLATE_FORUM_REPLY` | Core | Identifiant du template « nouveau message dans votre thread ». Optionnel. |
+| `BREVO_TEMPLATE_MESSAGE_PENDING` | Core | Identifiant du template « message en attente après signalements ». Optionnel. |
+| `BREVO_TEMPLATE_ACCOUNT_BANNED` | Authentication | Identifiant du template « compte exclu ». Optionnel. |
 
-En local avec `mvn quarkus:dev`, seule `MISTRAL_API_KEY` est utile : les autres valeurs par défaut pointent déjà vers `localhost`.
+En local avec `mvn quarkus:dev`, seule `MISTRAL_API_KEY` est utile (et les variables Brevo pour tester les emails) : les autres valeurs par défaut pointent déjà vers `localhost`.
 
 ### Modération Mistral : dev uniquement
 
@@ -201,6 +211,26 @@ En local avec `mvn quarkus:dev`, seule `MISTRAL_API_KEY` est utile : les autres 
 | `mistral.api.key` | Définie seulement sous `%dev`, à partir de `MISTRAL_API_KEY` |
 
 Hors profil dev, ou sans clé, Moderation n'appelle pas Mistral et répond `503`. Core met alors le contenu en attente (`pending`) avec la raison « Modération automatique indisponible, revue manuelle nécessaire. ».
+
+### Emails (Brevo) : désactivés par défaut
+
+Core et Authentication envoient des emails avec l'API transactionnelle de Brevo (`POST https://api.brevo.com/v3/smtp/email`). Les templates sont créés dans Brevo ; le backend ne passe que leur identifiant et leurs paramètres.
+
+| Déclencheur | Service | Destinataire |
+|---|---|---|
+| Un message visible est posté dans un thread par quelqu'un d'autre que son auteur | Core | Auteur du thread |
+| Un message passe de `visible` à `pending` après 3 signalements distincts | Core | Auteur du message |
+| Un compte est banni (`PATCH /users/{uid}/ban`) alors qu'il ne l'était pas déjà | Authentication | Utilisateur banni |
+
+| Propriété | Valeur |
+|---|---|
+| `mail.enabled` | `false` par défaut : aucun email n'est envoyé. À passer à `true` explicitement (`MAIL_ENABLED=true`). |
+| `mail.brevo.api-key`, `mail.sender.email`, `mail.template.*` | Optionnelles. Si l'une manque, l'email est ignoré et un avertissement est journalisé. |
+| `mail.test-recipient` | Optionnelle. Redirige tous les emails vers une seule adresse, pour tester sans écrire aux vrais utilisateurs. |
+| `mail.brevo.sandbox` | `false` par défaut. À `true` (`MAIL_BREVO_SANDBOX=true`), Brevo valide la requête sans envoyer d'email (mode sandbox, header `X-Sib-Sandbox: drop`). |
+| `mail.brevo.url` | URL de l'API Brevo. Surchargeable (`MAIL_BREVO_URL`) pour simuler une panne. |
+
+Les services démarrent sans aucune variable Brevo définie. Un échec d'envoi (Brevo indisponible, erreur réseau, réponse en erreur) est journalisé et ne bloque jamais l'action principale. Dans Core, l'email part après la validation de la transaction. Les logs ne contiennent ni la clé API ni les adresses email, seulement l'uid du destinataire.
 
 ---
 

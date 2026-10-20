@@ -1,9 +1,14 @@
 package fr.compass.authentication.service;
 
+import fr.compass.authentication.client.BrevoClient;
 import fr.compass.authentication.dto.*;
 import fr.compass.authentication.repository.UserRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
+import java.util.Map;
+import java.util.Optional;
 
 @ApplicationScoped
 public class UserService {
@@ -13,6 +18,12 @@ public class UserService {
 
     @Inject
     AuthService authService;
+
+    @Inject
+    BrevoClient brevoClient;
+
+    @ConfigProperty(name = "mail.template.account-banned")
+    Optional<Long> accountBannedTemplateId;
 
     public UserResponse register(RegisterRequest request) {
         return userRepository.create(request);
@@ -51,7 +62,15 @@ public class UserService {
 
     public UserResponse ban(String authHeader, String targetUid) {
         authService.verifyAdmin(authHeader);
-        return userRepository.ban(targetUid);
+        boolean alreadyBanned = "banned".equals(userRepository.findByUid(targetUid).getRole());
+        UserResponse user = userRepository.ban(targetUid);
+
+        if (!alreadyBanned) {
+            String name = user.getDisplayName() != null ? user.getDisplayName() : "";
+            brevoClient.sendTemplate(targetUid, user.getEmail(), user.getDisplayName(), accountBannedTemplateId, Map.of("RECIPIENT_NAME", name));
+        }
+
+        return user;
     }
 
     public UserResponse unban(String authHeader, String targetUid) {

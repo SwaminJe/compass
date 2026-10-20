@@ -33,6 +33,10 @@ Gestion des comptes utilisateurs : inscription, connexion, comptes anonymes, pro
 | `banned` | `PATCH /users/{uid}/ban` |
 | `admin` | Aucun endpoint : se définit directement dans Firestore |
 
+### Email de bannissement
+
+`PATCH /users/{uid}/ban` envoie un email à l'utilisateur avec Brevo (`client/BrevoClient`, template `mail.template.account-banned`), seulement si son rôle n'était pas déjà `banned` et si son compte a une adresse email (les comptes anonymes n'en ont pas). L'envoi est désactivé par défaut (`mail.enabled=false`). Un échec d'envoi est journalisé et n'empêche pas le bannissement. Variables d'environnement : voir le [README du backend](../README.md#emails-brevo--désactivés-par-défaut).
+
 ---
 
 ## Endpoints
@@ -63,6 +67,7 @@ Schémas de requête et de réponse : voir Swagger (`/swagger`).
 | `quarkus.http.port` | Port HTTP (8080) |
 | `firebase.service-account-path` | Chemin du fichier `firebase-service-account.json` |
 | `firebase.api-key` | Clé de l'API REST Firebase Authentication |
+| `mail.*` | Email de bannissement avec Brevo, désactivé par défaut (voir [Email de bannissement](#email-de-bannissement)) |
 
 ---
 

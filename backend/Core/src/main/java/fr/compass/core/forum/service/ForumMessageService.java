@@ -11,12 +11,15 @@ import fr.compass.core.forum.entity.ForumMessageEntity;
 import fr.compass.core.forum.entity.ForumThreadEntity;
 import fr.compass.core.forum.repository.ForumMessageRepository;
 import fr.compass.core.forum.repository.ForumThreadRepository;
+import fr.compass.core.mail.dto.ForumReplyMailEvent;
+import fr.compass.core.mail.dto.MessagePendingMailEvent;
 import fr.compass.core.review.client.ModerationClient;
 import fr.compass.core.review.dto.ModerationResult;
 import fr.compass.core.review.entity.ReportEntity;
 import fr.compass.core.review.repository.ReportRepository;
 import fr.compass.core.school.service.SchoolService;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
@@ -53,6 +56,12 @@ public class ForumMessageService {
     @Inject
     ReportRepository reportRepository;
 
+    @Inject
+    Event<ForumReplyMailEvent> forumReplyMailEvent;
+
+    @Inject
+    Event<MessagePendingMailEvent> messagePendingMailEvent;
+
     public List<ForumMessageResponse> getMessagesByThread(UUID threadId) {
         return messageRepository.findByThreadId(threadId).stream()
                 .map(this::mapToMessageResponse)
@@ -83,6 +92,12 @@ public class ForumMessageService {
         messageRepository.persist(message);
 
         thread.setUpdatedAt(LocalDateTime.now());
+
+        if (status == ForumMessageEntity.MessageStatus.visible && !userId.equals(thread.getUserId())) {
+            forumReplyMailEvent.fire(new ForumReplyMailEvent(
+                    thread.getUserId(), userId, message.getAnonymous(), thread.getTitle(), establishmentName, message.getContent()));
+        }
+
         return mapToMessageResponse(message);
     }
 
@@ -141,6 +156,10 @@ public class ForumMessageService {
             if (message.getIsFirst()) {
                 message.getThread().setStatus(ForumThreadEntity.ThreadStatus.pending);
             }
+
+            ForumThreadEntity thread = message.getThread();
+            messagePendingMailEvent.fire(new MessagePendingMailEvent(
+                    message.getUserId(), thread.getTitle(), resolveEstablishmentName(thread), message.getContent(), message.getIsFirst()));
         }
     }
 

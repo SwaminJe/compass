@@ -29,6 +29,7 @@ Un package par domaine dans `fr.compass.core`, chacun découpé en `dto`, `entit
 | `school` | Écoles |
 | `review` | Avis (école et stage), signalements, client de modération (`review/client/ModerationClient`) |
 | `forum` | Threads et messages du forum |
+| `mail` | Client Brevo et envoi des emails du forum |
 | `like` | Écoles et entreprises likées |
 | `search` | Recherche multicritère |
 | `user` | Profils |
@@ -162,8 +163,25 @@ Hors profil dev, Moderation répond toujours `503` : tous les contenus passent a
 | Moderation (`localhost:8083`) | Création d'un avis, d'un thread ou d'un message |
 | Graph (`localhost:8081`) | Création, modification, suppression d'une école ou entreprise (token de l'admin), et après recalcul des moyennes (`PATCH /{id}/stats`, avec le token de la requête en cours) |
 | `recherche-entreprises.api.gouv.fr` | `GET /companies/external-search` |
+| Brevo (`api.brevo.com`) | Emails du forum, si `mail.enabled=true` (voir [Emails](#emails)) |
 
 Un échec de synchronisation vers Graph est écrit dans la sortie d'erreur et ne bloque pas la requête.
+
+---
+
+## Emails
+
+Core envoie deux emails avec Brevo (`mail/client/BrevoClient`). Ils sont désactivés par défaut (`mail.enabled=false`). Voir le [README du backend](../README.md#emails-brevo--désactivés-par-défaut) pour les variables d'environnement.
+
+| Déclencheur | Destinataire | Template |
+|---|---|---|
+| `POST /forum/threads/{threadId}/messages` crée un message `visible`, posté par quelqu'un d'autre que l'auteur du thread | Auteur du thread | `mail.template.forum-reply` |
+| `POST /forum/messages/{id}/report` fait passer le message de `visible` à `pending` (3 signalements distincts) | Auteur du message | `mail.template.message-pending` |
+
+- `ForumMessageService` déclenche un événement CDI ; `mail/service/ForumMailService` l'observe après la validation de la transaction (`TransactionPhase.AFTER_SUCCESS`). Aucun appel à Brevo ni à Firebase n'a lieu pendant la transaction.
+- L'adresse et le nom du destinataire sont lus avec `FirebaseAuth.getUser(uid)`.
+- Si le message est anonyme, le nom de son auteur est remplacé par « Un membre de Compass ». La raison des signalements n'est jamais envoyée.
+- Un échec (Firebase, Brevo, réseau) est journalisé et ne change pas le résultat de la requête.
 
 ---
 
@@ -178,6 +196,7 @@ Un échec de synchronisation vers Graph est écrit dans la sortie d'erreur et ne
 | `quarkus.hibernate-orm.database.generation` | `validate` |
 | `firebase.service-account-path` | Chemin du fichier `firebase-service-account.json` |
 | `mp.jwt.verify.issuer`, `mp.jwt.verify.publickey.location` | Lecture du token Firebase (transmis à Graph lors de la mise à jour des moyennes) |
+| `mail.*` | Emails Brevo, désactivés par défaut (voir [Emails](#emails)). `src/test/resources/application.properties` fixe `mail.enabled=false`. |
 
 ---
 
