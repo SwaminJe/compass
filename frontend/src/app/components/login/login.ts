@@ -15,6 +15,7 @@ export class Login {
   email = signal('');
   password = signal('');
   errorMessage = signal('');
+  loading = signal(false);
 
   constructor(
     private authService: Auth,
@@ -23,7 +24,9 @@ export class Login {
   ) {}
 
   onLogin(): void {
+    if (this.loading()) return;
     this.errorMessage.set('');
+    this.loading.set(true);
     this.authService.login(this.email(), this.password()).subscribe({
       next: (response) => {
         this.tokenService.setToken(response.token);
@@ -32,6 +35,7 @@ export class Login {
         this.router.navigate(['/']);
       },
       error: (err) => {
+        this.loading.set(false);
         if (err.status === 401) {
           this.errorMessage.set('Email ou mot de passe incorrect.');
         } else {

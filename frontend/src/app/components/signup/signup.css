@@ -59,3 +59,22 @@ button:hover {
   font-size: 0.75rem;
   margin: 4px 0;
 }
+
+button:disabled {
+  cursor: default;
+}
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-text-light);
+  border-top-color: transparent;
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

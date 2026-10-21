@@ -4,15 +4,23 @@
   placeholder="Email"
   [value]="email()"
   (input)="email.set($any($event.target).value)"
+  (keydown.enter)="onLogin()"
 />
 <input
   type="password"
   placeholder="Mot de passe"
   [value]="password()"
   (input)="password.set($any($event.target).value)"
+  (keydown.enter)="onLogin()"
 />
 @if (errorMessage()) {
   <p class="error">{{ errorMessage() }}</p>
 }
 <p class="forgot-link">Mot de passe oublié ?<br /> <a routerLink="/forgot">Réinitialiser le mot de passe</a></p>
-<button (click)="onLogin()">Connexion</button>
+<button (click)="onLogin()" [disabled]="loading()">
+  @if (loading()) {
+    <span class="spinner"></span>
+  } @else {
+    Connexion
+  }
+</button>

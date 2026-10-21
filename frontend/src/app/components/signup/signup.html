@@ -4,26 +4,36 @@
   placeholder="Nom"
   [value]="name()"
   (input)="name.set($any($event.target).value)"
+  (keydown.enter)="onSignup()"
 />
 <input
   type="email"
   placeholder="Email"
   [value]="email()"
   (input)="email.set($any($event.target).value)"
+  (keydown.enter)="onSignup()"
 />
 <input
   type="password"
   placeholder="Mot de passe"
   [value]="password()"
   (input)="password.set($any($event.target).value)"
+  (keydown.enter)="onSignup()"
 />
 <input
   type="password"
   placeholder="Confirmer le mot de passe"
   [value]="confirmPassword()"
   (input)="confirmPassword.set($any($event.target).value)"
+  (keydown.enter)="onSignup()"
 />
 @if (errorMessage()) {
   <p class="error">{{ errorMessage() }}</p>
 }
-<button (click)="onSignup()">S'inscrire</button>
+<button (click)="onSignup()" [disabled]="loading()">
+  @if (loading()) {
+    <span class="spinner"></span>
+  } @else {
+    S'inscrire
+  }
+</button>

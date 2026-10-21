@@ -113,7 +113,8 @@
     }
 
     @if (!isLoggedIn() && !isOnAuthPage()) {
-      <button class="icon-btn login-btn" (click)="onLogin()">Connexion / Inscription</button>
+      <button class="auth-btn auth-btn-login" (click)="onLogin()">Connexion</button>
+      <button class="auth-btn auth-btn-signup" (click)="onSignup()">Inscription</button>
     }
   </div>
 </header>

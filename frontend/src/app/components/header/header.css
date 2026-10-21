@@ -64,3 +64,28 @@
 .icon-btn:hover {
   background: rgba(255, 255, 255, 0.1);
 }
+
+.auth-btn {
+  padding: 8px 18px;
+  border: 2px solid;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.auth-btn:hover {
+  opacity: 0.85;
+}
+
+.auth-btn-login {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.auth-btn-signup {
+  background: var(--color-primary);
+  color: var(--color-text-light);
+  border-color: var(--color-text-light);
+}

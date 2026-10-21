@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output, computed, signal } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { EMPTY_FILTERS } from '../../utils/search-url';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, computed, signal } from '@angular/core';
 import { GraphEntityService } from '../../services/graph-entity';
 import {
   EntityCardService,
@@ -29,6 +29,8 @@ interface ListItem {
 export class EntityList implements OnInit {
   @Output() cardSelected = new EventEmitter<NodeSelection>();
   @Output() addReview = new EventEmitter<NodeSelection>();
+  @Output() resetSearch = new EventEmitter<void>();
+  @ViewChild(FilterDrawer) private drawer?: FilterDrawer;
 
   private _searchQuery = '';
   @Input()
@@ -39,6 +41,11 @@ export class EntityList implements OnInit {
   }
   get searchQuery(): string {
     return this._searchQuery;
+  }
+
+  onResetSearch(): void {
+    this.drawer?.resetFilters();
+    this.resetSearch.emit();
   }
 
   readonly pageSize = PAGE_SIZE;

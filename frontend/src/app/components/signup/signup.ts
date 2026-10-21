@@ -17,6 +17,7 @@ export class Signup {
   password = signal('');
   confirmPassword = signal('');
   errorMessage = signal('');
+  loading = signal(false);
 
   constructor(
     private authService: Auth,
@@ -25,11 +26,13 @@ export class Signup {
   ) {}
 
   onSignup(): void {
+    if (this.loading()) return;
     this.errorMessage.set('');
     if (this.password() !== this.confirmPassword()) {
       this.errorMessage.set('Les mots de passe ne correspondent pas.');
       return;
     }
+    this.loading.set(true);
     this.authService.register(this.name(), this.email(), this.password()).subscribe({
       next: () => {
         this.authService.login(this.email(), this.password()).subscribe({
@@ -40,11 +43,13 @@ export class Signup {
             this.router.navigate(['/']);
           },
           error: () => {
+            this.loading.set(false);
             this.errorMessage.set('Compte créé. Connecte-toi.');
           },
         });
       },
       error: (err) => {
+        this.loading.set(false);
         if (err.status === 400) {
           this.errorMessage.set(
             'Email déjà utilisé ou mot de passe trop court (6 caractères min).',

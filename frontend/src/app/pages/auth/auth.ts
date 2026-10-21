@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Login } from '../../components/login/login';
 import { Signup } from '../../components/signup/signup';
 
@@ -10,4 +11,10 @@ import { Signup } from '../../components/signup/signup';
 })
 export class Auth {
   activeTab: 'login' | 'signup' = 'login';
+
+  constructor(route: ActivatedRoute) {
+    if (route.snapshot.queryParamMap.get('tab') === 'signup') {
+      this.activeTab = 'signup';
+    }
+  }
 }

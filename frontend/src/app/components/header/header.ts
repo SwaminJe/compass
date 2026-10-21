@@ -64,6 +64,10 @@ export class Header implements OnInit, OnDestroy {
     this.router.navigate(['/auth']);
   }
 
+  onSignup(): void {
+    this.router.navigate(['/auth'], { queryParams: { tab: 'signup' } });
+  }
+
   onLogin(): void {
     this.router.navigate(['/auth']);
   }
