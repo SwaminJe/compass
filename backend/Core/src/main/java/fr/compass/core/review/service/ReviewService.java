@@ -3,6 +3,7 @@ package fr.compass.core.review.service;
 import com.google.firebase.auth.*;
 import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.company.repository.CompanyRepository;
+import fr.compass.core.review.client.GraphClient;
 import fr.compass.core.review.client.ModerationClient;
 import fr.compass.core.review.dto.*;
 import fr.compass.core.review.entity.InternshipReview;
@@ -52,6 +53,9 @@ public class ReviewService {
 
     @Inject
     ModerationClient moderationClient;
+
+    @Inject
+    GraphClient graphClient;
 
     @Inject
     ReportRepository reportRepository;
@@ -104,7 +108,7 @@ public class ReviewService {
     }
 
     @Transactional
-    public CreateReviewReponse createSchoolReview(CreateSchoolReviewRequest request, String uid) {
+    public CreateReviewReponse createSchoolReview(CreateSchoolReviewRequest request, String uid, String authHeader) {
         SchoolEntity school = schoolRepository.findById(request.schoolId());
         if (school == null) throw new WebApplicationException("School not found", 404);
 
@@ -143,14 +147,14 @@ public class ReviewService {
         schoolReviewRepository.updateSchoolReviewGlobalRating(review.getId());
 
         if (status == ReviewEntity.ReviewStatus.published) {
-            schoolReviewRepository.recalculateSchoolStats(school.getId());
+            recalculateSchoolStats(school.getId(), authHeader);
         }
 
         return new CreateReviewReponse(review.getId(), status.name(), rejectionReason);
     }
 
     @Transactional
-    public CreateReviewReponse createInternshipReview(CreateInternshipReviewRequest request, String uid) {
+    public CreateReviewReponse createInternshipReview(CreateInternshipReviewRequest request, String uid, String authHeader) {
         CompanyEntity company = companyRepository.findById(request.companyId());
         if (company == null) throw new WebApplicationException("Company not found", 404);
 
@@ -196,14 +200,14 @@ public class ReviewService {
         internshipReviewRepository.updateInternshipReviewGlobalRating(review.getId());
 
         if (status == ReviewEntity.ReviewStatus.published) {
-            internshipReviewRepository.recalculateCompanyStats(company.getId());
+            recalculateCompanyStats(company.getId(), authHeader);
         }
 
         return new CreateReviewReponse(review.getId(), status.name(), rejectionReason);
     }
 
     @Transactional
-    public void updateStatus(UUID id, String status, String reason) {
+    public void updateStatus(UUID id, String status, String reason, String authHeader) {
         ReviewEntity review = reviewRepository.findById(id);
         if (review == null) throw new WebApplicationException("Review not found", 404);
 
@@ -218,21 +222,25 @@ public class ReviewService {
             throw new WebApplicationException("Status must be published or rejected", 400);
         }
 
+        boolean wasPublished = review.getStatus() == ReviewEntity.ReviewStatus.published;
         review.setStatus(newStatus);
 
         if (newStatus == ReviewEntity.ReviewStatus.published) {
             review.setRejectionReason(null);
             reviewRepository.persist(review);
             reportRepository.deleteByReviewId(id);
-            recalculateStats(review);
+            recalculateStats(review, authHeader);
         } else {
             review.setRejectionReason(reason);
             reviewRepository.persist(review);
+            if (wasPublished) {
+                recalculateStats(review, authHeader);
+            }
         }
     }
 
     @Transactional
-    public void reportReview(UUID id, ReportRequest request, String uid) {
+    public void reportReview(UUID id, ReportRequest request, String uid, String authHeader) {
         ReviewEntity review = reviewRepository.findById(id);
         if (review == null) throw new WebApplicationException("Review not found", 404);
 
@@ -251,7 +259,7 @@ public class ReviewService {
             review.setStatus(ReviewEntity.ReviewStatus.pending);
             review.setRejectionReason(request.reason());
             reviewRepository.persist(review);
-            recalculateStats(review);
+            recalculateStats(review, authHeader);
         }
     }
 
@@ -336,22 +344,30 @@ public class ReviewService {
         }
     }
 
-    private void recalculateStats(ReviewEntity review) {
+    private void recalculateStats(ReviewEntity review, String authHeader) {
         if (review.getType() == ReviewEntity.ReviewType.school) {
             SchoolReview sr = reviewRepository.getSchoolReview(review.getId());
-            if (sr != null) recalculateSchoolStats(sr.getSchool().getId());
+            if (sr != null) recalculateSchoolStats(sr.getSchool().getId(), authHeader);
         } else {
             InternshipReview ir = reviewRepository.getInternshipReview(review.getId());
-            if (ir != null) recalculateCompanyStats(ir.getCompany().getId());
+            if (ir != null) recalculateCompanyStats(ir.getCompany().getId(), authHeader);
         }
     }
 
-    private void recalculateSchoolStats(UUID schoolId) {
+    private void recalculateSchoolStats(UUID schoolId, String authHeader) {
         schoolReviewRepository.recalculateSchoolStats(schoolId);
+        SchoolEntity school = schoolRepository.findById(schoolId);
+        if (school == null) return;
+        schoolRepository.getEntityManager().refresh(school);
+        graphClient.updateSchoolStats(schoolId, school.getRatingAvg(), school.getReviewCount(), authHeader);
     }
 
-    private void recalculateCompanyStats(UUID companyId) {
+    private void recalculateCompanyStats(UUID companyId, String authHeader) {
         internshipReviewRepository.recalculateCompanyStats(companyId);
+        CompanyEntity company = companyRepository.findById(companyId);
+        if (company == null) return;
+        companyRepository.getEntityManager().refresh(company);
+        graphClient.updateCompanyStats(companyId, company.getRatingAvg(), company.getReviewCount(), authHeader);
     }
 
     private PagedReviewResponse toPagedResponse(List<Object[]> rows, int size) {

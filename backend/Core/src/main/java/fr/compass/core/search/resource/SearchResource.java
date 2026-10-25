@@ -1,6 +1,7 @@
 package fr.compass.core.search.resource;
 
 import fr.compass.core.search.dto.PagedSearchResponseDTO;
+import fr.compass.core.search.dto.SearchFacetsResponseDTO;
 import fr.compass.core.search.dto.SearchRequestDTO;
 import fr.compass.core.search.dto.SearchResponseDTO;
 import fr.compass.core.search.service.SearchService;
@@ -29,6 +30,13 @@ public class SearchResource {
             @QueryParam("size") @DefaultValue("20") int size) {
 
         PagedSearchResponseDTO response = searchService.search(request, page, size);
+        return Response.ok(response).build();
+    }
+
+    @GET
+    @Path("/facets")
+    public Response getFacets(@QueryParam("type") String type) {
+        SearchFacetsResponseDTO response = searchService.getFacets(type);
         return Response.ok(response).build();
     }
 }

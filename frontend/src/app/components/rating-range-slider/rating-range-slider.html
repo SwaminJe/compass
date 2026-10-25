@@ -1,27 +1,71 @@
-<div class="flex flex-col gap-2">
-  <div class="flex items-center justify-between text-sm text-gray-700">
-    <span>{{ label }}</span>
-    <span class="font-semibold text-[#03045E]">{{ minVal() }} - {{ maxVal() }}</span>
+<div class="flex flex-col gap-3">
+  <div class="flex items-center justify-between gap-3">
+    <span class="text-sm font-medium text-[#222222]">{{ label }}</span>
+    <span class="value-badge" [class.active]="isActive()">
+      <span class="text-[#FFD166]">★</span>
+      {{ format(minVal()) }} – {{ format(maxVal()) }}
+    </span>
   </div>
-  <div #track class="relative h-1.5 rounded-full bg-gray-200 mx-2">
+
+  <div class="px-2.5">
     <div
-      class="absolute h-1.5 rounded-full bg-[#03045E]"
-      [style.left.%]="minPercent()"
-      [style.width.%]="maxPercent() - minPercent()"
-    ></div>
-    <div
-      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#03045E] cursor-pointer touch-none"
-      [style.left.%]="minPercent()"
-      (pointerdown)="onThumbDown('min', $event)"
-      (pointermove)="onThumbMove($event)"
-      (pointerup)="onThumbUp()"
-    ></div>
-    <div
-      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#03045E] cursor-pointer touch-none"
-      [style.left.%]="maxPercent()"
-      (pointerdown)="onThumbDown('max', $event)"
-      (pointermove)="onThumbMove($event)"
-      (pointerup)="onThumbUp()"
-    ></div>
+      #track
+      class="track"
+      (pointerdown)="onTrackDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp()"
+      (pointercancel)="onPointerUp()"
+    >
+      <div
+        class="track-fill"
+        [style.left.%]="minPercent()"
+        [style.width.%]="maxPercent() - minPercent()"
+      ></div>
+      @for (tick of ticks; track tick) {
+        <span
+          class="tick"
+          [class.in-range]="tick >= minVal() && tick <= maxVal()"
+          [style.left.%]="toPercent(tick)"
+        ></span>
+      }
+      <div
+        class="thumb"
+        role="slider"
+        tabindex="0"
+        [attr.aria-label]="label + ' minimum'"
+        [attr.aria-valuemin]="rangeMin"
+        [attr.aria-valuemax]="maxVal()"
+        [attr.aria-valuenow]="minVal()"
+        [class.dragging]="dragging() === 'min'"
+        [style.left.%]="minPercent()"
+        (pointerdown)="onThumbDown('min', $event)"
+        (keydown)="onThumbKeydown('min', $event)"
+      ></div>
+      <div
+        class="thumb"
+        role="slider"
+        tabindex="0"
+        [attr.aria-label]="label + ' maximum'"
+        [attr.aria-valuemin]="minVal()"
+        [attr.aria-valuemax]="rangeMax"
+        [attr.aria-valuenow]="maxVal()"
+        [class.dragging]="dragging() === 'max'"
+        [style.left.%]="maxPercent()"
+        (pointerdown)="onThumbDown('max', $event)"
+        (keydown)="onThumbKeydown('max', $event)"
+      ></div>
+    </div>
+
+    <div class="relative h-4 mt-2">
+      @for (tick of ticks; track tick) {
+        <span
+          class="tick-label"
+          [class.in-range]="tick >= minVal() && tick <= maxVal()"
+          [style.left.%]="toPercent(tick)"
+        >
+          {{ tick }}
+        </span>
+      }
+    </div>
   </div>
 </div>

@@ -1,7 +1,7 @@
 <p id="connect_title">Connecte-toi à ton compte</p>
 <input
   type="email"
-  placeholder="Email"
+  placeholder="Adresse e-mail"
   [value]="email()"
   (input)="email.set($any($event.target).value)"
   (keydown.enter)="onLogin()"

@@ -1,3 +1,104 @@
 :host {
   display: block;
 }
+
+.value-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.value-badge.active {
+  color: var(--color-primary);
+  background-color: rgba(3, 4, 94, 0.08);
+  border-color: transparent;
+}
+
+.track {
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: #e4e6f0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.track-fill {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+.tick {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background-color: #b9bdd4;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tick.in-range {
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 2px 6px rgba(3, 4, 94, 0.25);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.thumb:hover,
+.thumb:focus-visible {
+  transform: translate(-50%, -50%) scale(1.15);
+  box-shadow: 0 0 0 6px rgba(3, 4, 94, 0.12);
+}
+
+.thumb.dragging {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.2);
+  box-shadow: 0 0 0 8px rgba(3, 4, 94, 0.15);
+}
+
+.tick-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--color-text-placeholder);
+  transition: color 0.2s ease;
+}
+
+.tick-label.in-range {
+  color: var(--color-primary);
+  font-weight: 600;
+}

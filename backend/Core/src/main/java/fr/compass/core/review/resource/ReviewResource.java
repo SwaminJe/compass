@@ -54,7 +54,7 @@ public class ReviewResource {
             @HeaderParam("Authorization") String authHeader,
             @Valid CreateSchoolReviewRequest request) {
         String uid = authService.verifyUser(authHeader);
-        CreateReviewReponse response = reviewService.createSchoolReview(request, uid);
+        CreateReviewReponse response = reviewService.createSchoolReview(request, uid, authHeader);
         int statusCode = response.id() != null ? 201 : 200;
         return Response.status(statusCode).entity(response).build();
     }
@@ -66,7 +66,7 @@ public class ReviewResource {
             @HeaderParam("Authorization") String authHeader,
             @Valid CreateInternshipReviewRequest request) {
         String uid = authService.verifyUser(authHeader);
-        CreateReviewReponse response = reviewService.createInternshipReview(request, uid);
+        CreateReviewReponse response = reviewService.createInternshipReview(request, uid, authHeader);
         int statusCode = response.id() != null ? 201 : 200;
         return Response.status(statusCode).entity(response).build();
     }
@@ -79,7 +79,7 @@ public class ReviewResource {
             @PathParam("id") UUID id,
             @Valid ReportRequest request) {
         String uid = authService.verifyUser(authHeader);
-        reviewService.reportReview(id, request, uid);
+        reviewService.reportReview(id, request, uid, authHeader);
         return Response.noContent().build();
     }
 
@@ -91,7 +91,7 @@ public class ReviewResource {
             @PathParam("id") UUID id,
             @Valid ReviewStatusRequest request) {
         authService.verifyAdmin(authHeader);
-        reviewService.updateStatus(id, request.status(), request.reason());
+        reviewService.updateStatus(id, request.status(), request.reason(), authHeader);
         return Response.noContent().build();
     }
 

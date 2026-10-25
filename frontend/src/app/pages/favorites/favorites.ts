@@ -1,4 +1,6 @@
 import { Component, effect, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Header } from '../../components/header/header';
 import { EntityListCard } from '../../components/entity-list-card/entity-list-card';
@@ -15,7 +17,7 @@ type FavoriteTab = 'SCHOOL' | 'COMPANY';
 
 @Component({
   selector: 'app-favorites',
-  imports: [Header, EntityListCard],
+  imports: [Header, EntityListCard, RouterLink],
   templateUrl: './favorites.html',
   styleUrl: './favorites.css',
 })
@@ -27,6 +29,8 @@ export class Favorites {
     private entityCardService: EntityCardService,
     protected favoriteService: FavoriteService,
     private tokenService: TokenService,
+    private location: Location,
+    private router: Router,
   ) {
     effect(() => {
       const schoolIds = Array.from(this.favoriteService.favoriteSchoolIds());
@@ -37,7 +41,16 @@ export class Favorites {
   }
 
   isLoggedIn(): boolean {
-    return this.tokenService.isLoggedIn();
+    return !!this.tokenService.token();
+  }
+
+  goBack(): void {
+    const state = this.location.getState() as { navigationId?: number } | null;
+    if (state?.navigationId && state.navigationId > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate(['/']);
+    }
   }
 
   setTab(tab: FavoriteTab): void {

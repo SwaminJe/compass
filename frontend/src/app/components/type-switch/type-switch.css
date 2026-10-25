@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.switch {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.switch-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-full);
+  box-shadow: 0 2px 6px rgba(3, 4, 94, 0.25);
+  opacity: 0;
+}
+
+.switch-slider.ready {
+  opacity: 1;
+  transition:
+    left 0.3s ease,
+    width 0.3s ease;
+}
+
+.switch-btn {
+  position: relative;
+  flex: 1 1 auto;
+  padding: 6px 10px;
+  white-space: nowrap;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  transition: color 0.3s ease;
+}
+
+.switch-btn:hover:not(.active) {
+  color: var(--color-primary);
+}
+
+.switch-btn.active {
+  color: var(--color-text-light);
+}

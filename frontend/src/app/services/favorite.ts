@@ -1,8 +1,16 @@
-import { Injectable, PLATFORM_ID, Inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, Inject, effect, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { catchError, forkJoin, of } from 'rxjs';
 import { NodeSelection } from '../components/flowchart-graph/flowchart-graph';
 import { TokenService } from './token';
+
+const GUEST_FAVORITES_KEY = 'guestFavorites';
+
+interface GuestFavorites {
+  schools: string[];
+  companies: string[];
+}
 
 interface LikeResponseDto {
   id: string;
@@ -26,9 +34,18 @@ export class FavoriteService {
     private http: HttpClient,
     private tokenService: TokenService,
   ) {
-    if (isPlatformBrowser(this.platformId) && this.tokenService.getToken()) {
-      this.loadFavorites();
-    }
+    effect(() => {
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
+      if (this.tokenService.token()) {
+        this.mergeGuestFavorites();
+      } else {
+        const guest = this.readGuestFavorites();
+        this.schoolIds.set(new Set(guest.schools));
+        this.companyIds.set(new Set(guest.companies));
+      }
+    });
   }
 
   favoriteSchoolIds() {
@@ -49,6 +66,11 @@ export class FavoriteService {
     const wasFavorite = this.isFavorite(selection);
     this.setLocal(selection, !wasFavorite);
 
+    if (!this.tokenService.isLoggedIn()) {
+      this.writeGuestFavorites();
+      return;
+    }
+
     const request$ = wasFavorite ? this.remove(selection) : this.add(selection);
     request$.subscribe({
       error: (err) => {
@@ -56,6 +78,58 @@ export class FavoriteService {
         this.setLocal(selection, wasFavorite);
       },
     });
+  }
+
+  private mergeGuestFavorites(): void {
+    const guest = this.readGuestFavorites();
+    const requests = [
+      ...guest.schools.map((id) => this.add({ type: 'SCHOOL', id })),
+      ...guest.companies.map((id) => this.add({ type: 'COMPANY', id })),
+    ].map((request$) => request$.pipe(catchError(() => of(null))));
+
+    if (!requests.length) {
+      this.loadFavorites();
+      return;
+    }
+    forkJoin(requests).subscribe(() => {
+      this.clearGuestFavorites();
+      this.loadFavorites();
+    });
+  }
+
+  private readGuestFavorites(): GuestFavorites {
+    try {
+      const raw = localStorage.getItem(GUEST_FAVORITES_KEY);
+      const parsed = raw ? (JSON.parse(raw) as Partial<GuestFavorites>) : {};
+      return {
+        schools: Array.isArray(parsed.schools) ? parsed.schools : [],
+        companies: Array.isArray(parsed.companies) ? parsed.companies : [],
+      };
+    } catch {
+      return { schools: [], companies: [] };
+    }
+  }
+
+  private writeGuestFavorites(): void {
+    try {
+      localStorage.setItem(
+        GUEST_FAVORITES_KEY,
+        JSON.stringify({
+          schools: Array.from(this.schoolIds()),
+          companies: Array.from(this.companyIds()),
+        }),
+      );
+    } catch {
+      return;
+    }
+  }
+
+  private clearGuestFavorites(): void {
+    try {
+      localStorage.removeItem(GUEST_FAVORITES_KEY);
+    } catch {
+      return;
+    }
   }
 
   private loadFavorites(): void {

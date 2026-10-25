@@ -1,6 +1,26 @@
 import { Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
-import { FilterDropdown } from '../filter-dropdown/filter-dropdown';
+import { FilterAutocomplete } from '../filter-autocomplete/filter-autocomplete';
 import { RatingRangeSlider, RatingRange } from '../rating-range-slider/rating-range-slider';
+import { EntityTypeFilter, TypeSwitch } from '../type-switch/type-switch';
+
+interface RatingField {
+  field: string;
+  label: string;
+}
+
+const SCHOOL_RATING_FIELDS: RatingField[] = [
+  { field: 'ratingCoursesAvg', label: 'Cours' },
+  { field: 'ratingJobMarketAvg', label: 'Insertion professionnelle' },
+  { field: 'ratingTeachingAvg', label: 'Enseignement' },
+  { field: 'ratingWorkloadAvg', label: 'Charge de travail' },
+  { field: 'ratingFacultyAvg', label: 'Corps enseignant' },
+];
+
+const COMPANY_RATING_FIELDS: RatingField[] = [
+  { field: 'ratingAtmosphereAvg', label: 'Ambiance' },
+  { field: 'ratingSupervisionAvg', label: 'Encadrement' },
+  { field: 'ratingTasksAvg', label: 'Missions' },
+];
 
 export interface EntityFilters {
   types: string[];
@@ -11,7 +31,7 @@ export interface EntityFilters {
 
 @Component({
   selector: 'app-filter-drawer',
-  imports: [FilterDropdown, RatingRangeSlider],
+  imports: [TypeSwitch, FilterAutocomplete, RatingRangeSlider],
   templateUrl: './filter-drawer.html',
   styleUrl: './filter-drawer.css',
 })
@@ -25,7 +45,12 @@ export class FilterDrawer {
     if (!filters || this.debounceHandle) {
       return;
     }
-    const current = { types: this.types(), domains: this.domains(), cities: this.cities(), ratings: this.ratings() };
+    const current = {
+      types: this.types(),
+      domains: this.domains(),
+      cities: this.cities(),
+      ratings: this.ratings(),
+    };
     if (JSON.stringify(current) === JSON.stringify(filters)) {
       return;
     }
@@ -40,6 +65,9 @@ export class FilterDrawer {
   cities = signal<string[]>([]);
   ratings = signal<Record<string, RatingRange>>({});
 
+  readonly schoolRatingFields = SCHOOL_RATING_FIELDS;
+  readonly companyRatingFields = COMPANY_RATING_FIELDS;
+
   private debounceHandle: ReturnType<typeof setTimeout> | null = null;
 
   hasActiveFilters = computed(
@@ -50,6 +78,13 @@ export class FilterDrawer {
       Object.keys(this.ratings()).length > 0,
   );
 
+  typeValue = computed<EntityTypeFilter>(() => {
+    const types = this.types();
+    return types.length === 1 && (types[0] === 'School' || types[0] === 'Company')
+      ? types[0]
+      : 'ALL';
+  });
+
   get showSchoolRatings(): boolean {
     return this.types().length === 0 || this.types().includes('School');
   }
@@ -58,8 +93,16 @@ export class FilterDrawer {
     return this.types().length === 0 || this.types().includes('Company');
   }
 
-  onTypesChange(values: string[]): void {
-    this.types.set(values);
+  onTypeChange(value: EntityTypeFilter): void {
+    this.types.set(value === 'ALL' ? [] : [value]);
+    const hiddenFields = (
+      value === 'School' ? COMPANY_RATING_FIELDS : value === 'Company' ? SCHOOL_RATING_FIELDS : []
+    ).map((r) => r.field);
+    this.ratings.update((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([field]) => !hiddenFields.includes(field)),
+      ),
+    );
     this.emitDebounced();
   }
 

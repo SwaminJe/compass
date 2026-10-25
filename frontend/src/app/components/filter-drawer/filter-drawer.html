@@ -1,5 +1,5 @@
 <div class="w-[20vw] h-full bg-white border-r border-gray-200 p-6 z-10 overflow-y-auto">
-  <div class="flex flex-col gap-6">
+  <div class="flex flex-col gap-5">
     <div class="flex items-center justify-between">
       <h2 class="text-lg font-bold text-black">Filtres</h2>
       @if (hasActiveFilters()) {
@@ -13,27 +13,23 @@
       }
     </div>
 
-    <app-filter-dropdown
-      title="Type"
-      [options]="['School', 'Company']"
-      [optionLabels]="{ School: 'École', Company: 'Entreprise' }"
-      [selected]="types()"
-      (selectionChange)="onTypesChange($event)"
-    />
-    <app-filter-dropdown
+    <app-type-switch [value]="typeValue()" (valueChange)="onTypeChange($event)" />
+    <app-filter-autocomplete
       title="Domaine"
+      placeholder="Rechercher un domaine…"
       [options]="domainOptions"
       [selected]="domains()"
       (selectionChange)="onDomainsChange($event)"
     />
-    <app-filter-dropdown
+    <app-filter-autocomplete
       title="Ville"
+      placeholder="Rechercher une ville…"
       [options]="cityOptions"
       [selected]="cities()"
       (selectionChange)="onCitiesChange($event)"
     />
 
-    <div class="flex flex-col gap-4 border-t border-gray-100 pt-4">
+    <div class="flex flex-col gap-6 rounded-2xl p-4 border border-[#EBEBEB] bg-[#FAFAFF]">
       <h3 class="text-[16px] font-semibold text-black">Notes</h3>
       <app-rating-range-slider
         label="Note globale"
@@ -41,48 +37,30 @@
         (rangeChange)="onRatingChange('ratingAvg', $event)"
       />
       @if (showSchoolRatings) {
-        <app-rating-range-slider
-          label="Cours"
-          [range]="ratings()['ratingCoursesAvg']"
-          (rangeChange)="onRatingChange('ratingCoursesAvg', $event)"
-        />
-        <app-rating-range-slider
-          label="Insertion professionnelle"
-          [range]="ratings()['ratingJobMarketAvg']"
-          (rangeChange)="onRatingChange('ratingJobMarketAvg', $event)"
-        />
-        <app-rating-range-slider
-          label="Enseignement"
-          [range]="ratings()['ratingTeachingAvg']"
-          (rangeChange)="onRatingChange('ratingTeachingAvg', $event)"
-        />
-        <app-rating-range-slider
-          label="Charge de travail"
-          [range]="ratings()['ratingWorkloadAvg']"
-          (rangeChange)="onRatingChange('ratingWorkloadAvg', $event)"
-        />
-        <app-rating-range-slider
-          label="Corps enseignant"
-          [range]="ratings()['ratingFacultyAvg']"
-          (rangeChange)="onRatingChange('ratingFacultyAvg', $event)"
-        />
+        <div class="flex flex-col gap-6 border-t border-[#EBEBEB] pt-5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-[#777777]">École</span>
+          @for (rating of schoolRatingFields; track rating.field) {
+            <app-rating-range-slider
+              [label]="rating.label"
+              [range]="ratings()[rating.field]"
+              (rangeChange)="onRatingChange(rating.field, $event)"
+            />
+          }
+        </div>
       }
       @if (showCompanyRatings) {
-        <app-rating-range-slider
-          label="Ambiance"
-          [range]="ratings()['ratingAtmosphereAvg']"
-          (rangeChange)="onRatingChange('ratingAtmosphereAvg', $event)"
-        />
-        <app-rating-range-slider
-          label="Encadrement"
-          [range]="ratings()['ratingSupervisionAvg']"
-          (rangeChange)="onRatingChange('ratingSupervisionAvg', $event)"
-        />
-        <app-rating-range-slider
-          label="Missions"
-          [range]="ratings()['ratingTasksAvg']"
-          (rangeChange)="onRatingChange('ratingTasksAvg', $event)"
-        />
+        <div class="flex flex-col gap-6 border-t border-[#EBEBEB] pt-5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-[#777777]"
+            >Entreprise</span
+          >
+          @for (rating of companyRatingFields; track rating.field) {
+            <app-rating-range-slider
+              [label]="rating.label"
+              [range]="ratings()[rating.field]"
+              (rangeChange)="onRatingChange(rating.field, $event)"
+            />
+          }
+        </div>
       }
     </div>
   </div>

@@ -28,7 +28,7 @@ export class EntityCardContent {
   }
 
   get badgeLetter(): string {
-    return this.isCompany ? 'C' : 'S';
+    return this.isCompany ? 'E' : 'É';
   }
 
   get imageUrl(): string | null {

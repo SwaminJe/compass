@@ -22,6 +22,11 @@ export interface SearchResultItem {
   type: string;
 }
 
+export interface SearchFacetsResponse {
+  cities: string[];
+  tags: string[];
+}
+
 export interface PagedSearchResponse {
   items: SearchResultItem[];
   hasNext: boolean;
@@ -39,6 +44,12 @@ export class EntitySearchService {
   search(request: SearchRequest, page: number, size: number): Observable<PagedSearchResponse> {
     return this.http.post<PagedSearchResponse>(`${this.baseUrl}/search`, request, {
       params: { page, size },
+    });
+  }
+
+  getFacets(type?: string): Observable<SearchFacetsResponse> {
+    return this.http.get<SearchFacetsResponse>(`${this.baseUrl}/search/facets`, {
+      params: type ? { type } : {},
     });
   }
 }

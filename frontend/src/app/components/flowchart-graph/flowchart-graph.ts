@@ -300,7 +300,7 @@ export class FlowchartGraph implements AfterViewInit, OnChanges {
     });
 
     // --- Central node ---
-    const name = this.centerDetail?.name ?? 'Center';
+    const name = this.centerDetail?.name ?? '';
     const reviews = this.centerDetail?.reviewCount ?? 0;
     const rating = this.centerDetail?.ratingAvg ?? 0;
     const side = this.centerSide;

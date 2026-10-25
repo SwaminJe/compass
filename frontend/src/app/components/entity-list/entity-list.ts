@@ -1,7 +1,6 @@
 import { Observable, Subscription } from 'rxjs';
 import { EMPTY_FILTERS } from '../../utils/search-url';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild, computed, signal } from '@angular/core';
-import { GraphEntityService } from '../../services/graph-entity';
 import {
   EntityCardService,
   SchoolCardResponse,
@@ -57,10 +56,8 @@ export class EntityList implements OnInit {
   pagedItems = signal<ListItem[]>([]);
   cards = signal<Record<string, SchoolCardResponse | CompanyCardResponse | undefined>>({});
 
-  domainOptionsSet = signal<Set<string>>(new Set());
-  cityOptionsSet = signal<Set<string>>(new Set());
-  domainOptions = computed(() => Array.from(this.domainOptionsSet()).sort());
-  cityOptions = computed(() => Array.from(this.cityOptionsSet()).sort());
+  domainOptions = signal<string[]>([]);
+  cityOptions = signal<string[]>([]);
 
   private _filters: EntityFilters = EMPTY_FILTERS;
   @Input()
@@ -76,16 +73,16 @@ export class EntityList implements OnInit {
 
   private lastRequestKey: string | null = null;
   private searchSub?: Subscription;
+  private facetsType: string | undefined | null = null;
+  private facetsSub?: Subscription;
 
   constructor(
-    private graphEntityService: GraphEntityService,
     private entityCardService: EntityCardService,
     private entitySearchService: EntitySearchService,
     protected favoriteService: FavoriteService,
   ) {}
 
   ngOnInit(): void {
-    this.loadFacets();
     this.runSearch();
   }
 
@@ -116,6 +113,8 @@ export class EntityList implements OnInit {
       type,
       ratings,
     };
+
+    this.loadFacets(type);
 
     const key = JSON.stringify([request, this.currentPage()]);
     if (key === this.lastRequestKey) {
@@ -148,27 +147,15 @@ export class EntityList implements OnInit {
     });
   }
 
-  private loadFacets(): void {
-    this.graphEntityService.getAllSchools().subscribe((schools) => {
-      schools.forEach((school) => {
-        this.entityCardService.getSchoolCard(school.id).subscribe((card) => {
-          this.domainOptionsSet.update((set) => {
-            const next = new Set(set);
-            card.domains.forEach((d) => next.add(d));
-            return next;
-          });
-          this.cityOptionsSet.update((set) => new Set(set).add(card.city));
-        });
-      });
-    });
-
-    this.graphEntityService.getAllCompanies().subscribe((companies) => {
-      companies.forEach((company) => {
-        this.entityCardService.getCompanyCard(company.id).subscribe((card) => {
-          this.domainOptionsSet.update((set) => new Set(set).add(card.sector));
-          this.cityOptionsSet.update((set) => new Set(set).add(card.city));
-        });
-      });
+  private loadFacets(type: string | undefined): void {
+    if (type === this.facetsType) {
+      return;
+    }
+    this.facetsType = type;
+    this.facetsSub?.unsubscribe();
+    this.facetsSub = this.entitySearchService.getFacets(type).subscribe((facets) => {
+      this.domainOptions.set(facets.tags);
+      this.cityOptions.set(facets.cities);
     });
   }
 

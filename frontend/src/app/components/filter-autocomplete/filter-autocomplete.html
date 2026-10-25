@@ -1,0 +1,71 @@
+<div class="flex flex-col gap-3 rounded-2xl p-3 border border-[#EBEBEB] bg-[#FAFAFF]">
+  <h3 class="text-[16px] font-semibold text-black">{{ title }}</h3>
+
+  <div class="relative">
+    <div class="search-field">
+      <svg
+        class="w-4 h-4 shrink-0 text-[#03045E]/60"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        #input
+        type="text"
+        class="flex-1 min-w-0 bg-transparent text-sm text-[#222222] outline-none placeholder:text-[#AAAAAA]"
+        [placeholder]="placeholder"
+        [attr.aria-label]="title"
+        autocomplete="off"
+        (input)="onInput(input.value)"
+        (focus)="onFocus()"
+        (blur)="onBlur()"
+        (keydown)="onKeydown($event, input)"
+      />
+    </div>
+
+    @if (isOpen()) {
+      <ul class="suggestions animate-slideDown" role="listbox">
+        @for (suggestion of suggestions(); track suggestion.value; let i = $index) {
+          <li
+            role="option"
+            class="suggestion"
+            [class.active]="i === activeIndex()"
+            [attr.aria-selected]="i === activeIndex()"
+            (mousedown)="$event.preventDefault(); add(suggestion.value, input)"
+            (mouseenter)="activeIndex.set(i)"
+          >
+            {{ suggestion.before }}<strong>{{ suggestion.match }}</strong
+            >{{ suggestion.after }}
+          </li>
+        } @empty {
+          <li class="px-3 py-2 text-sm text-[#777777]">Aucun résultat</li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (selectedValues().length) {
+    <div class="flex flex-wrap gap-2">
+      @for (value of selectedValues(); track value) {
+        <span class="chip">
+          {{ value }}
+          <button
+            type="button"
+            class="chip-remove"
+            [attr.aria-label]="'Retirer ' + value"
+            (click)="remove(value)"
+          >
+            &times;
+          </button>
+        </span>
+      }
+    </div>
+  }
+</div>
