@@ -1,4 +1,12 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  HostListener,
+  OnInit,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { EntityFilters } from '../../components/filter-drawer/filter-drawer';
@@ -25,6 +33,8 @@ export class Home implements OnInit {
   selectedEntity = signal<NodeSelection | null>(null);
   reviewTarget = signal<NodeSelection | null>(null);
   viewMode = signal<ViewState>('list');
+
+  @ViewChild(FlowchartGraph) private graph?: FlowchartGraph;
 
   constructor(
     private route: ActivatedRoute,
@@ -76,6 +86,18 @@ export class Home implements OnInit {
   goBackToList(): void {
     this.viewMode.set('list');
     this.selectedEntity.set(null);
+  }
+
+  // Escape closes the review modal first; otherwise it closes the details
+  // panel and recenters the graph.
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.reviewTarget()) {
+      this.closeReviewModal();
+      return;
+    }
+    this.closeEntityCard();
+    this.graph?.resetView();
   }
 
   closeEntityCard(): void {

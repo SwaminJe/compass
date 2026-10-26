@@ -14,7 +14,7 @@
           </svg>
           <span class="text-sm font-semibold">Retour</span>
         </button>
-        <app-flowchart-graph class="flex-1 min-h-0" [center]="graphCenter()" (nodeSelected)="onNodeSelected($event)" />
+        <app-flowchart-graph class="flex-1 min-h-0" [center]="graphCenter()" [selected]="selectedEntity()" (nodeSelected)="onNodeSelected($event)" />
       } @else {
         <app-entity-list
           [searchQuery]="searchQueryText()"
