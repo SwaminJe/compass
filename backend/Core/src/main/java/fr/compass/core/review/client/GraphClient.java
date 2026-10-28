@@ -3,6 +3,7 @@ package fr.compass.core.review.client;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.jboss.logging.Logger;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -14,19 +15,20 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class GraphClient {
+    @ConfigProperty(name = "compass.graph.url", defaultValue = "http://localhost:8081")
+    String graphUrl;
+
     private static final Logger LOG = Logger.getLogger(GraphClient.class);
-    private static final String SCHOOL_STATS_URL = "http://localhost:8081/schools/%s/stats";
-    private static final String COMPANY_STATS_URL = "http://localhost:8081/companies/%s/stats";
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public void updateSchoolStats(UUID schoolId, Float ratingAvg, Integer reviewCount, String authHeader) {
-        updateStats(String.format(SCHOOL_STATS_URL, schoolId), schoolId, ratingAvg, reviewCount, authHeader);
+        updateStats(graphUrl + "/schools/" + schoolId + "/stats", schoolId, ratingAvg, reviewCount, authHeader);
     }
 
     public void updateCompanyStats(UUID companyId, Float ratingAvg, Integer reviewCount, String authHeader) {
-        updateStats(String.format(COMPANY_STATS_URL, companyId), companyId, ratingAvg, reviewCount, authHeader);
+        updateStats(graphUrl + "/companies/" + companyId + "/stats", companyId, ratingAvg, reviewCount, authHeader);
     }
 
     private void updateStats(String url, UUID id, Float ratingAvg, Integer reviewCount, String authHeader) {

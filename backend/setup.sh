@@ -1,49 +1,46 @@
 #!/bin/bash
 
 # ============================================================
-# COMPASS — Script de setup complet
-# Lance Docker, attend que les services soient prêts,
-# puis injecte toutes les données de test
+# COMPASS — Setup des bases pour le développement local
+# Démarre PostgreSQL et Neo4j (docker-compose.yml à la racine du repo)
+# et attend que les données de test soient injectées.
+# Le seeding est fait par les conteneurs seed-postgres et seed-neo4j :
+# ils ne touchent pas une base qui contient déjà des données.
 # ============================================================
 
 set -e
 
-echo "Démarrage de Docker..."
-docker compose up -d
+# Toujours travailler depuis la racine du repo, où se trouve docker-compose.yml
+cd "$(dirname "$0")/.."
 
-echo "Attente que PostgreSQL soit prêt..."
-until docker exec postgres-compass pg_isready -U compass > /dev/null 2>&1; do
-  sleep 1
+if [ ! -f .env ]; then
+  echo "Pas de .env : création avec les identifiants de dev..."
+  cat > .env <<'ENV'
+# Identifiants de dev : identiques aux application.properties des services
+POSTGRES_DB=compass
+POSTGRES_USER=compass
+POSTGRES_PASSWORD=compass-admin
+NEO4J_PASSWORD=compass-admin
+MISTRAL_API_KEY=
+PUBLIC_URL=http://localhost
+CORS_ORIGINS=http://localhost:4200
+ENV
+fi
+
+echo "Démarrage des bases et du seeding..."
+docker compose up -d neo4j postgres seed-postgres seed-neo4j
+
+echo "Attente de la fin du seeding..."
+for seeder in compass-seed-postgres compass-seed-neo4j; do
+  code="$(docker wait "$seeder")"
+  if [ "$code" != "0" ]; then
+    echo "❌ $seeder a échoué (code $code). Logs :"
+    docker logs --tail 20 "$seeder"
+    exit 1
+  fi
 done
-echo "PostgreSQL est prêt"
-
-echo "Attente que Neo4j soit prêt..."
-until docker exec neo4j-compass cypher-shell -u neo4j -p compass-admin "RETURN 1" > /dev/null 2>&1; do
-  sleep 2
-done
-echo "Neo4j est prêt"
-
-echo "Injection des données PostgreSQL..."
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_schools.sql
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_companies.sql
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_users_schools.sql
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_reviews.sql
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_schools_reviews.sql
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_internship_reviews.sql
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_user_companies.sql
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_forum.sql
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/seed_likes.sql
-
-echo "Mise à jour des moyennes..."
-PGPASSWORD=compass-admin psql -h localhost -p 5432 -U compass -d compass -f seed/update_averages.sql
-
-echo "✅ PostgreSQL seedé"
-
-echo "Injection des données Neo4j..."
-docker exec -i neo4j-compass cypher-shell -u neo4j -p compass-admin < seed/seed_neo4j.cypher
-echo "Neo4j seedé"
 
 echo ""
-echo "Setup terminé !"
+echo "✅ Setup terminé !"
 echo "   PostgreSQL : localhost:5432"
 echo "   Neo4j      : localhost:7474 / localhost:7687"

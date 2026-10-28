@@ -7,6 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import org.eclipse.microprofile.jwt.JsonWebToken;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -17,6 +18,9 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class IntershipReviewRepository implements PanacheRepositoryBase<InternshipReview, UUID> {
+    @ConfigProperty(name = "compass.graph.url", defaultValue = "http://localhost:8081")
+    String graphUrl;
+
 
     @Inject
     EntityManager em;
@@ -127,7 +131,7 @@ public class IntershipReviewRepository implements PanacheRepositoryBase<Internsh
 
         try {
             HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
-                    .uri(URI.create("http://localhost:8081/companies/" + companyId + "/stats"))
+                    .uri(URI.create(graphUrl + "/companies/" + companyId + "/stats"))
                     .header("Content-Type", "application/json")
                     .method("PATCH", HttpRequest.BodyPublishers.ofString(jsonPayload));
 

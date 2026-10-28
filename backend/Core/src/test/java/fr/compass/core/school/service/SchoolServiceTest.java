@@ -174,7 +174,7 @@ class SchoolServiceTest {
 
         assertEquals(1, detail.getReviews().size());
         assertNull(detail.getReviews().get(0).getUserId());
-        assertEquals("Anonyme", detail.getReviews().get(0).getDisplayName());
+        assertEquals("Anonymous", detail.getReviews().get(0).getDisplayName());
     }
 
     @Test

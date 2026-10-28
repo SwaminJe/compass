@@ -86,7 +86,7 @@ export class EntityReviewList implements OnChanges {
   }
 
   shortName(displayName: string): string {
-    if (!displayName || displayName === 'Anonyme') {
+    if (!displayName || displayName === 'Anonymous') {
       return 'anonyme';
     }
     const parts = displayName.trim().split(/\s+/);

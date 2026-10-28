@@ -19,6 +19,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -30,6 +31,9 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class SchoolService {
+    @ConfigProperty(name = "compass.graph.url", defaultValue = "http://localhost:8081")
+    String graphUrl;
+
     @Inject
     SchoolRepository schoolRepository;
 
@@ -137,7 +141,7 @@ public class SchoolService {
 
         schoolRepository.persist(school);
 
-        syncToNeo4j("http://localhost:8081/schools", "POST", school.getId().toString(), school.getName(), school.getRatingAvg(), school.getReviewCount(), authHeader);
+        syncToNeo4j(graphUrl + "/schools", "POST", school.getId().toString(), school.getName(), school.getRatingAvg(), school.getReviewCount(), authHeader);
 
         return school;
     }
@@ -158,7 +162,7 @@ public class SchoolService {
         if (dto.description != null) school.setDescription(dto.description);
         if (dto.keyPoints != null) school.setKeyPoints(dto.keyPoints);
 
-        syncToNeo4j("http://localhost:8081/schools/" + school.getId(), "PATCH", school.getId().toString(), school.getName(), school.getRatingAvg(), school.getReviewCount(), authHeader);
+        syncToNeo4j(graphUrl + "/schools/" + school.getId(), "PATCH", school.getId().toString(), school.getName(), school.getRatingAvg(), school.getReviewCount(), authHeader);
 
         return school;
     }
@@ -173,7 +177,7 @@ public class SchoolService {
         }
         schoolRepository.delete(school);
 
-        syncToNeo4j("http://localhost:8081/schools/" + id, "DELETE", id.toString(), null, null, null, authHeader);
+        syncToNeo4j(graphUrl + "/schools/" + id, "DELETE", id.toString(), null, null, null, authHeader);
     }
 
     private void syncToNeo4j(String urlString, String method, String id, String name, Float ratingAvg, Integer reviewCount, String authHeader) {

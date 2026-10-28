@@ -13,7 +13,7 @@ Backend de Compass : 4 microservices Java 21 / Quarkus, regroupés dans un proje
 
 ## Architecture
 
-Le frontend appelle directement Authentication, Graph et Core. Moderation n'est appelé que par Core. Les appels entre services se font en HTTP vers `localhost` :
+Le frontend appelle directement Authentication, Graph et Core. Moderation n'est appelé que par Core. Les appels entre services se font en HTTP, vers les URLs `compass.graph.url` et `compass.moderation.url` de Core (`localhost` par défaut, noms des services compose dans Docker) :
 
 - **Core → Moderation** : à la création d'un avis, d'un thread ou d'un message du forum, Core demande une classification (`ok`, `incertain`, `rejete`). Si Moderation ne répond pas avec un statut 2xx, le contenu est enregistré en attente (`pending`) pour une revue manuelle.
 - **Core → Graph** : Core synchronise dans Neo4j la création, la modification et la suppression des écoles et entreprises, ainsi que leurs moyennes après recalcul.
@@ -49,7 +49,6 @@ Rôles existants : `user`, `admin`, `anonymous` (compte créé par `POST /users/
 - Java 21
 - Maven (la CI utilise Maven 3.9 ; le projet n'a pas de wrapper `mvnw`)
 - [Docker](https://www.docker.com/) et Docker Compose
-- `psql` (client PostgreSQL), utilisé par `setup.sh`. `setup.ps1` (Windows) passe par `psql` dans le conteneur et n'en a pas besoin.
 
 ---
 
@@ -78,14 +77,18 @@ Sans clé, Moderation démarre quand même : tous les avis et messages passent a
 
 ## Bases de données
 
-Le `docker-compose.yml` de ce dossier définit les bases et les 4 services :
+Le `docker-compose.yml` à la **racine du dépôt** définit toute la stack (bases, services, frontend, nginx). Les commandes `docker compose` marchent depuis la racine ou n'importe quel sous-dossier. Les identifiants viennent du fichier `.env` à la racine (modèle : [.env.example](./.env.example)).
 
 | Service compose | Rôle |
 |---|---|
 | `neo4j` | Neo4j pour Graph |
-| `postgres` | PostgreSQL pour Core (schéma créé par `init.sql` au premier démarrage) |
-| `postgres-test` | PostgreSQL pour les tests d'intégration de Core |
+| `postgres` | PostgreSQL pour Core et Moderation (schéma créé par `init.sql` au premier démarrage) |
+| `seed-postgres`, `seed-neo4j` | Injectent les données de `seed/` au démarrage, seulement si la base est vide |
+| `postgres-test` | PostgreSQL pour les tests d'intégration de Core. Démarre seulement à la demande. |
 | `authentication`, `graph`, `core`, `moderation` | Les 4 services construits en conteneurs |
+| `frontend`, `nginx` | Le frontend (SSR) et le reverse proxy de la prod |
+
+Tous les ports sont publiés sur `127.0.0.1` uniquement.
 
 Pour le développement local, seules les bases tournent dans Docker. Les services se lancent avec `mvn quarkus:dev` (voir plus bas).
 
@@ -94,14 +97,13 @@ Pour le développement local, seules les bases tournent dans Docker. Les service
 ```bash
 chmod +x setup.sh
 ./setup.sh
-docker compose stop authentication graph core moderation
 ```
 
 Sous Windows (PowerShell) : `.\setup.ps1` à la place de `./setup.sh`.
 
-Le script démarre Docker, attend que PostgreSQL et Neo4j soient prêts, injecte les données de `seed/` et recalcule les moyennes.
+Le script crée un `.env` de dev s'il n'existe pas, démarre PostgreSQL et Neo4j, puis attend que `seed-postgres` et `seed-neo4j` aient injecté les données de test.
 
-**Important** : `setup.sh` et `setup.ps1` lancent `docker compose up -d`, qui construit et démarre aussi les 4 services en conteneurs. Ces conteneurs occupent les ports 8080 à 8083 : il faut les arrêter (`docker compose stop ...` ci-dessus) avant de lancer les services avec `mvn quarkus:dev`, sinon ils ne pourront pas démarrer.
+Les services Quarkus utilisent les identifiants de dev de leurs `application.properties` : `compass` / `compass-admin` pour PostgreSQL, `neo4j` / `compass-admin` pour Neo4j. Si tu écris le `.env` toi-même, garde ces valeurs (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `NEO4J_PASSWORD`), sinon `mvn quarkus:dev` ne pourra pas se connecter. Les mots de passe ne sont appliqués qu'à la création des volumes : pour les changer ensuite, il faut repartir de zéro.
 
 ### Lancements suivants
 
@@ -109,12 +111,25 @@ Le script démarre Docker, attend que PostgreSQL et Neo4j soient prêts, injecte
 docker compose up -d neo4j postgres
 ```
 
+### Tester toute la stack dans Docker
+
+```bash
+docker compose up -d
+```
+
+Les 4 services tournent alors en conteneurs sur les ports 8080 à 8083. Il faut les arrêter avant de lancer les services avec `mvn quarkus:dev`, sinon ils ne pourront pas démarrer :
+
+```bash
+docker compose stop authentication graph core moderation frontend nginx
+```
+
 ### Repartir de zéro
+
+Supprime les conteneurs **et les données** des bases, puis les recrée :
 
 ```bash
 docker compose down -v
 ./setup.sh
-docker compose stop authentication graph core moderation
 ```
 
 ### Connexions
@@ -125,8 +140,6 @@ docker compose stop authentication graph core moderation
 | PostgreSQL (tests) | 5434 | `compass_test` |
 | Neo4j (interface web) | 7474 | — |
 | Neo4j (bolt) | 7687 | — |
-
-Les identifiants sont définis dans `docker-compose.yml`.
 
 ---
 
@@ -191,6 +204,8 @@ Les propriétés peuvent être surchargées par variables d'environnement (conve
 | `FIREBASE_SERVICE_ACCOUNT_PATH` | Tous | Chemin du fichier `firebase-service-account.json` (utilisé par `docker-compose.yml`) |
 | `QUARKUS_DATASOURCE_JDBC_URL` | Core, Moderation | URL JDBC PostgreSQL (utilisée par `docker-compose.yml`) |
 | `QUARKUS_NEO4J_URI` | Graph | URI Neo4j (utilisée par `docker-compose.yml`) |
+| `COMPASS_GRAPH_URL` | Core | URL de Graph (`http://localhost:8081` par défaut, `http://graph:8081` dans `docker-compose.yml`) |
+| `COMPASS_MODERATION_URL` | Core | URL de Moderation (`http://localhost:8083` par défaut, `http://moderation:8083` dans `docker-compose.yml`) |
 | `MAIL_ENABLED` | Core, Authentication | `true` pour envoyer réellement les emails. `false` par défaut. |
 | `BREVO_API_KEY` | Core, Authentication | Clé de l'API Brevo. Optionnelle. |
 | `MAIL_SENDER_EMAIL` | Core, Authentication | Adresse expéditrice du site, validée dans Brevo. Optionnelle. |
@@ -246,6 +261,12 @@ Pour un seul service :
 
 ```bash
 mvn test -pl Core
+```
+
+Les tests d'intégration de Core ont besoin de la base de test, à démarrer avant :
+
+```bash
+docker compose up -d postgres-test
 ```
 
 | Service | Tests |

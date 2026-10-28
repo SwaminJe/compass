@@ -237,8 +237,8 @@ public class ForumMessageService {
         long reportCount = reports.stream().map(ReportEntity::getReporterId).distinct().count();
         List<String> reportReasons = reports.stream().map(ReportEntity::getReason).toList();
         String authorName = message.getUserId() != null
-                ? displayNames.getOrDefault(message.getUserId(), "Anonyme")
-                : "Anonyme";
+                ? displayNames.getOrDefault(message.getUserId(), "Anonymous")
+                : "Anonymous";
 
         ForumThreadEntity thread = message.getThread();
 
@@ -271,7 +271,7 @@ public class ForumMessageService {
             Map<String, String> names = new HashMap<>();
             for (UserRecord user : result.getUsers()) {
                 String name = user.getDisplayName();
-                names.put(user.getUid(), (name != null && !name.isBlank()) ? name : "Anonyme");
+                names.put(user.getUid(), (name != null && !name.isBlank()) ? name : "Anonymous");
             }
             return names;
         } catch (Exception e) {

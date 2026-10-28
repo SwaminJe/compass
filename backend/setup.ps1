@@ -1,72 +1,43 @@
 # ============================================================
-# COMPASS - Script de setup complet (PowerShell / Docker Desktop)
-# Lance Docker, attend que les services soient prets,
-# puis injecte toutes les donnees de test
+# COMPASS - Setup des bases pour le developpement local (PowerShell / Docker Desktop)
+# Demarre PostgreSQL et Neo4j (docker-compose.yml a la racine du repo)
+# et attend que les donnees de test soient injectees.
+# Le seeding est fait par les conteneurs seed-postgres et seed-neo4j :
+# ils ne touchent pas une base qui contient deja des donnees.
 # ============================================================
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "Demarrage de Docker..."
-docker compose up -d
+# Toujours travailler depuis la racine du repo, ou se trouve docker-compose.yml
+Set-Location (Join-Path $PSScriptRoot "..")
 
-Write-Host "Attente que PostgreSQL soit pret..."
-do {
-    Start-Sleep -Seconds 1
-    docker exec postgres-compass pg_isready -U compass | Out-Null
-} until ($LASTEXITCODE -eq 0)
-Write-Host "PostgreSQL est pret"
-
-Write-Host "Attente que Neo4j soit pret..."
-do {
-    Start-Sleep -Seconds 2
-    docker exec neo4j-compass cypher-shell -u neo4j -p compass-admin "RETURN 1" | Out-Null
-} until ($LASTEXITCODE -eq 0)
-Write-Host "Neo4j est pret"
-
-Write-Host "Injection des donnees PostgreSQL..."
-
-$seedFiles = @(
-    "seed/seed_schools.sql",
-    "seed/seed_companies.sql",
-    "seed/seed_users_schools.sql",
-    "seed/seed_reviews.sql",
-    "seed/seed_schools_reviews.sql",
-    "seed/seed_internship_reviews.sql",
-    "seed/seed_user_companies.sql",
-    "seed/seed_forum.sql",
-    "seed/seed_likes.sql"
-)
-
-foreach ($file in $seedFiles) {
-    Get-Content $file | docker exec -i postgres-compass psql -U compass -d compass
+if (-not (Test-Path .env)) {
+    Write-Host "Pas de .env : creation avec les identifiants de dev..."
+    @"
+# Identifiants de dev : identiques aux application.properties des services
+POSTGRES_DB=compass
+POSTGRES_USER=compass
+POSTGRES_PASSWORD=compass-admin
+NEO4J_PASSWORD=compass-admin
+MISTRAL_API_KEY=
+PUBLIC_URL=http://localhost
+CORS_ORIGINS=http://localhost:4200
+"@ | Set-Content -Encoding ascii .env
 }
 
-Write-Host "Mise a jour des moyennes..."
-$updateQuery = @"
-UPDATE schools s SET
-    rating_avg = COALESCE((SELECT AVG(r.rating_global) FROM reviews r JOIN school_reviews sr ON sr.review_id = r.id WHERE sr.school_id = s.id AND r.status = 'published'), 0),
-    review_count = (SELECT COUNT(*) FROM reviews r JOIN school_reviews sr ON sr.review_id = r.id WHERE sr.school_id = s.id AND r.status = 'published'),
-    rating_courses_avg = COALESCE((SELECT AVG(sr.rating_courses) FROM school_reviews sr JOIN reviews r ON sr.review_id = r.id WHERE sr.school_id = s.id AND r.status = 'published'), 0),
-    rating_job_market_avg = COALESCE((SELECT AVG(sr.rating_job_market) FROM school_reviews sr JOIN reviews r ON sr.review_id = r.id WHERE sr.school_id = s.id AND r.status = 'published'), 0),
-    rating_teaching_avg = COALESCE((SELECT AVG(sr.rating_teaching) FROM school_reviews sr JOIN reviews r ON sr.review_id = r.id WHERE sr.school_id = s.id AND r.status = 'published'), 0),
-    rating_workload_avg = COALESCE((SELECT AVG(sr.rating_workload) FROM school_reviews sr JOIN reviews r ON sr.review_id = r.id WHERE sr.school_id = s.id AND r.status = 'published'), 0),
-    rating_faculty_avg = COALESCE((SELECT AVG(sr.rating_faculty) FROM school_reviews sr JOIN reviews r ON sr.review_id = r.id WHERE sr.school_id = s.id AND r.status = 'published'), 0);
+Write-Host "Demarrage des bases et du seeding..."
+docker compose up -d neo4j postgres seed-postgres seed-neo4j
+if ($LASTEXITCODE -ne 0) { exit 1 }
 
-UPDATE companies c SET
-    rating_avg = COALESCE((SELECT AVG(r.rating_global) FROM reviews r JOIN internship_reviews ir ON ir.review_id = r.id WHERE ir.company_id = c.id AND r.status = 'published'), 0),
-    review_count = (SELECT COUNT(*) FROM reviews r JOIN internship_reviews ir ON ir.review_id = r.id WHERE ir.company_id = c.id AND r.status = 'published'),
-    rating_atmosphere_avg = COALESCE((SELECT AVG(ir.rating_atmosphere) FROM internship_reviews ir JOIN reviews r ON ir.review_id = r.id WHERE ir.company_id = c.id AND r.status = 'published'), 0),
-    rating_supervision_avg = COALESCE((SELECT AVG(ir.rating_supervision) FROM internship_reviews ir JOIN reviews r ON ir.review_id = r.id WHERE ir.company_id = c.id AND r.status = 'published'), 0),
-    rating_tasks_avg = COALESCE((SELECT AVG(ir.rating_tasks) FROM internship_reviews ir JOIN reviews r ON ir.review_id = r.id WHERE ir.company_id = c.id AND r.status = 'published'), 0);
-"@
-
-$updateQuery | docker exec -i postgres-compass psql -U compass -d compass
-
-Write-Host "PostgreSQL seede"
-
-Write-Host "Injection des donnees Neo4j..."
-Get-Content seed/seed_neo4j.cypher | docker exec -i neo4j-compass cypher-shell -u neo4j -p compass-admin
-Write-Host "Neo4j seede"
+Write-Host "Attente de la fin du seeding..."
+foreach ($seeder in @("compass-seed-postgres", "compass-seed-neo4j")) {
+    $code = docker wait $seeder
+    if ($code -ne "0") {
+        Write-Host "$seeder a echoue (code $code). Logs :"
+        docker logs --tail 20 $seeder
+        exit 1
+    }
+}
 
 Write-Host ""
 Write-Host "Setup termine !"

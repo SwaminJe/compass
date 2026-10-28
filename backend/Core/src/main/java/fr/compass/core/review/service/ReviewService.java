@@ -80,7 +80,7 @@ public class ReviewService {
             SchoolReview sr = reviewRepository.getSchoolReview(id);
             if (sr == null) throw new WebApplicationException("School review not found", 404);
             return new ReviewDetailResponse(
-                    review.getId(), review.getTitle(), Objects.equals(displayName, "Anonyme") ? null : review.getUserId(), displayName, "school",
+                    review.getId(), review.getTitle(), Objects.equals(displayName, "Anonymous") ? null : review.getUserId(), displayName, "school",
                     review.getDateStart(), review.getDateEnd(), review.getRatingGlobal(),
                     review.getContent(), review.getCreatedAt(),
                     sr.getSchool().getId(), sr.getSchool().getName(), sr.getProgram(),
@@ -93,7 +93,7 @@ public class ReviewService {
         InternshipReview ir = reviewRepository.getInternshipReview(id);
         if (ir == null) throw new WebApplicationException("Internship review not found", 404);
         return new ReviewDetailResponse(
-                review.getId(), review.getTitle(), Objects.equals(displayName, "Anonyme") ? null : review.getUserId(), displayName, "internship",
+                review.getId(), review.getTitle(), Objects.equals(displayName, "Anonymous") ? null : review.getUserId(), displayName, "internship",
                 review.getDateStart(), review.getDateEnd(), review.getRatingGlobal(),
                 review.getContent(), review.getCreatedAt(),
                 ir.getSchool() != null ? ir.getSchool().getId() : null,
@@ -297,8 +297,8 @@ public class ReviewService {
         long reportCount = reports.stream().map(ReportEntity::getReporterId).distinct().count();
         List<String> reportReasons = reports.stream().map(ReportEntity::getReason).toList();
         String authorName = review.getUserId() != null
-                ? displayNames.getOrDefault(review.getUserId(), "Anonyme")
-                : "Anonyme";
+                ? displayNames.getOrDefault(review.getUserId(), "Anonymous")
+                : "Anonymous";
 
         return new PendingReviewResponse(
                 review.getId(),
@@ -336,7 +336,7 @@ public class ReviewService {
             Map<String, String> names = new HashMap<>();
             for (UserRecord user : result.getUsers()) {
                 String name = user.getDisplayName();
-                names.put(user.getUid(), (name != null && !name.isBlank()) ? name : "Anonyme");
+                names.put(user.getUid(), (name != null && !name.isBlank()) ? name : "Anonymous");
             }
             return names;
         } catch (Exception e) {
@@ -394,12 +394,12 @@ public class ReviewService {
     }
 
     private String resolveDisplayNameFromFields(Boolean anonymous, String userId) {
-        if (Boolean.TRUE.equals(anonymous) || userId == null) return "Anonyme";
+        if (Boolean.TRUE.equals(anonymous) || userId == null) return "Anonymous";
         try {
             String name = FirebaseAuth.getInstance().getUser(userId).getDisplayName();
-            return (name != null && !name.isBlank()) ? name : "Anonyme";
+            return (name != null && !name.isBlank()) ? name : "Anonymous";
         } catch (Exception e) {
-            return "Anonyme";
+            return "Anonymous";
         }
     }
 

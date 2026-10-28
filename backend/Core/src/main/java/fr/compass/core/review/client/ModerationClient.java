@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.compass.core.review.dto.ModerationResult;
 import jakarta.enterprise.context.ApplicationScoped;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -14,8 +15,9 @@ import java.util.Map;
 
 @ApplicationScoped
 public class ModerationClient {
-    private static final String MODERATION_URL = "http://localhost:8083/moderation/review";
-    private static final String FORUM_MODERATION_URL = "http://localhost:8083/moderation/forum";
+    @ConfigProperty(name = "compass.moderation.url", defaultValue = "http://localhost:8083")
+    String moderationUrl;
+
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -28,7 +30,7 @@ public class ModerationClient {
             ));
 
             HttpRequest httpRequest = HttpRequest.newBuilder()
-                    .uri(URI.create(MODERATION_URL))
+                    .uri(URI.create(moderationUrl + "/moderation/review"))
                     .header("Content-Type", "application/json")
                     .timeout(Duration.ofSeconds(30))
                     .POST(HttpRequest.BodyPublishers.ofString(requestBody))
@@ -57,7 +59,7 @@ public class ModerationClient {
             ));
 
             HttpRequest httpRequest = HttpRequest.newBuilder()
-                    .uri(URI.create(FORUM_MODERATION_URL))
+                    .uri(URI.create(moderationUrl + "/moderation/forum"))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                     .build();

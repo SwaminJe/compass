@@ -19,6 +19,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -30,6 +31,9 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class CompanyService {
+    @ConfigProperty(name = "compass.graph.url", defaultValue = "http://localhost:8081")
+    String graphUrl;
+
     @Inject
     CompanyRepository companyRepository;
 
@@ -136,7 +140,7 @@ public class CompanyService {
 
         companyRepository.persist(company);
 
-        syncToNeo4j("http://localhost:8081/companies", "POST", company.getId().toString(), company.getName(), company.getRatingAvg(), company.getReviewCount(), authHeader);
+        syncToNeo4j(graphUrl + "/companies", "POST", company.getId().toString(), company.getName(), company.getRatingAvg(), company.getReviewCount(), authHeader);
 
         return company;
     }
@@ -158,7 +162,7 @@ public class CompanyService {
         if (dto.description != null) company.setDescription(dto.description);
         if (dto.keyPoints != null) company.setKeyPoints(dto.keyPoints);
 
-        syncToNeo4j("http://localhost:8081/companies/" + company.getId(), "PATCH", company.getId().toString(), company.getName(), company.getRatingAvg(), company.getReviewCount(), authHeader);
+        syncToNeo4j(graphUrl + "/companies/" + company.getId(), "PATCH", company.getId().toString(), company.getName(), company.getRatingAvg(), company.getReviewCount(), authHeader);
 
         return company;
     }
@@ -173,7 +177,7 @@ public class CompanyService {
         }
         companyRepository.delete(company);
 
-        syncToNeo4j("http://localhost:8081/companies/" + id, "DELETE", id.toString(), null, null, null, authHeader);
+        syncToNeo4j(graphUrl + "/companies/" + id, "DELETE", id.toString(), null, null, null, authHeader);
     }
 
     private void syncToNeo4j(String urlString, String method, String id, String name, Float ratingAvg, Integer reviewCount, String authHeader) {
