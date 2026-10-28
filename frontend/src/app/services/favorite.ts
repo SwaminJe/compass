@@ -1,4 +1,5 @@
 import { Injectable, PLATFORM_ID, Inject, effect, signal } from '@angular/core';
+import { environment } from '../../environments/environment';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -24,7 +25,7 @@ interface LikeResponseDto {
   providedIn: 'root',
 })
 export class FavoriteService {
-  private baseUrl = 'http://localhost:8082';
+  private baseUrl = environment.api.core;
 
   private schoolIds = signal<Set<string>>(new Set());
   private companyIds = signal<Set<string>>(new Set());

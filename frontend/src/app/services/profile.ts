@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -8,7 +9,7 @@ import { TokenService } from './token';
   providedIn: 'root',
 })
 export class ProfileService {
-  private baseUrl = 'http://localhost:8082';
+  private baseUrl = environment.api.core;
 
   constructor(
     private http: HttpClient,

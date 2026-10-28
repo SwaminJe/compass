@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -37,7 +38,7 @@ export interface PagedSearchResponse {
   providedIn: 'root',
 })
 export class EntitySearchService {
-  private baseUrl = 'http://localhost:8082';
+  private baseUrl = environment.api.core;
 
   constructor(private http: HttpClient) {}
 

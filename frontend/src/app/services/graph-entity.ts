@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -29,7 +30,7 @@ export interface CompanyResponse {
   providedIn: 'root',
 })
 export class GraphEntityService {
-  private baseUrl = 'http://localhost:8081';
+  private baseUrl = environment.api.graph;
 
   constructor(private http: HttpClient) {}
 
