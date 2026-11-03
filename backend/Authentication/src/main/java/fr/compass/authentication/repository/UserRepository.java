@@ -88,6 +88,7 @@ public class UserRepository {
             userData.put("email", userRecord.getEmail());
             userData.put("displayName", userRecord.getDisplayName());
             userData.put("role", "user");
+            userData.put("profilePicture", null);
             db.collection(COLLECTION).document(userRecord.getUid()).set(userData).get();
 
             return UserResponse.builder()
@@ -129,6 +130,7 @@ public class UserRepository {
             Map<String, Object> userData = new HashMap<>();
             userData.put("uid", localId);
             userData.put("role", "anonymous");
+            userData.put("profilePicture", null);
             db.collection("users").document(localId).set(userData).get();
 
             return LoginResponse.builder()
@@ -231,6 +233,7 @@ public class UserRepository {
                     .email(doc.getString("email"))
                     .displayName(doc.getString("displayName"))
                     .role(doc.getString("role"))
+                    .profilePicture(doc.getString("profilePicture"))
                     .build();
 
         } catch (WebApplicationException e) {
@@ -252,6 +255,10 @@ public class UserRepository {
             Map<String, Object> updates = new HashMap<>();
             if (request.getEmail() != null) updates.put("email", request.getEmail());
             if (request.getDisplayName() != null) updates.put("displayName", request.getDisplayName());
+            // The profile picture only lives in Firestore; an empty string removes it
+            if (request.getProfilePicture() != null) {
+                updates.put("profilePicture", request.getProfilePicture().isBlank() ? null : request.getProfilePicture());
+            }
             if (!updates.isEmpty()) db.collection(COLLECTION).document(uid).update(updates).get();
 
             return findByUid(uid);

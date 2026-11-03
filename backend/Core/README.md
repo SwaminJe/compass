@@ -53,7 +53,7 @@ Niveaux d'auth (détail dans le [README du backend](../README.md#authentificatio
 
 | Méthode | Chemin | Auth requise | Description |
 |---|---|---|---|
-| GET | `/profile/{uid}` | Optionnelle | Profil d'un utilisateur : écoles, entreprises, avis, messages. Sans token ou avec le token d'un autre utilisateur, profil public : seulement les avis publiés et les messages visibles non anonymes, `status` à `null`. Avec le token du propriétaire, profil complet avec les statuts. |
+| GET | `/profile/{uid}` | Optionnelle | Profil d'un utilisateur : nom affiché, photo de profil (`profilePicture`, lue dans Firestore), écoles, entreprises, avis, messages. Sans token ou avec le token d'un autre utilisateur, profil public : seulement les avis publiés et les messages visibles non anonymes, `status` à `null`. Avec le token du propriétaire, profil complet avec les statuts. |
 | PATCH | `/profile/{uid}/reviews/{reviewId}` | Propriétaire | Inverse le statut anonyme d'un avis |
 | DELETE | `/profile/{uid}/reviews/{reviewId}` | Propriétaire | Supprime un avis |
 | PATCH | `/profile/{uid}/messages/{messageId}` | Propriétaire | Inverse le statut anonyme d'un message du forum |

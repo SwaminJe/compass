@@ -20,7 +20,15 @@ Gestion des comptes utilisateurs : inscription, connexion, comptes anonymes, pro
 ## Fonctionnement
 
 - Les comptes sont créés dans **Firebase Authentication** avec le SDK Firebase Admin.
-- Pour chaque compte, un document `users/{uid}` est écrit dans Firestore avec `uid`, `email`, `displayName` et `role`.
+- Pour chaque compte, un document `users/{uid}` est écrit dans Firestore avec `uid`, `email`, `displayName`, `role` et `profilePicture` (à `null` à la création).
+
+### Photo de profil
+
+Modifiable avec `PUT /users/me` (champ `profilePicture`), stockée uniquement dans Firestore. Un champ absent ou `null` n'est pas modifié, une chaîne vide `""` supprime la photo. Une valeur invalide renvoie une 400.
+
+- Format : data URL `data:image/<type>;base64,<données>`, type `jpeg`, `png` ou `webp`.
+- Taille : 200 Ko max une fois décodée. L'image est à redimensionner côté frontend avant l'envoi.
+- Le contenu doit correspondre au type annoncé (signature du fichier vérifiée).
 - La connexion, la création de compte anonyme et le renouvellement de token passent par l'API REST de Firebase Authentication (`identitytoolkit.googleapis.com`, `securetoken.googleapis.com`).
 - La connexion renvoie `token`, `refreshToken`, `uid`, `email`, `displayName` et `role`. Le `token` est à envoyer aux autres services dans le header `Authorization: Bearer <token>`.
 
@@ -51,7 +59,7 @@ Schémas de requête et de réponse : voir Swagger (`/swagger`).
 | POST | `/users/refresh` | Aucune | Renvoie un nouveau token à partir du `refreshToken` |
 | POST | `/users/convert` | Token | Transforme le compte anonyme courant en compte `user` (email, mot de passe) |
 | GET | `/users/me` | Token | Renvoie le compte courant |
-| PUT | `/users/me` | Token | Modifie le compte courant (nom affiché, email, mot de passe) |
+| PUT | `/users/me` | Token | Modifie le compte courant (nom affiché, email, mot de passe, [photo de profil](#photo-de-profil)) |
 | DELETE | `/users/me` | Token | Supprime le compte Firebase et le document Firestore |
 | PATCH | `/users/{uid}/ban` | Admin | Passe le rôle de l'utilisateur à `banned` |
 | PATCH | `/users/{uid}/unban` | Admin | Repasse le rôle de l'utilisateur à `user` |

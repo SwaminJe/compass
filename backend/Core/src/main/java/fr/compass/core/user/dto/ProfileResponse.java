@@ -11,6 +11,7 @@ import java.util.UUID;
 public class ProfileResponse {
     private String uid;
     private String displayName;
+    private String profilePicture;
     private List<UserSchoolResponse> schools;
     private List<UserCompanyResponse> companies;
     private List<ProfileReviewResponse> reviews;

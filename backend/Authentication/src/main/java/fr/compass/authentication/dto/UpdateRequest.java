@@ -7,4 +7,5 @@ public class UpdateRequest {
     private String displayName;
     private String email;
     private String password;
+    private String profilePicture;
 }

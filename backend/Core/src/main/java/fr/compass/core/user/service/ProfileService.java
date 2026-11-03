@@ -19,6 +19,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.WebApplicationException;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.UserRecord;
+import com.google.cloud.firestore.DocumentSnapshot;
+import com.google.firebase.cloud.FirestoreClient;
 
 import java.util.List;
 import java.util.UUID;
@@ -50,6 +52,16 @@ public class ProfileService {
        try {
            UserRecord userRecord = FirebaseAuth.getInstance().getUser(uid);
            displayName = userRecord.getDisplayName();
+       } catch (Exception e) {
+       }
+
+       // The profile picture is stored in the Firestore users document, written by the Authentication service
+       String profilePicture = null;
+       try {
+           DocumentSnapshot userDocument = FirestoreClient.getFirestore().collection("users").document(uid).get().get();
+           if (userDocument.exists()) {
+               profilePicture = userDocument.getString("profilePicture");
+           }
        } catch (Exception e) {
        }
 
@@ -106,7 +118,7 @@ public class ProfileService {
                         .entityName(message.getThread().getSchool() == null ? message.getThread().getCompany().getName() : message.getThread().getSchool().getName())
                         .build()).toList();
 
-        return ProfileResponse.builder().uid(uid).displayName(displayName).schools(schools).companies(companies).reviews(reviews).messages(messages).build();
+        return ProfileResponse.builder().uid(uid).displayName(displayName).profilePicture(profilePicture).schools(schools).companies(companies).reviews(reviews).messages(messages).build();
     }
 
     @Transactional

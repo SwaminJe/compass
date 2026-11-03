@@ -177,6 +177,18 @@ class ProfileServiceTest {
     }
 
     @Test
+    void getProfile_firestoreUnavailable_shouldReturnNullProfilePicture() {
+        when(userSchoolRepository.findByUserId(UID)).thenReturn(List.of());
+        when(userCompanyRepository.findByUserId(UID)).thenReturn(List.of());
+        when(reviewRepository.findByUserId(UID)).thenReturn(List.of());
+        when(forumMessageRepository.findByUserId(UID)).thenReturn(List.of());
+
+        ProfileResponse response = profileService.getProfile(UID, false);
+
+        assertNull(response.getProfilePicture());
+    }
+
+    @Test
     void getProfile_owner_shouldReturnAllReviewsIncludingAnonymousAndPending() {
         ReviewEntity published = makeSchoolReview(ReviewEntity.ReviewStatus.published, false);
         ReviewEntity anonymous = makeSchoolReview(ReviewEntity.ReviewStatus.published, true);

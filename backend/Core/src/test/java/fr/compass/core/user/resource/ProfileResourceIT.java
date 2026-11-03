@@ -34,6 +34,17 @@ class ProfileResourceIT {
     }
 
     @Test
+    void getProfile_noToken_shouldReturnProfilePicture() {
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .get("/profile/" + TEST_UID)
+                .then()
+                .statusCode(200)
+                .body("$", hasKey("profilePicture"));
+    }
+
+    @Test
     void getProfile_noToken_shouldNotReturnStatusOnReviews() {
         given()
                 .contentType(ContentType.JSON)
