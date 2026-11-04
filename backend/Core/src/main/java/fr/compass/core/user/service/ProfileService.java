@@ -55,12 +55,20 @@ public class ProfileService {
        } catch (Exception e) {
        }
 
-       // The profile picture is stored in the Firestore users document, written by the Authentication service
+       // The profile picture and profile fields are stored in the Firestore users document, written by the Authentication service
        String profilePicture = null;
+       String description = null;
+       String birthDate = null;
+       String gender = null;
+       String currentJobPosition = null;
        try {
            DocumentSnapshot userDocument = FirestoreClient.getFirestore().collection("users").document(uid).get().get();
            if (userDocument.exists()) {
                profilePicture = userDocument.getString("profilePicture");
+               description = userDocument.getString("description");
+               birthDate = userDocument.getString("birthDate");
+               gender = userDocument.getString("gender");
+               currentJobPosition = userDocument.getString("currentJobPosition");
            }
        } catch (Exception e) {
        }
@@ -118,7 +126,9 @@ public class ProfileService {
                         .entityName(message.getThread().getSchool() == null ? message.getThread().getCompany().getName() : message.getThread().getSchool().getName())
                         .build()).toList();
 
-        return ProfileResponse.builder().uid(uid).displayName(displayName).profilePicture(profilePicture).schools(schools).companies(companies).reviews(reviews).messages(messages).build();
+        return ProfileResponse.builder().uid(uid).displayName(displayName).profilePicture(profilePicture)
+                .description(description).birthDate(birthDate).gender(gender).currentJobPosition(currentJobPosition)
+                .schools(schools).companies(companies).reviews(reviews).messages(messages).build();
     }
 
     @Transactional

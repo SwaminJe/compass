@@ -12,6 +12,10 @@ public class ProfileResponse {
     private String uid;
     private String displayName;
     private String profilePicture;
+    private String description;
+    private String birthDate;
+    private String gender;
+    private String currentJobPosition;
     private List<UserSchoolResponse> schools;
     private List<UserCompanyResponse> companies;
     private List<ProfileReviewResponse> reviews;

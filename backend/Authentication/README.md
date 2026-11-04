@@ -20,7 +20,9 @@ Gestion des comptes utilisateurs : inscription, connexion, comptes anonymes, pro
 ## Fonctionnement
 
 - Les comptes sont créés dans **Firebase Authentication** avec le SDK Firebase Admin.
-- Pour chaque compte, un document `users/{uid}` est écrit dans Firestore avec `uid`, `email`, `displayName`, `role` et `profilePicture` (à `null` à la création).
+- Pour chaque compte, un document `users/{uid}` est écrit dans Firestore avec `uid`, `email`, `displayName`, `role`, `profilePicture` et les champs de profil `description`, `birthDate`, `gender` et `currentJobPosition` (à `null` à la création).
+- La connexion, la création de compte anonyme et le renouvellement de token passent par l'API REST de Firebase Authentication (`identitytoolkit.googleapis.com`, `securetoken.googleapis.com`).
+- La connexion renvoie `token`, `refreshToken`, `uid`, `email`, `displayName` et `role`. Le `token` est à envoyer aux autres services dans le header `Authorization: Bearer <token>`.
 
 ### Photo de profil
 
@@ -29,8 +31,17 @@ Modifiable avec `PUT /users/me` (champ `profilePicture`), stockée uniquement da
 - Format : data URL `data:image/<type>;base64,<données>`, type `jpeg`, `png` ou `webp`.
 - Taille : 200 Ko max une fois décodée. L'image est à redimensionner côté frontend avant l'envoi.
 - Le contenu doit correspondre au type annoncé (signature du fichier vérifiée).
-- La connexion, la création de compte anonyme et le renouvellement de token passent par l'API REST de Firebase Authentication (`identitytoolkit.googleapis.com`, `securetoken.googleapis.com`).
-- La connexion renvoie `token`, `refreshToken`, `uid`, `email`, `displayName` et `role`. Le `token` est à envoyer aux autres services dans le header `Authorization: Bearer <token>`.
+
+### Champs de profil
+
+Modifiables avec `PUT /users/me`, stockés uniquement dans Firestore. Tous sont facultatifs : un champ absent ou `null` n'est pas modifié, une chaîne vide `""` l'efface. Une valeur invalide renvoie une 400.
+
+| Champ | Format |
+|---|---|
+| `description` | Texte libre, 500 caractères max |
+| `birthDate` | Date `YYYY-MM-DD`, pas dans le futur |
+| `gender` | `homme`, `femme` ou `autre` |
+| `currentJobPosition` | Texte libre, 50 caractères max |
 
 ### Rôles
 
@@ -59,7 +70,7 @@ Schémas de requête et de réponse : voir Swagger (`/swagger`).
 | POST | `/users/refresh` | Aucune | Renvoie un nouveau token à partir du `refreshToken` |
 | POST | `/users/convert` | Token | Transforme le compte anonyme courant en compte `user` (email, mot de passe) |
 | GET | `/users/me` | Token | Renvoie le compte courant |
-| PUT | `/users/me` | Token | Modifie le compte courant (nom affiché, email, mot de passe, [photo de profil](#photo-de-profil)) |
+| PUT | `/users/me` | Token | Modifie le compte courant (nom affiché, email, mot de passe, [photo de profil](#photo-de-profil), [champs de profil](#champs-de-profil)) |
 | DELETE | `/users/me` | Token | Supprime le compte Firebase et le document Firestore |
 | PATCH | `/users/{uid}/ban` | Admin | Passe le rôle de l'utilisateur à `banned` |
 | PATCH | `/users/{uid}/unban` | Admin | Repasse le rôle de l'utilisateur à `user` |

@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -159,6 +160,25 @@ class UserServiceTest {
     }
 
     @Test
+    void updateWithValidProfileFieldsReturnsUser() {
+        String header = "Bearer token";
+        String uid = "user123";
+        UpdateRequest request = new UpdateRequest();
+        request.setDescription("Étudiant en informatique");
+        request.setBirthDate("2002-05-14");
+        request.setGender("femme");
+        request.setCurrentJobPosition("Développeuse backend");
+        UserResponse expected = new UserResponse();
+        when(authService.verifyToken(header)).thenReturn(uid);
+        when(userRepository.update(uid, request)).thenReturn(expected);
+
+        UserResponse actual = userService.update(header, request);
+
+        assertEquals(expected, actual);
+        verify(userRepository).update(uid, request);
+    }
+
+    @Test
     void updateThrows400WhenProfilePictureNotDataUrl() {
         assertProfilePictureRejected("https://example.com/avatar.jpg");
     }
@@ -185,6 +205,90 @@ class UserServiceTest {
     @Test
     void updateThrows400WhenProfilePictureContentDoesNotMatchType() {
         assertProfilePictureRejected(dataUrl("png", new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x00}));
+    }
+
+    @Test
+    void updateWithEmptyProfileFieldsReturnsUser() {
+        String header = "Bearer token";
+        String uid = "user123";
+        UpdateRequest request = new UpdateRequest();
+        request.setDescription("");
+        request.setBirthDate("");
+        request.setGender("");
+        request.setCurrentJobPosition("");
+        UserResponse expected = new UserResponse();
+        when(authService.verifyToken(header)).thenReturn(uid);
+        when(userRepository.update(uid, request)).thenReturn(expected);
+
+        UserResponse actual = userService.update(header, request);
+
+        assertEquals(expected, actual);
+        verify(userRepository).update(uid, request);
+    }
+
+    @Test
+    void updateThrows400WhenDescriptionTooLong() {
+        String header = "Bearer token";
+        UpdateRequest request = new UpdateRequest();
+        request.setDescription("a".repeat(501));
+        when(authService.verifyToken(header)).thenReturn("user123");
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
+
+        assertEquals(400, ex.getResponse().getStatus());
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void updateThrows400WhenCurrentJobPositionTooLong() {
+        String header = "Bearer token";
+        UpdateRequest request = new UpdateRequest();
+        request.setCurrentJobPosition("a".repeat(51));
+        when(authService.verifyToken(header)).thenReturn("user123");
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
+
+        assertEquals(400, ex.getResponse().getStatus());
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void updateThrows400WhenGenderInvalid() {
+        String header = "Bearer token";
+        UpdateRequest request = new UpdateRequest();
+        request.setGender("inconnu");
+        when(authService.verifyToken(header)).thenReturn("user123");
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
+
+        assertEquals(400, ex.getResponse().getStatus());
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void updateThrows400WhenBirthDateMalformed() {
+        String header = "Bearer token";
+        UpdateRequest request = new UpdateRequest();
+        request.setBirthDate("14/05/2002");
+        when(authService.verifyToken(header)).thenReturn("user123");
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
+
+        assertEquals(400, ex.getResponse().getStatus());
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void updateThrows400WhenBirthDateInFuture() {
+        String header = "Bearer token";
+        UpdateRequest request = new UpdateRequest();
+        request.setBirthDate(LocalDate.now().plusDays(1).toString());
+        when(authService.verifyToken(header)).thenReturn("user123");
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
+
+        assertEquals(400, ex.getResponse().getStatus());
+        verifyNoInteractions(userRepository);
     }
 
     @Test

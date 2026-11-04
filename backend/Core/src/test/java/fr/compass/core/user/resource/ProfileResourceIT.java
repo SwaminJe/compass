@@ -45,6 +45,20 @@ class ProfileResourceIT {
     }
 
     @Test
+    void getProfile_noToken_shouldReturnProfileFields() {
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .get("/profile/" + TEST_UID)
+                .then()
+                .statusCode(200)
+                .body("$", hasKey("description"))
+                .body("$", hasKey("birthDate"))
+                .body("$", hasKey("gender"))
+                .body("$", hasKey("currentJobPosition"));
+    }
+
+    @Test
     void getProfile_noToken_shouldNotReturnStatusOnReviews() {
         given()
                 .contentType(ContentType.JSON)

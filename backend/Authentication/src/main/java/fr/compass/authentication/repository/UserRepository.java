@@ -89,6 +89,7 @@ public class UserRepository {
             userData.put("displayName", userRecord.getDisplayName());
             userData.put("role", "user");
             userData.put("profilePicture", null);
+            putEmptyProfileFields(userData);
             db.collection(COLLECTION).document(userRecord.getUid()).set(userData).get();
 
             return UserResponse.builder()
@@ -131,6 +132,7 @@ public class UserRepository {
             userData.put("uid", localId);
             userData.put("role", "anonymous");
             userData.put("profilePicture", null);
+            putEmptyProfileFields(userData);
             db.collection("users").document(localId).set(userData).get();
 
             return LoginResponse.builder()
@@ -234,6 +236,10 @@ public class UserRepository {
                     .displayName(doc.getString("displayName"))
                     .role(doc.getString("role"))
                     .profilePicture(doc.getString("profilePicture"))
+                    .description(doc.getString("description"))
+                    .birthDate(doc.getString("birthDate"))
+                    .gender(doc.getString("gender"))
+                    .currentJobPosition(doc.getString("currentJobPosition"))
                     .build();
 
         } catch (WebApplicationException e) {
@@ -259,6 +265,11 @@ public class UserRepository {
             if (request.getProfilePicture() != null) {
                 updates.put("profilePicture", request.getProfilePicture().isBlank() ? null : request.getProfilePicture());
             }
+            // Profile fields only live in Firestore; an empty string clears the field
+            if (request.getDescription() != null) updates.put("description", emptyToNull(request.getDescription()));
+            if (request.getBirthDate() != null) updates.put("birthDate", emptyToNull(request.getBirthDate()));
+            if (request.getGender() != null) updates.put("gender", emptyToNull(request.getGender()));
+            if (request.getCurrentJobPosition() != null) updates.put("currentJobPosition", emptyToNull(request.getCurrentJobPosition()));
             if (!updates.isEmpty()) db.collection(COLLECTION).document(uid).update(updates).get();
 
             return findByUid(uid);
@@ -315,5 +326,16 @@ public class UserRepository {
         } catch (Exception e) {
             throw new WebApplicationException(e.getMessage(), 400);
         }
+    }
+
+    private void putEmptyProfileFields(Map<String, Object> userData) {
+        userData.put("description", null);
+        userData.put("birthDate", null);
+        userData.put("gender", null);
+        userData.put("currentJobPosition", null);
+    }
+
+    private String emptyToNull(String value) {
+        return value.isBlank() ? null : value;
     }
 }

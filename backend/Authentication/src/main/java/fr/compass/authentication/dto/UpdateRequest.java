@@ -8,4 +8,8 @@ public class UpdateRequest {
     private String email;
     private String password;
     private String profilePicture;
+    private String description;
+    private String birthDate;
+    private String gender;
+    private String currentJobPosition;
 }

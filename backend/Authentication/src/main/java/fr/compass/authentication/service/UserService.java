@@ -9,6 +9,9 @@ import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.util.Base64;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -19,6 +22,9 @@ public class UserService {
 
     private static final int PROFILE_PICTURE_MAX_BYTES = 200 * 1024;
     private static final Pattern PROFILE_PICTURE_PATTERN = Pattern.compile("^data:image/(jpeg|png|webp);base64,(.+)$");
+    private static final int DESCRIPTION_MAX_LENGTH = 500;
+    private static final int JOB_POSITION_MAX_LENGTH = 50;
+    private static final List<String> GENDERS = List.of("homme", "femme", "autre");
 
     @Inject
     UserRepository userRepository;
@@ -62,6 +68,7 @@ public class UserService {
         if (request.getProfilePicture() != null && !request.getProfilePicture().isBlank()) {
             validateProfilePicture(request.getProfilePicture());
         }
+        validateProfileFields(request);
         return userRepository.update(uid, request);
     }
 
@@ -127,5 +134,31 @@ public class UserService {
             if ((bytes[offset + i] & 0xFF) != signature[i]) return false;
         }
         return true;
+    }
+    // Empty strings are allowed: they clear the field
+    private void validateProfileFields(UpdateRequest request) {
+        if (request.getDescription() != null && request.getDescription().length() > DESCRIPTION_MAX_LENGTH) {
+            throw new WebApplicationException("Description must be at most " + DESCRIPTION_MAX_LENGTH + " characters", 400);
+        }
+
+        if (request.getCurrentJobPosition() != null && request.getCurrentJobPosition().length() > JOB_POSITION_MAX_LENGTH) {
+            throw new WebApplicationException("Current job position must be at most " + JOB_POSITION_MAX_LENGTH + " characters", 400);
+        }
+
+        if (request.getGender() != null && !request.getGender().isBlank() && !GENDERS.contains(request.getGender())) {
+            throw new WebApplicationException("Gender must be one of " + GENDERS, 400);
+        }
+
+        if (request.getBirthDate() != null && !request.getBirthDate().isBlank()) {
+            LocalDate birthDate;
+            try {
+                birthDate = LocalDate.parse(request.getBirthDate());
+            } catch (DateTimeParseException e) {
+                throw new WebApplicationException("Birth date must use the YYYY-MM-DD format", 400);
+            }
+            if (birthDate.isAfter(LocalDate.now())) {
+                throw new WebApplicationException("Birth date cannot be in the future", 400);
+            }
+        }
     }
 }

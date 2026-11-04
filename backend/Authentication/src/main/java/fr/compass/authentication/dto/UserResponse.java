@@ -15,4 +15,8 @@ public class UserResponse {
     private String displayName;
     private String role;
     private String profilePicture;
+    private String description;
+    private String birthDate;
+    private String gender;
+    private String currentJobPosition;
 }
