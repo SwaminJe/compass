@@ -142,6 +142,7 @@ services:
       - QUARKUS_HTTP_CORS_ORIGINS=${CORS_ORIGINS:-${PUBLIC_URL:-https://compass.lucasbonnet.fr}}
       - COMPASS_GRAPH_URL=http://graph:8081
       - COMPASS_MODERATION_URL=http://moderation:8083
+      - COMPASS_MODERATION_AUTO_APPROVE=${MODERATION_AUTO_APPROVE:-false}
     volumes:
       - ./backend/Core/src/main/resources/firebase-service-account.json:/app/firebase-service-account.json:ro
     depends_on:

@@ -18,11 +18,19 @@ public class ModerationClient {
     @ConfigProperty(name = "compass.moderation.url", defaultValue = "http://localhost:8083")
     String moderationUrl;
 
+    // When enabled, the Moderation service is not called and every review, thread and message is approved.
+    @ConfigProperty(name = "compass.moderation.auto-approve", defaultValue = "false")
+    boolean autoApprove;
+
+    private static final ModerationResult AUTO_APPROVED = new ModerationResult("ok", null);
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public ModerationResult moderate(String schoolOrCompany, String review) {
+        if (autoApprove) {
+            return AUTO_APPROVED;
+        }
         try {
             String requestBody = objectMapper.writeValueAsString(Map.of(
                     "schoolOrCompany", schoolOrCompany,
@@ -52,6 +60,9 @@ public class ModerationClient {
     }
 
     public ModerationResult moderateForum(String schoolOrCompany, String message) {
+        if (autoApprove) {
+            return AUTO_APPROVED;
+        }
         try {
             String requestBody = objectMapper.writeValueAsString(Map.of(
                     "schoolOrCompany", schoolOrCompany,

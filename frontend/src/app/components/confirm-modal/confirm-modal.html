@@ -1,0 +1,60 @@
+<div
+  class="fixed inset-0 bg-[rgba(0,0,0,0.3)] z-40 flex items-center justify-center"
+  (click)="!busy && cancelled.emit()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-2xl w-104 max-w-[92vw] p-6"
+    role="alertdialog"
+    aria-modal="true"
+    [attr.aria-label]="title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex items-start gap-4">
+      <span
+        class="flex items-center justify-center w-10 h-10 rounded-full shrink-0"
+        [class]="danger ? 'bg-[#e53935]/10 text-[#e53935]' : 'bg-[#03045E]/10 text-[#03045E]'"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          @if (danger) {
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          } @else {
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          }
+        </svg>
+      </span>
+      <div class="flex flex-col gap-1 min-w-0">
+        <h2 class="text-lg font-bold text-[#03045E]">{{ title }}</h2>
+        @if (message) {
+          <p class="text-sm text-black/60 leading-relaxed">{{ message }}</p>
+        }
+      </div>
+    </div>
+
+    @if (error) {
+      <p class="mt-4 text-sm text-[#e53935]">{{ error }}</p>
+    }
+
+    <div class="flex justify-end gap-2 mt-6">
+      <button
+        (click)="cancelled.emit()"
+        [disabled]="busy"
+        class="rounded-full px-5 py-2 text-sm font-semibold text-[#03045E] hover:bg-[#03045E]/5 disabled:opacity-40"
+      >
+        Annuler
+      </button>
+      <button
+        (click)="confirmed.emit()"
+        [disabled]="busy"
+        class="text-white rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        [class]="danger ? 'bg-[#e53935] hover:bg-[#c62828]' : 'bg-[#03045E] hover:bg-[#1a1a80]'"
+      >
+        {{ busy ? 'Patientez…' : confirmLabel }}
+      </button>
+    </div>
+  </div>
+</div>

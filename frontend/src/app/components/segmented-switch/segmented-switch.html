@@ -1,0 +1,21 @@
+<div class="switch" role="radiogroup" [attr.aria-label]="ariaLabel">
+  <div
+    class="switch-slider"
+    [class.ready]="sliderWidth() > 0"
+    [style.left.px]="sliderLeft()"
+    [style.width.px]="sliderWidth()"
+  ></div>
+  @for (option of options; track option.value) {
+    <button
+      #optionButton
+      type="button"
+      role="radio"
+      class="switch-btn"
+      [class.active]="option.value === current()"
+      [attr.aria-checked]="option.value === current()"
+      (click)="select(option.value)"
+    >
+      {{ option.label }}
+    </button>
+  }
+</div>

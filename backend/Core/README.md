@@ -154,6 +154,18 @@ Dans les cas `rejete` et `incertain`, la raison donnée par Moderation est enreg
 
 Hors profil dev, Moderation répond toujours `503` : tous les contenus passent alors en `pending` et attendent une décision d'un admin.
 
+### Validation automatique
+
+Avec `compass.moderation.auto-approve=true`, Core n'appelle pas Moderation et traite chaque création comme une réponse `ok` : les avis sont `published`, les threads et messages `visible`, avec `aiDecision` à `ok`.
+
+| Environnement | Valeur par défaut | Activer / désactiver |
+|---|---|---|
+| Profil dev (`mvn quarkus:dev`) | `true` | `%dev.compass.moderation.auto-approve` dans `application.properties` |
+| Docker | `false` | `MODERATION_AUTO_APPROVE=true` dans le `.env` à la racine |
+| Tests | `false` | — |
+
+Les signalements restent actifs : un message ou un avis signalé par 3 utilisateurs distincts repasse en `pending`. Les contenus validés automatiquement sont comptés comme validés par l'IA dans les statistiques de modération.
+
 ---
 
 ## Appels vers les autres services

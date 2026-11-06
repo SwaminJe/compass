@@ -1,0 +1,84 @@
+<div
+  class="fixed inset-0 bg-[rgba(0,0,0,0.3)] z-40 flex items-center justify-center"
+  (click)="closed.emit()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-2xl w-120 max-w-[92vw] max-h-[88vh] overflow-y-auto p-6"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold text-[#03045E]">Signaler ce message</h2>
+      <button (click)="closed.emit()" class="text-2xl leading-none text-[#03045E] hover:opacity-70">
+        &times;
+      </button>
+    </div>
+
+    @if (submitSucceeded()) {
+      <p class="text-black/80">
+        Merci, votre signalement a bien été pris en compte. Notre équipe de modération va
+        l'examiner.
+      </p>
+      <button
+        (click)="closed.emit()"
+        class="mt-4 bg-[#03045E] text-white rounded-full px-5 py-2 text-sm font-semibold"
+      >
+        Fermer
+      </button>
+    } @else {
+      <p class="text-sm text-black/60 mb-3">Pourquoi signalez-vous ce message ?</p>
+      <div class="flex flex-col gap-2">
+        @for (option of reasons; track option) {
+          <label
+            class="flex items-center gap-3 rounded-xl border px-4 py-2.5 cursor-pointer text-sm transition-colors"
+            [class]="
+              reason() === option
+                ? 'border-[#03045E] bg-[#03045E]/5 text-[#03045E] font-semibold'
+                : 'border-black/10 text-black/80 hover:border-[#03045E]/40'
+            "
+          >
+            <input
+              type="radio"
+              name="report-reason"
+              class="accent-[#03045E]"
+              [checked]="reason() === option"
+              (change)="reason.set(option)"
+            />
+            {{ option }}
+          </label>
+        }
+      </div>
+
+      <label class="flex flex-col gap-1 text-sm text-black/70 mt-4">
+        Précisions {{ reason() === 'Autre' ? '' : '(optionnel)' }}
+        <textarea
+          rows="3"
+          maxlength="500"
+          [value]="details()"
+          (input)="details.set($any($event.target).value)"
+          class="border border-black/10 rounded-lg px-3 py-2 resize-none"
+          placeholder="Ajoutez du contexte pour les modérateurs…"
+        ></textarea>
+      </label>
+
+      @if (submitError()) {
+        <p class="mt-3 text-sm text-[#e53935]">{{ submitError() }}</p>
+      }
+
+      <div class="flex justify-end gap-2 mt-5">
+        <button
+          (click)="closed.emit()"
+          class="rounded-full px-5 py-2 text-sm font-semibold text-[#03045E] hover:bg-[#03045E]/5"
+        >
+          Annuler
+        </button>
+        <button
+          (click)="submit()"
+          [disabled]="!canSubmit"
+          class="bg-[#e53935] text-white rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {{ submitting() ? 'Envoi…' : 'Signaler' }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

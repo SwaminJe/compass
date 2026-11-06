@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -m 15 http://localhost:8082/forum/threads/a1000000-0000-0000-0000-000000000001/messages)"
+    ]
+  }
+}
