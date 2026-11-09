@@ -13,6 +13,16 @@ export interface ReviewCardResponse {
   type: string;
 }
 
+// Moderation runs when the review is created: `published` is visible right away,
+// `pending` waits for a moderator, `rejected` is refused (`reason` says why).
+export type ReviewStatus = 'published' | 'pending' | 'rejected';
+
+export interface CreateReviewResponse {
+  id: string | null;
+  status: ReviewStatus;
+  reason: string | null;
+}
+
 export interface PagedReviewResponse {
   items: ReviewCardResponse[];
   hasNext: boolean;
@@ -21,6 +31,8 @@ export interface PagedReviewResponse {
 export interface ReviewDetailResponse {
   id: string;
   title: string;
+  // null for anonymous reviews
+  user_id?: string | null;
   displayName: string;
   type: string;
   dateStart: string;
@@ -64,18 +76,19 @@ export class ReviewService {
     return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
   }
 
-  createSchoolReview(body: CreateSchoolReviewRequest): Observable<string> {
-    return this.http.post<string>(`${this.baseUrl}/reviews/school`, body, {
+  createSchoolReview(body: CreateSchoolReviewRequest): Observable<CreateReviewResponse> {
+    return this.http.post<CreateReviewResponse>(`${this.baseUrl}/reviews/school`, body, {
       headers: this.authHeaders(),
     });
   }
 
-  createInternshipReview(body: CreateInternshipReviewRequest): Observable<string> {
-    return this.http.post<string>(`${this.baseUrl}/reviews/internship`, body, {
+  createInternshipReview(body: CreateInternshipReviewRequest): Observable<CreateReviewResponse> {
+    return this.http.post<CreateReviewResponse>(`${this.baseUrl}/reviews/internship`, body, {
       headers: this.authHeaders(),
     });
   }
 
+  // Admin only (moderation).
   updateReviewStatus(id: string, status: string): Observable<void> {
     return this.http.patch<void>(
       `${this.baseUrl}/reviews/${id}`,
@@ -94,6 +107,14 @@ export class ReviewService {
     return this.http.get<PagedReviewResponse>(`${this.baseUrl}/reviews/company/${companyId}`, {
       params: { page: `${page}`, size: `${size}` },
     });
+  }
+
+  reportReview(id: string, reason: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.baseUrl}/reviews/${id}/report`,
+      { reason },
+      { headers: this.authHeaders() },
+    );
   }
 
   getReviewDetail(id: string): Observable<ReviewDetailResponse> {

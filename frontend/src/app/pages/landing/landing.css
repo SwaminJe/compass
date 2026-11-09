@@ -3,40 +3,6 @@
   overflow: hidden;
 }
 
-.landing-navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background-color: var(--color-primary-light);
-  padding: 0 24px;
-  height: 64px;
-  box-sizing: border-box;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-}
-.landing-logo {
-  height: 32px;
-  object-fit: contain;
-}
-.landing-login-btn {
-  background: var(--color-accent);
-  color: var(--color-text-light);
-  border: none;
-  border-radius: var(--radius-full);
-  padding: 10px 22px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.landing-login-btn:hover {
-  background: var(--color-accent-hover);
-}
-
 .landing-hero {
   display: flex;
   flex-direction: column;

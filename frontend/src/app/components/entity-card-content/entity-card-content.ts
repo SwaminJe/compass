@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { SchoolCardResponse, CompanyCardResponse, entityImageUrl } from '../../services/entity-card';
+import { SchoolCardResponse, CompanyCardResponse } from '../../services/entity-card';
 import { TokenService } from '../../services/token';
 import { EntityReviewList } from '../entity-review-list/entity-review-list';
+import { EntityAvatar } from '../entity-avatar/entity-avatar';
 
 interface SubRating {
   label: string;
@@ -10,7 +11,7 @@ interface SubRating {
 
 @Component({
   selector: 'app-entity-card-content',
-  imports: [EntityReviewList],
+  imports: [EntityReviewList, EntityAvatar],
   templateUrl: './entity-card-content.html',
   styleUrl: './entity-card-content.css',
 })
@@ -25,14 +26,6 @@ export class EntityCardContent {
 
   isLoggedIn(): boolean {
     return this.tokenService.isLoggedIn();
-  }
-
-  get badgeLetter(): string {
-    return this.isCompany ? 'E' : 'É';
-  }
-
-  get imageUrl(): string | null {
-    return entityImageUrl(this.entity.image);
   }
 
   get domainLabel(): string {

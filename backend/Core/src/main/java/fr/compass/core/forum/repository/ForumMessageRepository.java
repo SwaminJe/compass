@@ -6,7 +6,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,6 +28,36 @@ public class ForumMessageRepository implements PanacheRepositoryBase<ForumMessag
 
     public Optional<ForumMessageEntity> findFirstByThreadId(UUID threadId) {
         return find("thread.id = ?1 AND isFirst = true", threadId).firstResultOptional();
+    }
+
+    /** Visible message count of each thread, in a single query. Threads without messages are absent. */
+    public Map<UUID, Long> countVisibleByThreadIds(Collection<UUID> threadIds) {
+        Map<UUID, Long> counts = new HashMap<>();
+        if (threadIds.isEmpty()) return counts;
+        em.createQuery("""
+                        SELECT m.thread.id, COUNT(m) FROM ForumMessageEntity m
+                        WHERE m.thread.id IN :ids AND m.status = :status
+                        GROUP BY m.thread.id
+                        """, Object[].class)
+                .setParameter("ids", threadIds)
+                .setParameter("status", ForumMessageEntity.MessageStatus.visible)
+                .getResultList()
+                .forEach(row -> counts.put((UUID) row[0], (Long) row[1]));
+        return counts;
+    }
+
+    /** Whether the opening message of each thread was posted anonymously, in a single query. */
+    public Map<UUID, Boolean> firstMessageAnonymousByThreadIds(Collection<UUID> threadIds) {
+        Map<UUID, Boolean> anonymous = new HashMap<>();
+        if (threadIds.isEmpty()) return anonymous;
+        em.createQuery("""
+                        SELECT m.thread.id, m.anonymous FROM ForumMessageEntity m
+                        WHERE m.thread.id IN :ids AND m.isFirst = true
+                        """, Object[].class)
+                .setParameter("ids", threadIds)
+                .getResultList()
+                .forEach(row -> anonymous.put((UUID) row[0], Boolean.TRUE.equals(row[1])));
+        return anonymous;
     }
 
     public List<ForumMessageEntity> findByStatusPaged(ForumMessageEntity.MessageStatus status, int page, int size) {

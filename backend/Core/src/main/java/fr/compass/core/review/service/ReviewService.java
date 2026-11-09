@@ -4,6 +4,7 @@ import com.google.firebase.auth.*;
 import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.company.repository.CompanyRepository;
 import fr.compass.core.review.client.GraphClient;
+import fr.compass.core.user.service.DisplayNameService;
 import fr.compass.core.review.client.ModerationClient;
 import fr.compass.core.review.dto.*;
 import fr.compass.core.review.entity.InternshipReview;
@@ -56,6 +57,9 @@ public class ReviewService {
 
     @Inject
     GraphClient graphClient;
+
+    @Inject
+    DisplayNameService displayNameService;
 
     @Inject
     ReportRepository reportRepository;
@@ -281,7 +285,7 @@ public class ReviewService {
                 .collect(Collectors.groupingBy(ReportEntity::getReviewId));
 
         List<String> userIds = slice.stream().map(ReviewEntity::getUserId).toList();
-        Map<String, String> displayNames = batchResolveDisplayNames(userIds);
+        Map<String, String> displayNames = displayNameService.resolve(userIds);
 
         List<PendingReviewResponse> items = slice.stream()
                 .map(review -> toModeratedReviewResponse(
@@ -323,27 +327,6 @@ public class ReviewService {
         }
     }
 
-    private Map<String, String> batchResolveDisplayNames(List<String> userIds) {
-        List<String> distinctIds = userIds.stream().filter(Objects::nonNull).distinct().toList();
-        if (distinctIds.isEmpty()) return Map.of();
-
-        try {
-            List<UserIdentifier> identifiers = distinctIds.stream()
-                    .<UserIdentifier>map(UidIdentifier::new)
-                    .collect(Collectors.toList());
-            GetUsersResult result = FirebaseAuth.getInstance().getUsers(identifiers);
-
-            Map<String, String> names = new HashMap<>();
-            for (UserRecord user : result.getUsers()) {
-                String name = user.getDisplayName();
-                names.put(user.getUid(), (name != null && !name.isBlank()) ? name : "Anonymous");
-            }
-            return names;
-        } catch (Exception e) {
-            return Map.of();
-        }
-    }
-
     private void recalculateStats(ReviewEntity review, String authHeader) {
         if (review.getType() == ReviewEntity.ReviewType.school) {
             SchoolReview sr = reviewRepository.getSchoolReview(review.getId());
@@ -354,7 +337,8 @@ public class ReviewService {
         }
     }
 
-    private void recalculateSchoolStats(UUID schoolId, String authHeader) {
+    // Recomputes the school averages from its published reviews and pushes them to the graph.
+    public void recalculateSchoolStats(UUID schoolId, String authHeader) {
         schoolReviewRepository.recalculateSchoolStats(schoolId);
         SchoolEntity school = schoolRepository.findById(schoolId);
         if (school == null) return;
@@ -362,7 +346,8 @@ public class ReviewService {
         graphClient.updateSchoolStats(schoolId, school.getRatingAvg(), school.getReviewCount(), authHeader);
     }
 
-    private void recalculateCompanyStats(UUID companyId, String authHeader) {
+    // Recomputes the company averages from its published reviews and pushes them to the graph.
+    public void recalculateCompanyStats(UUID companyId, String authHeader) {
         internshipReviewRepository.recalculateCompanyStats(companyId);
         CompanyEntity company = companyRepository.findById(companyId);
         if (company == null) return;
@@ -374,6 +359,12 @@ public class ReviewService {
         boolean hasNext = rows.size() > size;
         List<Object[]> slice = hasNext ? rows.subList(0, size) : rows;
 
+        // One Firebase lookup for the whole page instead of one per review.
+        Map<String, String> names = displayNameService.resolve(slice.stream()
+                .filter(row -> !Boolean.TRUE.equals(row[4]))
+                .map(row -> (String) row[3])
+                .toList());
+
         List<ReviewCardResponse> items = new ArrayList<>();
         for (Object[] row : slice) {
             UUID id = (UUID) row[0];
@@ -382,7 +373,7 @@ public class ReviewService {
             String userId = (String) row[3];
             Boolean anonymous = (Boolean) row[4];
             String type = (String) row[6];
-            String displayName = resolveDisplayNameFromFields(anonymous, userId);
+            String displayName = DisplayNameService.nameFor(names, userId, anonymous);
             items.add(new ReviewCardResponse(id, title, ratingGlobal, displayName, type));
         }
 
@@ -394,13 +385,7 @@ public class ReviewService {
     }
 
     private String resolveDisplayNameFromFields(Boolean anonymous, String userId) {
-        if (Boolean.TRUE.equals(anonymous) || userId == null) return "Anonymous";
-        try {
-            String name = FirebaseAuth.getInstance().getUser(userId).getDisplayName();
-            return (name != null && !name.isBlank()) ? name : "Anonymous";
-        } catch (Exception e) {
-            return "Anonymous";
-        }
+        return displayNameService.displayName(userId, anonymous);
     }
 
     private ReviewEntity.ReviewStatus resolveStatus(ModerationResult moderation) {

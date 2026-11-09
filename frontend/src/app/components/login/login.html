@@ -16,7 +16,13 @@
 @if (errorMessage()) {
   <p class="error">{{ errorMessage() }}</p>
 }
-<p class="forgot-link">Mot de passe oublié ?<br /> <a routerLink="/forgot">Réinitialiser le mot de passe</a></p>
+<a
+  class="forgot-link"
+  routerLink="/forgot"
+  [queryParams]="email().trim() ? { email: email().trim() } : {}"
+>
+  Mot de passe oublié ?
+</a>
 <button (click)="onLogin()" [disabled]="loading()">
   @if (loading()) {
     <span class="spinner"></span>

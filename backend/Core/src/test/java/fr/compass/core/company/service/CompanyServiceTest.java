@@ -5,7 +5,9 @@ import fr.compass.core.company.dto.CompanyDetailResponse;
 import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.company.repository.CompanyRepository;
 import fr.compass.core.forum.entity.ForumThreadEntity;
-import fr.compass.core.forum.repository.ForumMessageRepository;
+import fr.compass.core.forum.dto.ForumThreadSummary;
+import fr.compass.core.forum.service.ForumThreadService;
+import fr.compass.core.user.service.DisplayNameService;
 import fr.compass.core.forum.repository.ForumThreadRepository;
 import fr.compass.core.review.entity.InternshipReview;
 import fr.compass.core.review.entity.ReviewEntity;
@@ -32,7 +34,8 @@ class CompanyServiceTest {
     @Mock CompanyRepository companyRepository;
     @Mock IntershipReviewRepository intershipReviewRepository;
     @Mock ForumThreadRepository forumThreadRepository;
-    @Mock ForumMessageRepository forumMessageRepository;
+    @Mock ForumThreadService forumThreadService;
+    @Mock DisplayNameService displayNameService;
 
     @InjectMocks
     CompanyService companyService;
@@ -179,7 +182,12 @@ class CompanyServiceTest {
         when(companyRepository.findById(COMPANY_ID)).thenReturn(makeCompany());
         when(intershipReviewRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.of());
         when(forumThreadRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.of(thread));
-        when(forumMessageRepository.findByThreadId(thread.getId())).thenReturn(List.of());
+        when(forumThreadService.summarize(List.of(thread))).thenReturn(List.of(ForumThreadSummary.builder()
+                .id(thread.getId())
+                .title(thread.getTitle())
+                .messageCount(0)
+                .anonymous(false)
+                .build()));
 
         CompanyDetailResponse detail = companyService.getDetail(COMPANY_ID);
 

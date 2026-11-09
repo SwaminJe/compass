@@ -33,7 +33,7 @@ VALUES (
             'Vie associative très développée'
         ],
         4.0,
-        33,
+        3,
         NOW()
     ),
     (

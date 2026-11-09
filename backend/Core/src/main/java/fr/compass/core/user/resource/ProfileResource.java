@@ -65,7 +65,7 @@ public class ProfileResource {
         if (!uid.equals(callerUid)) {
             return Response.status(403).entity("{\"error\":\"Forbidden\"}").build();
         }
-        profileService.deleteReview(uid, reviewId);
+        profileService.deleteReview(uid, reviewId, authHeader);
         return Response.noContent().build();
     }
 

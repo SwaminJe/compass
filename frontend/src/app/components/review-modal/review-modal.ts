@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
 import { NodeSelection } from '../flowchart-graph/flowchart-graph';
 import { StarRatingInput } from '../star-rating-input/star-rating-input';
-import { ReviewService } from '../../services/review';
+import { HttpErrorResponse } from '@angular/common/http';
+import { CreateReviewResponse, ReviewService } from '../../services/review';
 import {
   CreateInternshipReviewRequest,
   CreateSchoolReviewRequest,
@@ -35,7 +36,7 @@ type WizardStep = RatingStep | SimpleStep;
 
 const SALARY_RANGE_OPTIONS: SalaryRange[] = [
   'none',
-  'less_than_500',
+  'between_less_than_500',
   'between_500_and_800',
   'between_800_and_1200',
   'between_1200_and_1500',
@@ -61,6 +62,7 @@ export class ReviewModal implements OnInit {
   submitting = signal(false);
   submitError = signal<string | null>(null);
   submitSucceeded = signal(false);
+  result = signal<CreateReviewResponse | null>(null);
 
   constructor(private reviewService: ReviewService) {}
 
@@ -201,24 +203,31 @@ export class ReviewModal implements OnInit {
       ? this.reviewService.createInternshipReview(this.buildInternshipRequest())
       : this.reviewService.createSchoolReview(this.buildSchoolRequest());
     request$.subscribe({
-      next: (id) => {
-        this.reviewService.updateReviewStatus(id, 'published').subscribe({
-          next: () => {
-            this.submitting.set(false);
-            this.submitSucceeded.set(true);
-          },
-          error: (err) => {
-            this.submitting.set(false);
-            this.submitError.set('Une erreur est survenue. Réessaie plus tard.');
-            console.error('Failed to update review status:', err);
-          },
-        });
-      },
-      error: (err) => {
+      next: (result) => {
         this.submitting.set(false);
-        this.submitError.set('Une erreur est survenue. Réessaie plus tard.');
+        this.result.set(result);
+        this.submitSucceeded.set(true);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.submitting.set(false);
+        this.submitError.set(this.errorMessage(err));
         console.error('Failed to submit review:', err);
       },
     });
+  }
+
+  private errorMessage(err: HttpErrorResponse): string {
+    switch (err.status) {
+      case 400:
+        return 'Certaines informations sont invalides. Vérifie le formulaire.';
+      case 401:
+        return 'Ta session a expiré, reconnecte-toi.';
+      case 403:
+        return 'Tu dois avoir un compte inscrit pour publier un avis.';
+      case 404:
+        return this.isCompany ? "Cette entreprise n'existe plus." : "Cette école n'existe plus.";
+      default:
+        return 'Une erreur est survenue. Réessaie plus tard.';
+    }
   }
 }

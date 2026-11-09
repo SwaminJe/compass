@@ -35,6 +35,27 @@ export interface CompanyCardResponse {
   ratingTasks: number;
 }
 
+export interface EntityReviewSummary {
+  id: string;
+  userId: string | null;
+  displayName: string;
+  ratingGlobal: number;
+  content: string;
+  // School reviews
+  program?: string | null;
+  // Internship reviews
+  position?: string | null;
+  type?: 'stage' | 'alternance' | null;
+}
+
+export interface SchoolDetailResponse extends SchoolCardResponse {
+  reviews: EntityReviewSummary[];
+}
+
+export interface CompanyDetailResponse extends CompanyCardResponse {
+  reviews: EntityReviewSummary[];
+}
+
 // Backend stores paths like "public/entityavatar/epita.png"; Angular serves
 // the contents of frontend/public at the site root, so strip that prefix.
 export function entityImageUrl(image: string | null | undefined): string | null {
@@ -58,5 +79,14 @@ export class EntityCardService {
 
   getCompanyCard(id: string): Observable<CompanyCardResponse> {
     return this.http.get<CompanyCardResponse>(`${this.baseUrl}/companies/${id}/card`);
+  }
+
+  // Full entity with every published review (summaries, no paging).
+  getSchoolDetail(id: string): Observable<SchoolDetailResponse> {
+    return this.http.get<SchoolDetailResponse>(`${this.baseUrl}/schools/${id}`);
+  }
+
+  getCompanyDetail(id: string): Observable<CompanyDetailResponse> {
+    return this.http.get<CompanyDetailResponse>(`${this.baseUrl}/companies/${id}`);
   }
 }

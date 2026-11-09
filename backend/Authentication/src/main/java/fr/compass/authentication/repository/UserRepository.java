@@ -192,6 +192,41 @@ public class UserRepository {
         }
     }
 
+    // Firebase emails the reset link itself. An unknown address is not reported
+    // back, so the endpoint cannot be used to find out which emails have an account.
+    public void sendPasswordResetEmail(String email) {
+        try {
+            String body = new ObjectMapper().writeValueAsString(
+                    Map.of("requestType", "PASSWORD_RESET", "email", email)
+            );
+
+            HttpRequest httpRequest = HttpRequest.newBuilder()
+                    .uri(URI.create("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=" + apiKey))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+
+            HttpResponse<String> response = this.httpClient
+                    .send(httpRequest, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200 || response.body().contains("EMAIL_NOT_FOUND")) {
+                return;
+            }
+            if (response.body().contains("TOO_MANY_ATTEMPTS_TRY_LATER")) {
+                throw new WebApplicationException("Too many attempts, try again later", 429);
+            }
+            if (response.body().contains("INVALID_EMAIL")) {
+                throw new WebApplicationException("Invalid email", 400);
+            }
+            throw new WebApplicationException("Password reset failed", 502);
+
+        } catch (WebApplicationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 500);
+        }
+    }
+
     public LoginResponse convertAnonymous(String authHeader, RegisterRequest request) {
         try {
             String token = authHeader.substring(7);

@@ -2,7 +2,7 @@ export type InternshipType = 'stage' | 'alternance';
 
 export type SalaryRange =
   | 'none'
-  | 'less_than_500'
+  | 'between_less_than_500'
   | 'between_500_and_800'
   | 'between_800_and_1200'
   | 'between_1200_and_1500'
@@ -79,7 +79,7 @@ export const INTERNSHIP_RATING_LABELS = {
 
 export const SALARY_RANGE_LABELS: Record<SalaryRange, string> = {
   none: 'Aucune rémunération',
-  less_than_500: 'Moins de 500 € / mois',
+  between_less_than_500: 'Moins de 500 € / mois',
   between_500_and_800: '500 € - 800 € / mois',
   between_800_and_1200: '800 € - 1200 € / mois',
   between_1200_and_1500: '1200 € - 1500 € / mois',

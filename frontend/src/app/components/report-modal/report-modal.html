@@ -1,5 +1,5 @@
 <div
-  class="fixed inset-0 bg-[rgba(0,0,0,0.3)] z-40 flex items-center justify-center"
+  class="fixed inset-0 bg-[rgba(0,0,0,0.3)] z-50 flex items-center justify-center"
   (click)="closed.emit()"
 >
   <div
@@ -7,7 +7,7 @@
     (click)="$event.stopPropagation()"
   >
     <div class="flex items-center justify-between mb-4">
-      <h2 class="text-lg font-bold text-[#03045E]">Signaler ce message</h2>
+      <h2 class="text-lg font-bold text-[#03045E]">Signaler {{ noun }}</h2>
       <button (click)="closed.emit()" class="text-2xl leading-none text-[#03045E] hover:opacity-70">
         &times;
       </button>
@@ -25,7 +25,7 @@
         Fermer
       </button>
     } @else {
-      <p class="text-sm text-black/60 mb-3">Pourquoi signalez-vous ce message ?</p>
+      <p class="text-sm text-black/60 mb-3">Pourquoi signalez-vous {{ noun }} ?</p>
       <div class="flex flex-col gap-2">
         @for (option of reasons; track option) {
           <label

@@ -1,7 +1,9 @@
 package fr.compass.core.school.service;
 
 import fr.compass.core.forum.entity.ForumThreadEntity;
-import fr.compass.core.forum.repository.ForumMessageRepository;
+import fr.compass.core.forum.dto.ForumThreadSummary;
+import fr.compass.core.forum.service.ForumThreadService;
+import fr.compass.core.user.service.DisplayNameService;
 import fr.compass.core.forum.repository.ForumThreadRepository;
 import fr.compass.core.review.entity.ReviewEntity;
 import fr.compass.core.review.entity.SchoolReview;
@@ -20,6 +22,7 @@ import org.mockito.quality.Strictness;
 import org.mockito.junit.jupiter.MockitoSettings;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -32,7 +35,8 @@ class SchoolServiceTest {
     @Mock SchoolRepository schoolRepository;
     @Mock SchoolReviewRepository schoolReviewRepository;
     @Mock ForumThreadRepository forumThreadRepository;
-    @Mock ForumMessageRepository forumMessageRepository;
+    @Mock ForumThreadService forumThreadService;
+    @Mock DisplayNameService displayNameService;
 
     @InjectMocks
     SchoolService schoolService;
@@ -178,13 +182,49 @@ class SchoolServiceTest {
     }
 
     @Test
+    void getDetail_shouldResolveAuthorNamesInOneBatch() {
+        SchoolReview first = makeSchoolReview(ReviewEntity.ReviewStatus.published, false);
+        SchoolReview second = makeSchoolReview(ReviewEntity.ReviewStatus.published, false);
+
+        when(schoolRepository.findById(SCHOOL_ID)).thenReturn(makeSchool());
+        when(schoolReviewRepository.findBySchoolId(SCHOOL_ID)).thenReturn(List.of(first, second));
+        when(forumThreadRepository.findBySchoolId(SCHOOL_ID)).thenReturn(List.of());
+        when(displayNameService.resolve(anyCollection())).thenReturn(Map.of("uid_user_01", "Alice Martin"));
+
+        SchoolDetailReponse detail = schoolService.getDetail(SCHOOL_ID);
+
+        assertEquals("Alice Martin", detail.getReviews().get(0).getDisplayName());
+        assertEquals("Alice Martin", detail.getReviews().get(1).getDisplayName());
+        verify(displayNameService, times(1)).resolve(anyCollection());
+    }
+
+    @Test
+    void getDetail_unknownAuthor_shouldShowAnonymous() {
+        SchoolReview review = makeSchoolReview(ReviewEntity.ReviewStatus.published, false);
+
+        when(schoolRepository.findById(SCHOOL_ID)).thenReturn(makeSchool());
+        when(schoolReviewRepository.findBySchoolId(SCHOOL_ID)).thenReturn(List.of(review));
+        when(forumThreadRepository.findBySchoolId(SCHOOL_ID)).thenReturn(List.of());
+        when(displayNameService.resolve(anyCollection())).thenReturn(Map.of());
+
+        SchoolDetailReponse detail = schoolService.getDetail(SCHOOL_ID);
+
+        assertEquals("Anonymous", detail.getReviews().get(0).getDisplayName());
+    }
+
+    @Test
     void getDetail_shouldReturnForum() {
         ForumThreadEntity thread = makeThread();
 
         when(schoolRepository.findById(SCHOOL_ID)).thenReturn(makeSchool());
         when(schoolReviewRepository.findBySchoolId(SCHOOL_ID)).thenReturn(List.of());
         when(forumThreadRepository.findBySchoolId(SCHOOL_ID)).thenReturn(List.of(thread));
-        when(forumMessageRepository.findByThreadId(thread.getId())).thenReturn(List.of());
+        when(forumThreadService.summarize(List.of(thread))).thenReturn(List.of(ForumThreadSummary.builder()
+                .id(thread.getId())
+                .title(thread.getTitle())
+                .messageCount(0)
+                .anonymous(false)
+                .build()));
 
         SchoolDetailReponse detail = schoolService.getDetail(SCHOOL_ID);
 

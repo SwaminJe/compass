@@ -7,10 +7,11 @@ import {
 } from '../../services/entity-card';
 import { NodeSelection } from '../flowchart-graph/flowchart-graph';
 import { EntityCardContent } from '../entity-card-content/entity-card-content';
+import { EntityBanner } from '../entity-banner/entity-banner';
 
 @Component({
   selector: 'app-entity-card',
-  imports: [EntityCardContent],
+  imports: [EntityCardContent, EntityBanner],
   templateUrl: './entity-card.html',
   styleUrl: './entity-card.css',
 })

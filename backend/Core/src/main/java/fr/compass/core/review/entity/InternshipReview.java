@@ -17,6 +17,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.EqualsAndHashCode;
 
 @Data
@@ -41,6 +43,7 @@ public class InternshipReview extends PanacheEntityBase {
     private String position;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "type", nullable = false)
     private InternshipType type;
 
@@ -60,6 +63,7 @@ public class InternshipReview extends PanacheEntityBase {
     private Float ratingTasks;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "salary_range")
     private SalaryRange salaryRange;
 
@@ -73,7 +77,7 @@ public class InternshipReview extends PanacheEntityBase {
 
     public enum SalaryRange {
         none,
-        less_than_500,
+        between_less_than_500,
         between_500_and_800,
         between_800_and_1200,
         between_1200_and_1500,

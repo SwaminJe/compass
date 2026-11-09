@@ -25,14 +25,16 @@
   </button>
 
   <div class="flex items-center gap-4">
-    @if (imageUrl) {
-      <img
-        [src]="imageUrl"
-        [alt]="name"
-        class="w-16 h-16 rounded-full object-cover shrink-0 border border-black/10"
+    @if (card || !loading) {
+      <app-entity-avatar
+        class="w-16 h-16 border border-black/10"
+        [image]="card?.image"
+        [name]="name"
+        [isCompany]="isCompany"
+        [size]="64"
       />
     } @else {
-      <div class="w-16 h-16 rounded-full bg-gray-200 shrink-0"></div>
+      <div class="w-16 h-16 rounded-full bg-gray-200 shrink-0 animate-pulse"></div>
     }
     <div class="flex flex-col">
       <h2 class="text-2xl font-bold text-black">{{ name }}</h2>

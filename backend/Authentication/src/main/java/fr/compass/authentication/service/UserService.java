@@ -54,6 +54,14 @@ public class UserService {
         return userRepository.refresh(request.getRefreshToken());
     }
 
+    public void sendPasswordReset(ResetPasswordRequest request) {
+        String email = request == null || request.getEmail() == null ? "" : request.getEmail().trim();
+        if (email.isEmpty()) {
+            throw new WebApplicationException("Email is required", 400);
+        }
+        userRepository.sendPasswordResetEmail(email);
+    }
+
     public LoginResponse convertAnonymous(String authHeader, RegisterRequest request) {
         return userRepository.convertAnonymous(authHeader, request);
     }

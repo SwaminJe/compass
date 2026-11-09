@@ -41,6 +41,13 @@ public class UserResource {
     }
 
     @POST
+    @Path("/reset-password")
+    public Response resetPassword(ResetPasswordRequest request) {
+        userService.sendPasswordReset(request);
+        return Response.noContent().build();
+    }
+
+    @POST
     @Path("/convert")
     @SecurityRequirement(name = "BearerAuth")
     public Response convertAnonymous(@HeaderParam("Authorization") String authHeader, RegisterRequest request) {

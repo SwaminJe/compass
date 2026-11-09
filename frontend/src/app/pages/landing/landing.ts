@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { Header } from '../../components/header/header';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, Header],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
 })
@@ -15,13 +16,9 @@ export class Landing {
 
   constructor(private router: Router) {}
 
-  onLogin(): void {
-    this.router.navigate(['/auth']);
-  }
-
   onSearch(): void {
     const query = this.searchText.trim();
-    this.router.navigate(['/'], { queryParams: query ? { query } : {} });
+    this.router.navigate(['/search'], { queryParams: query ? { query } : {} });
   }
 
   useExample(example: string): void {

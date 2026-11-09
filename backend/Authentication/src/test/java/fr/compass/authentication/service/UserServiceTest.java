@@ -65,6 +65,28 @@ class UserServiceTest {
     }
 
     @Test
+    void sendPasswordResetTrimsEmail() {
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setEmail("  user@example.com ");
+
+        userService.sendPasswordReset(request);
+
+        verify(userRepository).sendPasswordResetEmail("user@example.com");
+    }
+
+    @Test
+    void sendPasswordResetRejectsBlankEmail() {
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setEmail("   ");
+
+        WebApplicationException exception =
+                assertThrows(WebApplicationException.class, () -> userService.sendPasswordReset(request));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
     void refreshReturnsResponse() {
         RefreshRequest request = mock(RefreshRequest.class);
         LoginResponse expected = new LoginResponse();

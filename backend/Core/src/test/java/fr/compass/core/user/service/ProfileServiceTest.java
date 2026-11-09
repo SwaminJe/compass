@@ -429,7 +429,7 @@ class ProfileServiceTest {
         when(reviewRepository.findById(REVIEW_ID)).thenReturn(null);
 
         WebApplicationException ex = assertThrows(WebApplicationException.class,
-                () -> profileService.deleteReview(UID, REVIEW_ID));
+                () -> profileService.deleteReview(UID, REVIEW_ID, "Bearer token"));
 
         assertEquals(404, ex.getResponse().getStatus());
     }
@@ -440,7 +440,7 @@ class ProfileServiceTest {
         when(reviewRepository.findById(REVIEW_ID)).thenReturn(review);
 
         WebApplicationException ex = assertThrows(WebApplicationException.class,
-                () -> profileService.deleteReview(OTHER_UID, REVIEW_ID));
+                () -> profileService.deleteReview(OTHER_UID, REVIEW_ID, "Bearer token"));
 
         assertEquals(403, ex.getResponse().getStatus());
     }

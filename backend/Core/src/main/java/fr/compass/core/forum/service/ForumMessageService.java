@@ -17,7 +17,7 @@ import fr.compass.core.review.client.ModerationClient;
 import fr.compass.core.review.dto.ModerationResult;
 import fr.compass.core.review.entity.ReportEntity;
 import fr.compass.core.review.repository.ReportRepository;
-import fr.compass.core.school.service.SchoolService;
+import fr.compass.core.user.service.DisplayNameService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -48,7 +48,7 @@ public class ForumMessageService {
     AuthService authService;
 
     @Inject
-    SchoolService schoolService;
+    DisplayNameService displayNameService;
 
     @Inject
     ModerationClient moderationClient;
@@ -63,8 +63,14 @@ public class ForumMessageService {
     Event<MessagePendingMailEvent> messagePendingMailEvent;
 
     public List<ForumMessageResponse> getMessagesByThread(UUID threadId) {
-        return messageRepository.findByThreadId(threadId).stream()
-                .map(this::mapToMessageResponse)
+        List<ForumMessageEntity> messages = messageRepository.findByThreadId(threadId);
+        // One Firebase lookup for every author of the thread.
+        Map<String, String> names = displayNameService.resolve(messages.stream()
+                .filter(m -> !Boolean.TRUE.equals(m.getAnonymous()))
+                .map(ForumMessageEntity::getUserId)
+                .toList());
+        return messages.stream()
+                .map(message -> mapToMessageResponse(message, names))
                 .collect(Collectors.toList());
     }
 
@@ -221,7 +227,7 @@ public class ForumMessageService {
                 .collect(Collectors.groupingBy(ReportEntity::getMessageId));
 
         List<String> userIds = slice.stream().map(ForumMessageEntity::getUserId).toList();
-        Map<String, String> displayNames = batchResolveDisplayNames(userIds);
+        Map<String, String> displayNames = displayNameService.resolve(userIds);
 
         List<ModeratedForumMessageResponse> items = slice.stream()
                 .map(message -> toModeratedResponse(
@@ -258,27 +264,6 @@ public class ForumMessageService {
         return thread.getSchool() != null ? thread.getSchool().getName() : thread.getCompany().getName();
     }
 
-    private Map<String, String> batchResolveDisplayNames(List<String> userIds) {
-        List<String> distinctIds = userIds.stream().filter(Objects::nonNull).distinct().toList();
-        if (distinctIds.isEmpty()) return Map.of();
-
-        try {
-            List<UserIdentifier> identifiers = distinctIds.stream()
-                    .<UserIdentifier>map(UidIdentifier::new)
-                    .collect(Collectors.toList());
-            GetUsersResult result = FirebaseAuth.getInstance().getUsers(identifiers);
-
-            Map<String, String> names = new HashMap<>();
-            for (UserRecord user : result.getUsers()) {
-                String name = user.getDisplayName();
-                names.put(user.getUid(), (name != null && !name.isBlank()) ? name : "Anonymous");
-            }
-            return names;
-        } catch (Exception e) {
-            return Map.of();
-        }
-    }
-
     private void checkOwnerOrAdmin(String ownerId, String authHeader) {
         String requesterId = authService.verifyToken(authHeader);
         if (requesterId.equals(ownerId)) {
@@ -313,11 +298,15 @@ public class ForumMessageService {
     }
 
     private ForumMessageResponse mapToMessageResponse(ForumMessageEntity entity) {
+        return mapToMessageResponse(entity, displayNameService.resolve(List.of(entity.getUserId())));
+    }
+
+    private ForumMessageResponse mapToMessageResponse(ForumMessageEntity entity, Map<String, String> names) {
         boolean anonymous = entity.getAnonymous() != null && entity.getAnonymous();
         return ForumMessageResponse.builder()
                 .id(entity.getId())
                 .userId(anonymous ? "anonymous" : entity.getUserId())
-                .displayName(schoolService.getDisplayName(entity.getUserId(), anonymous))
+                .displayName(DisplayNameService.nameFor(names, entity.getUserId(), anonymous))
                 .content(entity.getContent())
                 .createdAt(entity.getCreatedAt())
                 .isFirst(entity.getIsFirst())

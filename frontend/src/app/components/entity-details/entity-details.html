@@ -1,0 +1,232 @@
+<div class="h-full overflow-y-auto px-4 pt-20 pb-10">
+  <div class="mx-auto w-full max-w-5xl flex flex-col gap-5">
+    @if (loading() && !entity()) {
+      <div class="bg-white rounded-2xl shadow-md overflow-hidden animate-pulse">
+        <div class="h-48 sm:h-64 bg-[#03045E]/10"></div>
+        <div class="p-6 flex flex-col gap-3">
+          <div class="h-6 w-1/3 rounded bg-black/10"></div>
+          <div class="h-4 w-1/5 rounded bg-black/5"></div>
+        </div>
+      </div>
+    } @else if (error()) {
+      <div class="bg-white rounded-2xl shadow-md p-8 text-center">
+        <p class="text-sm text-[#e53935]">{{ error() }}</p>
+        <button (click)="load()" class="mt-2 text-sm font-semibold text-[#03045E] underline">
+          Réessayer
+        </button>
+      </div>
+    } @else if (entity(); as entity) {
+      <!-- Hero -->
+      <section class="bg-white rounded-2xl shadow-md overflow-hidden">
+        <app-entity-banner
+          class="h-48 sm:h-64"
+          [image]="entity.image"
+          [name]="entity.name"
+          [isCompany]="isCompany"
+        />
+        <div class="relative px-6 pb-6">
+          <app-entity-avatar
+            class="absolute -top-12 left-6 w-24 h-24 border-4 border-white shadow-lg"
+            [image]="entity.image"
+            [name]="entity.name"
+            [isCompany]="isCompany"
+            [size]="96"
+          />
+          <div class="flex flex-wrap items-start justify-between gap-4 pt-16 sm:pt-3 sm:pl-32">
+            <div class="min-w-0">
+              <span
+                class="inline-block text-[11px] font-semibold uppercase tracking-wide rounded-full px-2.5 py-0.5"
+                [class]="isCompany ? 'bg-[#0096C7]/10 text-[#0077B6]' : 'bg-[#03045E]/10 text-[#03045E]'"
+              >
+                {{ isCompany ? 'Entreprise' : 'École' }}
+              </span>
+              <h2 class="mt-1 text-3xl font-bold text-black wrap-break-word">{{ entity.name }}</h2>
+              @if (entity.city) {
+                <p class="mt-0.5 flex items-center gap-1 text-sm text-black/50">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  {{ entity.city }}
+                </p>
+              }
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                (click)="toggleFavorite()"
+                class="flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors"
+                [class]="isFavorite() ? 'bg-[#03045E] border-[#03045E] text-white' : 'border-[#03045E]/20 text-[#03045E] hover:bg-[#03045E]/5'"
+                [attr.aria-pressed]="isFavorite()"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" [attr.fill]="isFavorite() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z" />
+                </svg>
+                {{ isFavorite() ? 'Favori' : 'Ajouter aux favoris' }}
+              </button>
+              @if (isLoggedIn()) {
+                <button
+                  (click)="addReview.emit()"
+                  class="bg-[#03045E] hover:bg-[#1a1a80] text-white rounded-full px-4 py-2 text-sm font-semibold transition-colors"
+                >
+                  + Ajouter un avis
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <!-- Main column -->
+        <div class="flex flex-col gap-5 min-w-0">
+          <section class="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
+            <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">
+              {{ isCompany ? 'Secteur' : 'Domaines' }}
+            </h3>
+            <div class="mt-2 flex flex-wrap gap-2">
+              @for (domain of domains(entity); track domain) {
+                <span class="rounded-full bg-[#03045E]/5 text-[#03045E] text-sm px-3 py-1">{{ domain }}</span>
+              } @empty {
+                <span class="text-sm text-black/50">Non renseigné</span>
+              }
+            </div>
+
+            <h3 class="mt-6 text-sm font-semibold text-[#03045E] uppercase tracking-wide">Description</h3>
+            <p class="mt-2 text-black/80 leading-relaxed whitespace-pre-line">
+              {{ entity.description || 'Aucune description pour le moment.' }}
+            </p>
+
+            @if (entity.keyPoints.length) {
+              <h3 class="mt-6 text-sm font-semibold text-[#03045E] uppercase tracking-wide">Points clés</h3>
+              <ul class="mt-2 grid gap-2 sm:grid-cols-2">
+                @for (point of entity.keyPoints; track point) {
+                  <li class="flex items-start gap-2 text-black/80">
+                    <span class="mt-0.5 flex items-center justify-center w-5 h-5 rounded-full bg-[#0096C7] text-white shrink-0">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                    {{ point }}
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <!-- Latest reviews -->
+          <section class="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">Derniers avis</h3>
+              <button (click)="openTab.emit('reviews')" class="text-sm font-semibold text-[#03045E] hover:underline">
+                Tous les avis →
+              </button>
+            </div>
+            <ul class="mt-3 flex flex-col gap-3">
+              @for (review of latestReviews(); track review.id) {
+                <li class="rounded-xl border border-black/5 bg-[#fafaff] p-4">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-semibold text-black truncate">
+                      {{ authorName(review.displayName) }}
+                      @if (review.program || review.position) {
+                        <span class="font-normal text-black/50">· {{ review.program || review.position }}</span>
+                      }
+                    </span>
+                    <app-star-display [rating]="review.ratingGlobal" />
+                  </div>
+                  <p class="mt-2 text-sm text-black/70 leading-relaxed line-clamp-3 wrap-break-word">
+                    {{ review.content }}
+                  </p>
+                </li>
+              } @empty {
+                <li class="text-sm text-black/50">Aucun avis pour le moment.</li>
+              }
+            </ul>
+          </section>
+        </div>
+
+        <!-- Side column -->
+        <aside class="flex flex-col gap-5 min-w-0">
+          <section class="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
+            <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">Note globale</h3>
+            <div class="mt-2 flex items-end gap-3">
+              <span class="text-4xl font-bold text-[#03045E] leading-none">{{ entity.ratingAvg.toFixed(1) }}</span>
+              <div class="flex flex-col gap-0.5 pb-0.5">
+                <app-star-display [rating]="entity.ratingAvg" [size]="16" />
+                <span class="text-xs text-black/50">{{ entity.reviewCount }} avis</span>
+              </div>
+            </div>
+            <div class="mt-5 flex flex-col gap-3">
+              @for (sub of subRatings(entity); track sub.label) {
+                <div>
+                  <div class="flex items-center justify-between text-sm">
+                    <span class="text-black/70">{{ sub.label }}</span>
+                    <span class="font-semibold text-[#03045E]">{{ (sub.value || 0).toFixed(1) }}</span>
+                  </div>
+                  <div class="mt-1 h-1.5 rounded-full bg-black/8 overflow-hidden">
+                    <div
+                      class="h-full rounded-full bg-[#FFD166] transition-all duration-500"
+                      [style.width.%]="((sub.value || 0) / 5) * 100"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">Forum</h3>
+              <span class="text-xs text-black/50">{{ threads().length }} discussion{{ threads().length > 1 ? 's' : '' }}</span>
+            </div>
+            <ul class="mt-3 flex flex-col gap-2">
+              @for (thread of topThreads(); track thread.id) {
+                <li class="flex items-center justify-between gap-3 text-sm">
+                  <span class="truncate text-black/80">{{ thread.title }}</span>
+                  <span class="shrink-0 text-xs font-semibold text-[#03045E]">{{ thread.messageCount }} msg</span>
+                </li>
+              } @empty {
+                <li class="text-sm text-black/50">Aucune discussion pour le moment.</li>
+              }
+            </ul>
+            <button
+              (click)="openTab.emit('forum')"
+              class="mt-4 w-full rounded-full border border-[#03045E]/20 text-[#03045E] text-sm font-semibold py-2 hover:bg-[#03045E]/5 transition-colors"
+            >
+              Ouvrir le forum
+            </button>
+          </section>
+
+          @if (links().length) {
+            <section class="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
+              <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide">
+                {{ isCompany ? 'Écoles partenaires' : 'Entreprises qui recrutent' }}
+              </h3>
+              <ul class="mt-3 flex flex-col gap-1">
+                @for (link of links(); track link.id) {
+                  <li>
+                    <button
+                      (click)="selectLink(link)"
+                      class="w-full flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm text-left hover:bg-[#03045E]/5 transition-colors"
+                    >
+                      <span class="truncate text-black/80">{{ link.name }}</span>
+                      <span class="shrink-0 text-xs text-black/50" title="Nombre de stagiaires">
+                        {{ link.weight }} stagiaire{{ link.weight > 1 ? 's' : '' }}
+                      </span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (!isLoggedIn()) {
+            <p class="text-sm text-black/60 text-center">
+              <a routerLink="/auth" class="font-semibold text-[#03045E] underline">Connectez-vous</a>
+              pour donner votre avis.
+            </p>
+          }
+        </aside>
+      </div>
+    }
+  </div>
+</div>

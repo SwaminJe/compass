@@ -29,10 +29,8 @@ export class Login {
     this.loading.set(true);
     this.authService.login(this.email(), this.password()).subscribe({
       next: (response) => {
-        this.tokenService.setToken(response.token);
-        this.tokenService.setRefreshToken(response.refreshToken);
-        this.tokenService.setUid(response.uid);
-        this.router.navigate(['/']);
+        this.tokenService.setSession(response);
+        this.router.navigate(['/search']);
       },
       error: (err) => {
         this.loading.set(false);

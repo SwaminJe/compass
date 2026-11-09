@@ -84,6 +84,22 @@ class UserResourceTest {
     }
 
     @Test
+    void resetPasswordReturns204() {
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setEmail("user@example.com");
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(request)
+                .when()
+                .post("/users/reset-password")
+                .then()
+                .statusCode(204);
+
+        verify(userService).sendPasswordReset(any(ResetPasswordRequest.class));
+    }
+
+    @Test
     void convertReturns200() {
         String header = "Bearer token";
         RegisterRequest request = new RegisterRequest();

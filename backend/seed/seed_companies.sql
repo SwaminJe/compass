@@ -50,8 +50,8 @@ VALUES (
             'Engagement fort dans la finance durable',
             'Réseau alumni très actif'
         ],
-        4.0,
-        8,
+        4.1,
+        10,
         TRUE,
         NOW()
     ),
@@ -69,8 +69,8 @@ VALUES (
             'Environnement international et multiculturel',
             'Projets à fort impact technologique'
         ],
-        4.44,
-        9,
+        4.41,
+        11,
         TRUE,
         NOW()
     ),
@@ -89,7 +89,7 @@ VALUES (
             'Opportunités internationales nombreuses'
         ],
         4.0,
-        5,
+        7,
         TRUE,
         NOW()
     ),
@@ -146,7 +146,7 @@ VALUES (
             'Présence dans plus de 60 pays'
         ],
         4.25,
-        2,
+        4,
         TRUE,
         NOW()
     ),
@@ -262,60 +262,6 @@ VALUES (
         NOW()
     ),
     (
-        'b0000000-0000-0000-0000-000000000014',
-        'Airbus',
-        'public/entityavatar/airbus.png',
-        'Toulouse',
-        'Aérospatial',
-        '321654987',
-        'Constructeur aéronautique.',
-        ARRAY[
-            'Avions',
-            'Espace',
-            'Toulouse'
-        ],
-        4.25,
-        2,
-        TRUE,
-        NOW()
-    ),
-    (
-        'b0000000-0000-0000-0000-000000000015',
-        'BNP Paribas',
-        'public/entityavatar/bnp.png',
-        'Paris',
-        'Banque',
-        '789123456',
-        'Grande banque européenne.',
-        ARRAY[
-            'Finance',
-            'Europe',
-            'Stabilité'
-        ],
-        4.5,
-        2,
-        TRUE,
-        NOW()
-    ),
-    (
-        'b0000000-0000-0000-0000-000000000016',
-        'L''Oréal',
-        'public/entityavatar/loreal.png',
-        'Clichy',
-        'Cosmétiques',
-        '159753468',
-        'Leader mondial des cosmétiques.',
-        ARRAY[
-            'Beauté',
-            'Recherche',
-            'Marketing'
-        ],
-        4.0,
-        2,
-        TRUE,
-        NOW()
-    ),
-    (
         'b0000000-0000-0000-0000-000000000017',
         'Vinci',
         'public/entityavatar/vinci.png',
@@ -345,24 +291,6 @@ VALUES (
             'Peugeot',
             'Fiat',
             'Electrification'
-        ],
-        4.25,
-        2,
-        TRUE,
-        NOW()
-    ),
-    (
-        'b0000000-0000-0000-0000-000000000019',
-        'Decathlon',
-        'public/entityavatar/decathlon.png',
-        'Villeneuve-d''Ascq',
-        'Retail',
-        '852741963',
-        'Leader du sport.',
-        ARRAY[
-            'Innovation',
-            'Passion sport',
-            'Lille'
         ],
         4.25,
         2,

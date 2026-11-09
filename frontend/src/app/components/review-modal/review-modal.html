@@ -22,7 +22,22 @@
     </div>
 
     @if (submitSucceeded()) {
-      <p class="text-black/80">Merci, votre avis a été publié !</p>
+      @switch (result()?.status) {
+        @case ('published') {
+          <p class="text-black/80">Merci, votre avis a été publié !</p>
+        }
+        @case ('rejected') {
+          <p class="text-black/80">Votre avis n'a pas été accepté par la modération.</p>
+          @if (result()?.reason) {
+            <p class="mt-2 text-sm text-[#e53935]">{{ result()?.reason }}</p>
+          }
+        }
+        @default {
+          <p class="text-black/80">
+            Merci ! Votre avis est en cours de modération et apparaîtra une fois validé.
+          </p>
+        }
+      }
       <button
         (click)="closed.emit()"
         class="mt-4 bg-[#03045E] text-white rounded-full px-5 py-2 text-sm font-semibold"

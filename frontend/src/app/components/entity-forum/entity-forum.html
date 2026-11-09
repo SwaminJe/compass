@@ -116,9 +116,18 @@
     } @else {
       <!-- Thread list -->
       <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="text-sm font-semibold text-[#03045E]/60 uppercase tracking-wide">Forum</p>
-          <h2 class="text-3xl font-bold text-black">{{ entityName() || '…' }}</h2>
+        <div class="flex items-center gap-4 min-w-0">
+          <app-entity-avatar
+            class="w-14 h-14 border border-black/10 shadow-sm"
+            [image]="entityImage()"
+            [name]="entityName()"
+            [isCompany]="isCompany"
+            [size]="56"
+          />
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-[#03045E]/60 uppercase tracking-wide">Forum</p>
+            <h2 class="text-3xl font-bold text-black truncate">{{ entityName() || '…' }}</h2>
+          </div>
         </div>
         @if (isLoggedIn() && !composerOpen()) {
           <button
@@ -337,5 +346,5 @@
 }
 
 @if (reportTargetId()) {
-  <app-report-modal [messageId]="reportTargetId()!" (closed)="closeReport()" />
+  <app-report-modal [targetId]="reportTargetId()!" (closed)="closeReport()" />
 }

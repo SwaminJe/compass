@@ -35,12 +35,12 @@ CREATE (:School {id: 'a0000000-0000-0000-0000-000000000030', name: 'IESEG', rati
 
 // Création des Entreprises (Synchronisé avec PostgreSQL companies)
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000001', name: 'Capgemini', ratingAvg: 3.96, reviewCount: 12});
-CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000002', name: 'BNP Paribas', ratingAvg: 4.0, reviewCount: 8});
-CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000003', name: 'Airbus', ratingAvg: 4.44, reviewCount: 9});
-CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000004', name: 'LOreal', ratingAvg: 4.0, reviewCount: 5});
+CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000002', name: 'BNP Paribas', ratingAvg: 4.1, reviewCount: 10});
+CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000003', name: 'Airbus', ratingAvg: 4.41, reviewCount: 11});
+CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000004', name: 'LOreal', ratingAvg: 4.0, reviewCount: 7});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000005', name: 'Societe Generale', ratingAvg: 4.0, reviewCount: 7});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000006', name: 'Thales', ratingAvg: 4.09, reviewCount: 11});
-CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000007', name: 'Decathlon', ratingAvg: 4.25, reviewCount: 2});
+CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000007', name: 'Decathlon', ratingAvg: 4.25, reviewCount: 4});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000008', name: 'Renault', ratingAvg: 3.88, reviewCount: 8});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000009', name: 'Orange', ratingAvg: 3.67, reviewCount: 6});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000010', name: 'LVMH', ratingAvg: 4.33, reviewCount: 6});
@@ -49,7 +49,6 @@ CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000012', name: 'Microsoft',
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000013', name: 'Amazon', ratingAvg: 3.75, reviewCount: 2});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000017', name: 'Vinci', ratingAvg: 4.0, reviewCount: 2});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000018', name: 'Stellantis', ratingAvg: 4.25, reviewCount: 2});
-CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000019', name: 'Decathlon', id_bis: 'b0000000-0000-0000-0000-000000000019', ratingAvg: 4.25, reviewCount: 2});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000020', name: 'Mistral AI', ratingAvg: 4.25, reviewCount: 2});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000021', name: 'Alan', ratingAvg: 4.25, reviewCount: 2});
 CREATE (:Company {id: 'b0000000-0000-0000-0000-000000000022', name: 'Doctolib', ratingAvg: 4.25, reviewCount: 2});
@@ -72,12 +71,12 @@ MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: '
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000011'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000012'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000013'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
-MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000014'}) CREATE (s)-[:SENDS_INTERNS {weight: 2}]->(c);
-MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000015'}) CREATE (s)-[:SENDS_INTERNS {weight: 2}]->(c);
-MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000016'}) CREATE (s)-[:SENDS_INTERNS {weight: 2}]->(c);
+MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000003'}) CREATE (s)-[:SENDS_INTERNS {weight: 3}]->(c);
+MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000002'}) CREATE (s)-[:SENDS_INTERNS {weight: 3}]->(c);
+MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000004'}) CREATE (s)-[:SENDS_INTERNS {weight: 3}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000017'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000018'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
-MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000019'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
+MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000007'}) CREATE (s)-[:SENDS_INTERNS {weight: 2}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000023'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000024'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000025'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
@@ -89,12 +88,6 @@ MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: '
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000005'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000010'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000008'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
-MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000003'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
-
-MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000002'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
-MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000004'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
-MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000001'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000007'}) CREATE (s)-[:SENDS_INTERNS {weight: 1}]->(c);
-
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000002'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000001'}) CREATE (s)-[:SENDS_INTERNS {weight: 3}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000003'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000002'}) CREATE (s)-[:SENDS_INTERNS {weight: 2}]->(c);
 MATCH (s:School {id: 'a0000000-0000-0000-0000-000000000003'}), (c:Company {id: 'b0000000-0000-0000-0000-000000000005'}) CREATE (s)-[:SENDS_INTERNS {weight: 2}]->(c);

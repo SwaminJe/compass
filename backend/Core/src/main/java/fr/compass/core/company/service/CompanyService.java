@@ -1,6 +1,5 @@
 package fr.compass.core.company.service;
 
-import com.google.firebase.auth.FirebaseAuth;
 import fr.compass.core.config.AuthService;
 import fr.compass.core.company.dto.CompanyCardResponse;
 import fr.compass.core.company.dto.CompanyDetailResponse;
@@ -9,8 +8,8 @@ import fr.compass.core.company.dto.InternshipReviewSummary;
 import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.company.repository.CompanyRepository;
 import fr.compass.core.forum.dto.ForumThreadSummary;
-import fr.compass.core.forum.entity.ForumThreadEntity;
-import fr.compass.core.forum.repository.ForumMessageRepository;
+import fr.compass.core.forum.service.ForumThreadService;
+import fr.compass.core.user.service.DisplayNameService;
 import fr.compass.core.forum.repository.ForumThreadRepository;
 import fr.compass.core.review.entity.InternshipReview;
 import fr.compass.core.review.entity.ReviewEntity;
@@ -26,6 +25,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -44,7 +44,10 @@ public class CompanyService {
     ForumThreadRepository forumThreadRepository;
 
     @Inject
-    ForumMessageRepository forumMessageRepository;
+    ForumThreadService forumThreadService;
+
+    @Inject
+    DisplayNameService displayNameService;
 
     @Inject
     AuthService authService;
@@ -80,12 +83,19 @@ public class CompanyService {
 
         List<InternshipReview> reviews = intershipReviewRepository.findByCompanyId(id);
 
+        // One Firebase lookup for every author, instead of one per review.
+        Map<String, String> names = displayNameService.resolve(reviews.stream()
+                .filter(r -> r.getReview().getStatus() == ReviewEntity.ReviewStatus.published)
+                .filter(r -> !Boolean.TRUE.equals(r.getReview().getAnonymous()))
+                .map(r -> r.getReview().getUserId())
+                .toList());
+
         List<InternshipReviewSummary> reviewSummaries = reviews.stream()
                 .filter(r -> r.getReview().getStatus() == ReviewEntity.ReviewStatus.published)
                 .map(r -> InternshipReviewSummary.builder()
                         .id(r.getReview().getId())
                         .userId(r.getReview().getAnonymous() ? null : r.getReview().getUserId())
-                        .displayName(getDisplayName(r.getReview().getUserId(), r.getReview().getAnonymous()))
+                        .displayName(DisplayNameService.nameFor(names, r.getReview().getUserId(), r.getReview().getAnonymous()))
                         .position(r.getPosition())
                         .type(r.getType())
                         .ratingGlobal(r.getReview().getRatingGlobal())
@@ -93,16 +103,7 @@ public class CompanyService {
                         .build())
                 .toList();
 
-        List<ForumThreadEntity> threads = forumThreadRepository.findByCompanyId(id);
-        List<ForumThreadSummary> forumSummaries = threads.stream()
-                .map(t -> ForumThreadSummary.builder()
-                        .id(t.getId())
-                        .userId(t.getUserId())
-                        .displayName(getDisplayName(t.getUserId(), false))
-                        .title(t.getTitle())
-                        .messageCount(forumMessageRepository.findByThreadId(t.getId()).size())
-                        .build())
-                .toList();
+        List<ForumThreadSummary> forumSummaries = forumThreadService.summarize(forumThreadRepository.findByCompanyId(id));
 
         return CompanyDetailResponse.builder()
                 .id(company.getId())
@@ -208,17 +209,6 @@ public class CompanyService {
             }
         } catch (Exception e) {
             System.err.println("Failed to sync Neo4j entity " + id + ": " + e.getMessage());
-        }
-    }
-
-    public String getDisplayName(String userId, boolean anonymous) {
-        if (anonymous) {
-            return "Anonymous";
-        }
-        try {
-            return FirebaseAuth.getInstance().getUser(userId).getDisplayName();
-        } catch (Exception e) {
-            return "User";
         }
     }
 }

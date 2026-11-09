@@ -1,5 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { SessionService } from './services/session';
+import { TokenService } from './services/token';
 
 @Component({
   selector: 'app-root',
@@ -7,6 +10,23 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
+export class App implements OnInit {
   protected readonly title = signal('frontend');
+
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: object,
+    private tokenService: TokenService,
+    private session: SessionService,
+  ) {}
+
+  // A visitor coming back after the token expired gets a fresh one right away,
+  // or is logged out if the refresh token is no longer valid.
+  ngOnInit(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    if (this.tokenService.isTokenExpiring() && this.tokenService.getRefreshToken()) {
+      this.session.refresh().subscribe({ error: () => undefined });
+    }
+  }
 }

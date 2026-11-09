@@ -12,7 +12,7 @@ import fr.compass.core.forum.repository.ForumThreadRepository;
 import fr.compass.core.review.client.ModerationClient;
 import fr.compass.core.review.dto.ModerationResult;
 import fr.compass.core.school.entity.SchoolEntity;
-import fr.compass.core.school.service.SchoolService;
+import fr.compass.core.user.service.DisplayNameService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -20,6 +20,7 @@ import jakarta.ws.rs.WebApplicationException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -37,20 +38,46 @@ public class ForumThreadService {
     AuthService authService;
 
     @Inject
-    SchoolService schoolService;
+    DisplayNameService displayNameService;
 
     @Inject
     ModerationClient moderationClient;
 
     public List<ForumThreadSummary> getThreadsBySchool(UUID schoolId) {
-        return threadRepository.findBySchoolId(schoolId).stream()
-                .map(this::mapToSummary)
-                .collect(Collectors.toList());
+        return summarize(threadRepository.findBySchoolId(schoolId));
     }
 
     public List<ForumThreadSummary> getThreadsByCompany(UUID companyId) {
-        return threadRepository.findByCompanyId(companyId).stream()
-                .map(this::mapToSummary)
+        return summarize(threadRepository.findByCompanyId(companyId));
+    }
+
+    /**
+     * Builds the thread summaries with a fixed number of lookups (message counts, opening
+     * message anonymity, author names), whatever the number of threads.
+     */
+    public List<ForumThreadSummary> summarize(List<ForumThreadEntity> threads) {
+        if (threads.isEmpty()) return List.of();
+        List<UUID> ids = threads.stream().map(ForumThreadEntity::getId).toList();
+        Map<UUID, Long> counts = messageRepository.countVisibleByThreadIds(ids);
+        Map<UUID, Boolean> anonymousByThread = messageRepository.firstMessageAnonymousByThreadIds(ids);
+        Map<String, String> names = displayNameService.resolve(
+                threads.stream()
+                        .filter(t -> !anonymousByThread.getOrDefault(t.getId(), false))
+                        .map(ForumThreadEntity::getUserId)
+                        .toList());
+
+        return threads.stream()
+                .map(thread -> {
+                    boolean anonymous = anonymousByThread.getOrDefault(thread.getId(), false);
+                    return ForumThreadSummary.builder()
+                            .id(thread.getId())
+                            .userId(anonymous ? "anonymous" : thread.getUserId())
+                            .displayName(DisplayNameService.nameFor(names, thread.getUserId(), anonymous))
+                            .title(thread.getTitle())
+                            .messageCount(counts.getOrDefault(thread.getId(), 0L).intValue())
+                            .anonymous(anonymous)
+                            .build();
+                })
                 .collect(Collectors.toList());
     }
 
@@ -181,22 +208,6 @@ public class ForumThreadService {
         return ForumMessageEntity.AiDecision.valueOf(moderation.category());
     }
 
-    private ForumThreadSummary mapToSummary(ForumThreadEntity entity) {
-        long count = messageRepository.count("thread.id = ?1 AND status = ?2", entity.getId(), ForumMessageEntity.MessageStatus.visible);
-
-        ForumMessageEntity firstMessage = messageRepository.findFirstByThreadId(entity.getId()).orElse(null);
-        boolean anonymous = firstMessage != null && firstMessage.getAnonymous() != null && firstMessage.getAnonymous();
-
-        return ForumThreadSummary.builder()
-                .id(entity.getId())
-                .userId(anonymous ? "anonymous" : entity.getUserId())
-                .displayName(schoolService.getDisplayName(entity.getUserId(), anonymous))
-                .title(entity.getTitle())
-                .messageCount((int) count)
-                .anonymous(anonymous)
-                .build();
-    }
-
     private ForumThreadResponse mapToResponse(ForumThreadEntity entity) {
         ForumMessageEntity firstMessage = messageRepository.findFirstByThreadId(entity.getId()).orElse(null);
         boolean anonymous = firstMessage != null && firstMessage.getAnonymous() != null && firstMessage.getAnonymous();
@@ -205,7 +216,7 @@ public class ForumThreadService {
         return ForumThreadResponse.builder()
                 .id(entity.getId())
                 .userId(anonymous ? "anonymous" : entity.getUserId())
-                .displayName(schoolService.getDisplayName(entity.getUserId(), anonymous))
+                .displayName(displayNameService.displayName(entity.getUserId(), anonymous))
                 .schoolId(entity.getSchool() != null ? entity.getSchool().getId() : null)
                 .companyId(entity.getCompany() != null ? entity.getCompany().getId() : null)
                 .title(entity.getTitle())

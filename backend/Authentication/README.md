@@ -68,6 +68,7 @@ Schémas de requête et de réponse : voir Swagger (`/swagger`).
 | POST | `/users/login` | Aucune | Connexion email / mot de passe, renvoie les tokens |
 | POST | `/users/anonymous` | Aucune | Crée un compte anonyme (rôle `anonymous`) et renvoie les tokens |
 | POST | `/users/refresh` | Aucune | Renvoie un nouveau token à partir du `refreshToken` |
+| POST | `/users/reset-password` | Aucune | Body `{ "email" }`. Firebase envoie l'email de réinitialisation. Renvoie 204 même si l'adresse n'a pas de compte |
 | POST | `/users/convert` | Token | Transforme le compte anonyme courant en compte `user` (email, mot de passe) |
 | GET | `/users/me` | Token | Renvoie le compte courant |
 | PUT | `/users/me` | Token | Modifie le compte courant (nom affiché, email, mot de passe, [photo de profil](#photo-de-profil), [champs de profil](#champs-de-profil)) |

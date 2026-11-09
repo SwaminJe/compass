@@ -1,6 +1,7 @@
 import {
   Component,
   signal,
+  computed,
   OnInit,
   OnDestroy,
   PLATFORM_ID,
@@ -11,7 +12,6 @@ import {
 } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { isPlatformBrowser } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { TokenService } from '../../services/token';
 
@@ -29,7 +29,7 @@ export class Header implements OnInit, OnDestroy {
     this.searchQuery = value ?? '';
   }
   searchQuery = '';
-  isLoggedIn = signal(false);
+  readonly isLoggedIn = computed(() => this.tokenService.loggedIn());
   isOnAuthPage = signal(false);
   private routerSub!: Subscription;
 
@@ -40,16 +40,11 @@ export class Header implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.isLoggedIn.set(this.tokenService.isLoggedIn());
-    }
-
     this.isOnAuthPage.set(this.router.url.startsWith('/auth'));
 
     this.routerSub = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.isOnAuthPage.set(event.urlAfterRedirects.startsWith('/auth'));
-        this.isLoggedIn.set(this.tokenService.isLoggedIn());
       }
     });
   }
@@ -60,7 +55,6 @@ export class Header implements OnInit, OnDestroy {
 
   onLogout(): void {
     this.tokenService.clear();
-    this.isLoggedIn.set(false);
     this.router.navigate(['/auth']);
   }
 

@@ -1,9 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import {
-  SchoolCardResponse,
-  CompanyCardResponse,
-  entityImageUrl,
-} from '../../services/entity-card';
+import { SchoolCardResponse, CompanyCardResponse } from '../../services/entity-card';
+import { EntityAvatar } from '../entity-avatar/entity-avatar';
 import { NodeSelection } from '../flowchart-graph/flowchart-graph';
 import { TokenService } from '../../services/token';
 
@@ -14,7 +11,7 @@ interface SubRating {
 
 @Component({
   selector: 'app-entity-list-card',
-  imports: [],
+  imports: [EntityAvatar],
   templateUrl: './entity-list-card.html',
   styleUrl: './entity-list-card.css',
 })
@@ -43,10 +40,6 @@ export class EntityListCard {
 
   get isCompany(): boolean {
     return this.type === 'COMPANY';
-  }
-
-  get imageUrl(): string | null {
-    return entityImageUrl(this.card?.image);
   }
 
   get domainValue(): string {

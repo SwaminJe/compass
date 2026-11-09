@@ -39,7 +39,7 @@ export class FavoriteService {
       if (!isPlatformBrowser(this.platformId)) {
         return;
       }
-      if (this.tokenService.token()) {
+      if (this.tokenService.loggedIn()) {
         this.mergeGuestFavorites();
       } else {
         const guest = this.readGuestFavorites();

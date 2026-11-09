@@ -60,14 +60,15 @@ button:hover {
   margin: 4px 0;
 }
 .forgot-link {
-  width: 80%;
-  margin: 0;
-  text-align: center;
+  align-self: flex-end;
+  margin: -12px 10% 0 0;
   font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-.forgot-link a {
   color: var(--color-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.forgot-link:hover {
+  text-decoration: underline;
 }
 
 button:disabled {

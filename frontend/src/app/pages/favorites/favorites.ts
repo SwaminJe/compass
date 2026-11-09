@@ -41,7 +41,7 @@ export class Favorites {
   }
 
   isLoggedIn(): boolean {
-    return !!this.tokenService.token();
+    return this.tokenService.loggedIn();
   }
 
   goBack(): void {
@@ -49,7 +49,7 @@ export class Favorites {
     if (state?.navigationId && state.navigationId > 1) {
       this.location.back();
     } else {
-      this.router.navigate(['/']);
+      this.router.navigate(['/search']);
     }
   }
 

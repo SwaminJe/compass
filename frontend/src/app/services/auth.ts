@@ -27,4 +27,9 @@ export class Auth {
   register(displayName: string, email: string, password: string): Observable<any> {
     return this.http.post(`${this.baseUrl}/register`, { displayName, email, password });
   }
+
+  // Firebase emails the reset link. Answers 204 whether or not the address has an account.
+  requestPasswordReset(email: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/reset-password`, { email });
+  }
 }

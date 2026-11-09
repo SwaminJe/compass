@@ -6,8 +6,10 @@ import { Landing } from './pages/landing/landing';
 import { ProfileComponent } from './pages/profile/profile';
 import { Favorites } from './pages/favorites/favorites';
 export const routes: Routes = [
-  { path: '', component: Home },
-  { path: 'home', component: Landing },
+  { path: '', component: Landing },
+  { path: 'search', component: Home },
+  // Old landing URL, kept so existing links still work.
+  { path: 'home', redirectTo: '', pathMatch: 'full' },
   { path: 'auth', component: Auth },
   { path: 'forgot', component: ForgotPassword },
   { path: 'profile/:uid', component: ProfileComponent },

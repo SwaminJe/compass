@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { NodeSelection } from '../flowchart-graph/flowchart-graph';
 import { ReportModal } from '../report-modal/report-modal';
 import { ConfirmModal } from '../confirm-modal/confirm-modal';
+import { EntityAvatar } from '../entity-avatar/entity-avatar';
 import {
   ForumMessageResponse,
   ForumService,
@@ -38,7 +39,7 @@ function errorMessage(err: HttpErrorResponse, fallback: string): string {
 
 @Component({
   selector: 'app-entity-forum',
-  imports: [NgTemplateOutlet, ReportModal, ConfirmModal],
+  imports: [NgTemplateOutlet, ReportModal, ConfirmModal, EntityAvatar],
   templateUrl: './entity-forum.html',
 })
 export class EntityForum implements OnChanges {
@@ -48,6 +49,7 @@ export class EntityForum implements OnChanges {
   readonly contentMaxLength = CONTENT_MAX_LENGTH;
 
   entityName = signal('');
+  entityImage = signal<string | null>(null);
   notice = signal<string | null>(null);
 
   threads = signal<ForumThreadSummary[]>([]);
@@ -155,11 +157,15 @@ export class EntityForum implements OnChanges {
 
   private loadEntityName(): void {
     this.entityName.set('');
+    this.entityImage.set(null);
     const request$: Observable<SchoolCardResponse | CompanyCardResponse> = this.isCompany
       ? this.entityCardService.getCompanyCard(this.selection.id)
       : this.entityCardService.getSchoolCard(this.selection.id);
     request$.subscribe({
-      next: (entity) => this.entityName.set(entity.name),
+      next: (entity) => {
+        this.entityName.set(entity.name);
+        this.entityImage.set(entity.image);
+      },
       error: (err) => console.error('Failed to load entity:', err),
     });
   }

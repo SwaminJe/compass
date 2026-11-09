@@ -1,0 +1,125 @@
+<div
+  class="fixed inset-0 bg-[rgba(0,0,0,0.3)] z-40 flex items-center justify-center px-4"
+  (click)="closed.emit()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[88vh] overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white/95 backdrop-blur px-6 pt-5 pb-3 border-b border-black/5">
+      <button
+        (click)="closed.emit()"
+        class="flex items-center gap-1 text-sm font-semibold text-[#03045E] hover:opacity-70"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        Retour aux avis
+      </button>
+      <button
+        (click)="closed.emit()"
+        class="text-2xl leading-none text-[#03045E] hover:opacity-70"
+        title="Fermer"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="px-6 pb-6 pt-4">
+      @if (loading()) {
+        <p class="text-[#03045E]/60 py-8 text-center">Chargement…</p>
+      } @else if (error()) {
+        <div class="py-8 text-center">
+          <p class="text-sm text-[#e53935]">{{ error() }}</p>
+          <button (click)="load()" class="mt-2 text-sm font-semibold text-[#03045E] underline">
+            Réessayer
+          </button>
+        </div>
+      } @else if (review(); as review) {
+        <p class="text-xs font-semibold text-[#03045E]/60 uppercase tracking-wide">
+          {{ isCompany(review) ? 'Avis de stage' : "Avis d'école" }}
+          · {{ isCompany(review) ? review.companyName : review.schoolName }}
+        </p>
+        <h2 class="mt-1 text-2xl font-bold text-black wrap-break-word">{{ review.title }}</h2>
+
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span
+              class="flex items-center justify-center w-10 h-10 rounded-full text-white font-semibold shrink-0"
+              [class]="review.user_id ? 'bg-[#03045E]' : 'bg-black/30'"
+            >
+              {{ initial(review) }}
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-sm font-semibold text-black truncate">
+                {{ authorName(review) }}
+                @if (isMine(review)) {
+                  <span class="ml-1 text-xs font-normal text-[#0096C7]">(vous)</span>
+                }
+              </span>
+              @if (formatDate(review.createdAt)) {
+                <span class="text-xs text-black/40">Publié le {{ formatDate(review.createdAt) }}</span>
+              }
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <app-star-display [rating]="review.ratingGlobal" [size]="18" />
+            <span class="text-lg font-bold text-[#03045E]">{{ review.ratingGlobal.toFixed(1) }}</span>
+          </div>
+        </div>
+
+        @if (facts(review).length) {
+          <dl class="mt-5 grid grid-cols-2 gap-3">
+            @for (fact of facts(review); track fact.label) {
+              <div class="rounded-xl bg-[#03045E]/5 px-3 py-2">
+                <dt class="text-[11px] font-semibold text-[#03045E]/60 uppercase tracking-wide">
+                  {{ fact.label }}
+                </dt>
+                <dd class="text-sm text-black/80 wrap-break-word">{{ fact.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+
+        <p class="mt-5 text-black/80 leading-relaxed whitespace-pre-line wrap-break-word">
+          {{ review.content }}
+        </p>
+
+        @if (ratings(review).length) {
+          <div class="mt-6 rounded-xl border border-black/10 p-4 flex flex-col gap-2">
+            <h3 class="text-sm font-semibold text-[#03045E] uppercase tracking-wide mb-1">
+              Notes détaillées
+            </h3>
+            @for (rating of ratings(review); track rating.label) {
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm text-black/70">{{ rating.label }}</span>
+                <app-star-display [rating]="rating.value" />
+              </div>
+            }
+          </div>
+        }
+
+        @if (canReport(review)) {
+          <div class="mt-5 flex justify-end">
+            <button
+              (click)="reportOpen.set(true)"
+              class="flex items-center gap-1 text-xs font-semibold text-black/40 hover:text-[#e53935] transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <line x1="4" y1="22" x2="4" y2="15" />
+              </svg>
+              Signaler cet avis
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>
+
+@if (reportOpen()) {
+  <app-report-modal [targetId]="reviewId" kind="review" (closed)="reportOpen.set(false)" />
+}

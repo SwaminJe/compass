@@ -8,7 +8,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { EntityFilters } from '../../components/filter-drawer/filter-drawer';
@@ -19,6 +18,8 @@ import { EntityCard } from '../../components/entity-card/entity-card';
 import { EntityList } from '../../components/entity-list/entity-list';
 import { ReviewModal } from '../../components/review-modal/review-modal';
 import { EntityForum } from '../../components/entity-forum/entity-forum';
+import { EntityDetails } from '../../components/entity-details/entity-details';
+import { EntityReviews } from '../../components/entity-reviews/entity-reviews';
 import {
   SegmentedSwitch,
   SwitchOption,
@@ -44,7 +45,8 @@ const DETAIL_TABS: SwitchOption<DetailTab>[] = [
     ReviewModal,
     EntityForum,
     SegmentedSwitch,
-    NgTemplateOutlet,
+    EntityDetails,
+    EntityReviews,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',
@@ -56,6 +58,8 @@ export class Home implements OnInit {
   graphCenter = signal<NodeSelection | null>(null);
   selectedEntity = signal<NodeSelection | null>(null);
   reviewTarget = signal<NodeSelection | null>(null);
+  // Bumped when the review modal closes so the open tab reloads its reviews.
+  reviewsRefresh = signal(0);
   viewMode = signal<ViewState>('list');
   detailTab = signal<DetailTab>('graph');
   readonly detailTabs = DETAIL_TABS;
@@ -148,5 +152,13 @@ export class Home implements OnInit {
 
   closeReviewModal(): void {
     this.reviewTarget.set(null);
+    this.reviewsRefresh.update((n) => n + 1);
+  }
+
+  // A school / company picked from the details tab becomes the new graph
+  // center; the current tab stays open on it.
+  onRelatedEntitySelected(selection: NodeSelection): void {
+    this.graphCenter.set(selection);
+    this.selectedEntity.set(selection);
   }
 }

@@ -8,6 +8,7 @@ import fr.compass.core.review.entity.SchoolReview;
 import fr.compass.core.review.repository.IntershipReviewRepository;
 import fr.compass.core.review.repository.ReviewRepository;
 import fr.compass.core.review.repository.SchoolReviewRepository;
+import fr.compass.core.review.service.ReviewService;
 import fr.compass.core.user.dto.*;
 import fr.compass.core.user.entity.UserCompanyEntity;
 import fr.compass.core.user.entity.UserSchoolEntity;
@@ -44,6 +45,9 @@ public class ProfileService {
 
     @Inject
     IntershipReviewRepository intershipReviewRepository;
+
+    @Inject
+    ReviewService reviewService;
 
    @Transactional
     public ProfileResponse getProfile(String uid, boolean isOwner) {
@@ -144,7 +148,7 @@ public class ProfileService {
     }
 
     @Transactional
-    public void deleteReview(String uid, UUID reviewId) {
+    public void deleteReview(String uid, UUID reviewId, String authHeader) {
        ReviewEntity review = reviewRepository.findById(reviewId);
        if (review == null) {
            throw new WebApplicationException("Review not found", 404);
@@ -153,10 +157,19 @@ public class ProfileService {
            throw  new WebApplicationException("Forbidden",403);
        }
         SchoolReview sr = schoolReviewRepository.find("review.id", reviewId).firstResult();
-       if (sr != null) sr.delete();
+        UUID schoolId = sr != null ? sr.getSchool().getId() : null;
+        if (sr != null) sr.delete();
         InternshipReview ir = intershipReviewRepository.find("review.id", reviewId).firstResult();
+        UUID companyId = ir != null ? ir.getCompany().getId() : null;
         if (ir != null) ir.delete();
-       review.delete();
+        boolean wasPublished = review.getStatus() == ReviewEntity.ReviewStatus.published;
+        review.delete();
+
+        // Only published reviews count in the averages: keep them (and the graph) in sync.
+        if (wasPublished) {
+            if (schoolId != null) reviewService.recalculateSchoolStats(schoolId, authHeader);
+            if (companyId != null) reviewService.recalculateCompanyStats(companyId, authHeader);
+        }
     }
 
     @Transactional
