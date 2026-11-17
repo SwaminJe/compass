@@ -1,49 +1,89 @@
 <div class="landing-page">
   <div class="fixed inset-0 -z-10 bg-[#fafafa]"></div>
-  <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle,#e5e7eb_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none"></div>
+  <div
+    class="fixed inset-0 -z-10 bg-[radial-gradient(circle,#e5e7eb_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none"
+  ></div>
 
   <app-header />
 
-  <main class="landing-hero">
-    <h1 class="landing-title">
-      Trouvez l'école ou l'entreprise qui <span class="landing-accent">vous</span> correspond
-    </h1>
-    <p class="landing-subtitle">Des avis d'étudiants pour faire les bons choix.</p>
+  <section class="landing-section landing-section--first">
+    <h2 class="landing-section-title">Explorez le réseau écoles ↔ entreprises</h2>
+    <p class="landing-section-subtitle">
+      Chaque école est reliée aux entreprises qui accueillent ses étudiants en stage. Plus une case
+      est grande et foncée, plus elle a reçu d'avis.
+    </p>
 
-    <div class="landing-search-bar">
-      <svg
-        class="search-icon"
-        xmlns="http://www.w3.org/2000/svg"
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+    <div class="landing-graph-card">
+      <div class="landing-graph-bg"></div>
+      <app-flowchart-graph class="landing-graph" [demo]="demoGraph" />
+      <span class="landing-graph-hint"
+        >Exemple · glissez pour déplacer, Ctrl + molette pour zoomer</span
       >
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-      <input
-        type="text"
-        placeholder="Rechercher une école ou une entreprise..."
-        [(ngModel)]="searchText"
-        (keyup.enter)="onSearch()"
-      />
-      <button class="landing-search-btn" (click)="onSearch()">Rechercher</button>
     </div>
 
-    <div class="landing-examples">
-      <span class="landing-examples-label">Exemples :</span>
-      @for (ex of examples; track ex) {
-        <button type="button" class="landing-example-pill" (click)="useExample(ex)">{{ ex }}</button>
-      }
+    <div class="landing-legend">
+      <span class="landing-legend-item">
+        <span class="landing-legend-swatch landing-legend-swatch--center"></span>
+        Élément recherché
+      </span>
+      <span class="landing-legend-item">
+        <span class="landing-legend-ramp"></span>
+        Peu d'avis → beaucoup d'avis
+      </span>
+      <span class="landing-legend-item">
+        <span class="landing-legend-edge"></span>
+        Stages effectués
+      </span>
     </div>
 
-    <img src="/homepage/woman_working.jpg" alt="" class="landing-illustration" />
-  </main>
+    <button class="landing-search-btn landing-cta" (click)="scrollToSearch()">
+      Lancer une recherche
+    </button>
+  </section>
+
+  <section #heroSection class="landing-hero">
+    <div class="landing-hero-content">
+      <h1 class="landing-title">
+        Trouvez l'école ou l'entreprise qui <span class="landing-accent">vous</span> correspond
+      </h1>
+      <p class="landing-subtitle">Des avis d'étudiants pour faire les bons choix.</p>
+
+      <div class="landing-search-bar">
+        <svg
+          class="search-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          #searchInput
+          type="text"
+          placeholder="Rechercher une école ou une entreprise..."
+          [(ngModel)]="searchText"
+          (keyup.enter)="onSearch()"
+        />
+        <button class="landing-search-btn" (click)="onSearch()">Rechercher</button>
+      </div>
+
+      <div class="landing-examples">
+        <span class="landing-examples-label">Exemples :</span>
+        @for (ex of examples; track ex) {
+          <button type="button" class="landing-example-pill" (click)="useExample(ex)">
+            {{ ex }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
 
   <section class="landing-section">
     <div class="landing-description">
@@ -64,49 +104,20 @@
     </div>
   </section>
 
-  <section class="landing-section">
-    <h2 class="landing-section-title">Explorez le réseau écoles ↔ entreprises</h2>
-    <p class="landing-section-subtitle">
-      Chaque école est reliée aux entreprises qui accueillent ses étudiants en stage. Plus une case
-      est grande et foncée, plus elle a reçu d'avis.
-    </p>
-
-    <div class="landing-graph-card">
-      <div class="landing-graph-bg"></div>
-      <app-flowchart-graph class="landing-graph" [demo]="demoGraph" />
-      <span class="landing-graph-hint">Exemple · glissez pour déplacer, Ctrl + molette pour zoomer</span>
-    </div>
-
-    <div class="landing-legend">
-      <span class="landing-legend-item">
-        <span class="landing-legend-swatch landing-legend-swatch--center"></span>
-        Élément recherché
-      </span>
-      <span class="landing-legend-item">
-        <span class="landing-legend-ramp"></span>
-        Peu d'avis → beaucoup d'avis
-      </span>
-      <span class="landing-legend-item">
-        <span class="landing-legend-edge"></span>
-        Stages effectués
-      </span>
-    </div>
-
-    <button class="landing-search-btn landing-cta" (click)="goTo('/')">
-      Lancer une recherche
-    </button>
-  </section>
-
   <footer class="landing-footer">
     <div class="landing-footer-inner">
       <div class="landing-footer-brand">
-        <img src="/img/logo_compass.png" alt="Compass" class="landing-logo" />
+        <img src="/img/logo_compass.png" alt="Compass" class="landing-footer-logo" />
         <p>Des avis d'étudiants pour faire les bons choix.</p>
       </div>
       <nav class="landing-footer-links">
-        <button type="button" (click)="goTo('/')">Rechercher</button>
+        <button type="button" (click)="goTo('/search')">Rechercher</button>
         <button type="button" (click)="goTo('/favorites')">Favoris</button>
-        <button type="button" (click)="onLogin()">Se connecter</button>
+        @if (isLoggedIn()) {
+          <button type="button" (click)="onProfile()">Mon profil</button>
+        } @else {
+          <button type="button" (click)="onLogin()">Se connecter</button>
+        }
       </nav>
     </div>
     <p class="landing-footer-copy">© {{ year }} Compass. Tous droits réservés.</p>

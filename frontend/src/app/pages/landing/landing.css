@@ -7,33 +7,43 @@
 }
 
 .landing-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 560px;
+  height: 80vh;
+  margin-top: 72px;
+  padding: 48px 24px;
+  box-sizing: border-box;
+  /* Background photo with a dark overlay so the text stays readable. */
+  background:
+    linear-gradient(rgba(3, 4, 94, 0.72), rgba(3, 4, 94, 0.55)),
+    url('/homepage/woman_working.jpg') center / cover no-repeat;
+}
+.landing-hero-content {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   width: 100%;
-  max-width: 1400px;
-  height: calc(100vh - 64px);
-  margin: 64px auto 0;
-  padding: 24px;
-  padding-top: 48px;
-  box-sizing: border-box;
-  overflow: hidden;
+  max-width: 800px;
 }
 .landing-title {
   flex-shrink: 0;
   font-size: 2.5rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-text-light);
   line-height: 1.25;
   margin: 0;
 }
 .landing-accent {
-  color: var(--color-accent);
+  color: #90c2e7;
 }
 .landing-subtitle {
   flex-shrink: 0;
-  color: var(--color-text-muted);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 1.05rem;
   margin: 16px 0 32px;
 }
@@ -88,7 +98,7 @@
   margin: 20px 0;
 }
 .landing-examples-label {
-  color: var(--color-text-muted);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 0.9rem;
 }
 .landing-example-pill {
@@ -101,7 +111,10 @@
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(3, 4, 94, 0.06);
-  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
 }
 .landing-example-pill:hover {
   background: var(--color-accent);
@@ -109,17 +122,7 @@
   box-shadow: 0 4px 10px rgba(74, 95, 217, 0.3);
 }
 
-.landing-illustration {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  margin-top: 24px;
-  object-fit: cover;
-  object-position: top center;
-  border-radius: var(--radius-lg);
-}
-
-/* --- Sections below the hero --- */
+/* --- Content sections --- */
 .landing-section {
   display: flex;
   flex-direction: column;
@@ -129,6 +132,10 @@
   max-width: 1100px;
   margin: 0 auto;
   padding: 72px 24px 0;
+}
+.landing-section--first {
+  /* Clear the fixed 64px header. */
+  padding-top: calc(64px + 48px);
 }
 .landing-section-title {
   font-size: 2rem;
@@ -276,6 +283,12 @@
   max-width: 1100px;
   margin: 0 auto;
 }
+.landing-footer-logo {
+  display: block;
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
 .landing-footer-brand p {
   margin: 12px 0 0;
   font-size: 0.9rem;
@@ -332,6 +345,10 @@
   }
   .landing-title {
     font-size: 1.75rem;
+  }
+  .landing-hero {
+    height: auto;
+    min-height: 480px;
   }
   .landing-search-bar {
     flex-wrap: wrap;

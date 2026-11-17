@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Header } from '../../components/header/header';
 import { DemoGraph, FlowchartGraph } from '../../components/flowchart-graph/flowchart-graph';
+import { TokenService } from '../../services/token';
 
 @Component({
   selector: 'app-landing',
@@ -12,6 +13,9 @@ import { DemoGraph, FlowchartGraph } from '../../components/flowchart-graph/flow
   styleUrl: './landing.css',
 })
 export class Landing {
+  @ViewChild('heroSection') private heroSection?: ElementRef<HTMLElement>;
+  @ViewChild('searchInput') private searchInput?: ElementRef<HTMLInputElement>;
+
   searchText = '';
   readonly examples = ['Epita', 'Capgemini', 'Airbus', 'Mines'];
   readonly year = new Date().getFullYear();
@@ -45,10 +49,25 @@ export class Landing {
     ],
   };
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private tokenService: TokenService,
+  ) {}
+
+  readonly isLoggedIn = computed(() => this.tokenService.loggedIn());
 
   onLogin(): void {
     this.router.navigate(['/auth']);
+  }
+
+  onProfile(): void {
+    const uid = this.tokenService.getUid();
+    this.router.navigate(uid ? ['/profile', uid] : ['/auth']);
+  }
+
+  scrollToSearch(): void {
+    this.heroSection?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    this.searchInput?.nativeElement.focus({ preventScroll: true });
   }
 
   goTo(path: string): void {
