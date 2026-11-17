@@ -31,6 +31,12 @@ export interface NodeSelection {
 
 type EntityDetail = SchoolResponse | CompanyResponse;
 
+// Static sample graph: renders without any API call (used on the landing page).
+export interface DemoGraph {
+  center: EntityDetail & { type: NodeSelection['type'] };
+  neighbors: EntityDetail[];
+}
+
 interface Neighbor {
   id: string;
   name: string;
@@ -68,6 +74,7 @@ interface TextLine {
 export class FlowchartGraph implements AfterViewInit, OnChanges, OnDestroy {
   @Input() center: NodeSelection | null = null;
   @Input() selected: NodeSelection | null = null;
+  @Input() demo: DemoGraph | null = null;
   @Output() nodeSelected = new EventEmitter<NodeSelection>();
 
   @ViewChild('graphContainer') graphContainer!: ElementRef<HTMLElement>;
@@ -116,7 +123,9 @@ export class FlowchartGraph implements AfterViewInit, OnChanges, OnDestroy {
     this.initSvg();
     document.addEventListener('keydown', this.onKeydown);
     this.viewReady = true;
-    if (this.center != null) {
+    if (this.demo) {
+      this.loadDemo(this.demo);
+    } else if (this.center != null) {
       this.loadGraph(this.center);
     } else {
       this.loadDefaultCenter();
@@ -137,6 +146,17 @@ export class FlowchartGraph implements AfterViewInit, OnChanges, OnDestroy {
     if (changes['selected'] && this.viewReady) {
       this.updateSelection();
     }
+  }
+
+  private loadDemo(demo: DemoGraph): void {
+    const center: NodeSelection = { type: demo.center.type, id: demo.center.id };
+    this.centerType = center.type;
+    this.neighborType = center.type === 'SCHOOL' ? 'COMPANY' : 'SCHOOL';
+    this.centerDetail = demo.center;
+    this.neighbors = demo.neighbors.map((d) => ({ id: d.id, name: d.name, weight: 1 }));
+    this.neighborDetails.clear();
+    demo.neighbors.forEach((d) => this.neighborDetails.set(d.id, d));
+    this.finishRender(center);
   }
 
   private loadDefaultCenter(): void {
@@ -231,6 +251,14 @@ export class FlowchartGraph implements AfterViewInit, OnChanges, OnDestroy {
       .zoom<SVGSVGElement, unknown>()
       // Limit zoom-out (min 0.2) and zoom-in (max 2.5).
       .scaleExtent([0.2, 2.5])
+      // In demo mode the graph sits inside a scrolling page: keep the mouse
+      // wheel for page scroll and only zoom with ctrl + wheel.
+      .filter((event) => {
+        if (event.type === 'wheel') {
+          return !this.demo || event.ctrlKey;
+        }
+        return !event.ctrlKey && !event.button;
+      })
       .on('zoom', (event) => {
         this.zoomLayer.attr('transform', event.transform.toString());
       });
@@ -288,10 +316,25 @@ export class FlowchartGraph implements AfterViewInit, OnChanges, OnDestroy {
 
   private centerView(): void {
     const { width, height } = this.dimensions();
+    const scale = this.demo ? this.fitScale(width, height) : 1;
     this.svg
       .transition()
       .duration(300)
-      .call(this.zoomBehavior.transform, d3.zoomIdentity.translate(width / 2, height / 2).scale(1));
+      .call(
+        this.zoomBehavior.transform,
+        d3.zoomIdentity.translate(width / 2, height / 2).scale(scale),
+      );
+  }
+
+  // Scale that makes the whole graph fit in the container (never zooms in).
+  private fitScale(width: number, height: number): number {
+    const box = this.zoomLayer.node()?.getBBox();
+    if (!box || !box.width || !box.height) {
+      return 1;
+    }
+    const halfW = Math.max(Math.abs(box.x), Math.abs(box.x + box.width));
+    const halfH = Math.max(Math.abs(box.y), Math.abs(box.y + box.height));
+    return Math.min(1, (0.92 * width) / (2 * halfW), (0.92 * height) / (2 * halfH));
   }
 
   private starString(rating: number): string {
@@ -764,7 +807,8 @@ export class FlowchartGraph implements AfterViewInit, OnChanges, OnDestroy {
   private focusNode(x: number, y: number): void {
     const { width, height } = this.dimensions();
     const k = 1.3;
-    const targetX = width * 0.32;
+    // The entity card covers the right side on the main page; demo has none.
+    const targetX = width * (this.demo ? 0.5 : 0.32);
     const targetY = height * 0.5;
     const tx = targetX - k * x;
     const ty = targetY - k * y;

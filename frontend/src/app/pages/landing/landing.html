@@ -44,4 +44,71 @@
 
     <img src="/homepage/woman_working.jpg" alt="" class="landing-illustration" />
   </main>
+
+  <section class="landing-section">
+    <div class="landing-description">
+      <h2 class="landing-description-title">Compass, c'est quoi ?</h2>
+      <p class="landing-description-text">
+        Choisir une école ou une entreprise, c'est un choix qui compte. Compass rassemble les avis
+        d'étudiants et d'anciens stagiaires pour vous aider à savoir à quoi vous attendre, avant de
+        vous lancer.
+      </p>
+      <div class="landing-features">
+        @for (feature of features; track feature.title) {
+          <div class="landing-feature">
+            <h3 class="landing-feature-title">{{ feature.title }}</h3>
+            <p class="landing-feature-text">{{ feature.text }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <h2 class="landing-section-title">Explorez le réseau écoles ↔ entreprises</h2>
+    <p class="landing-section-subtitle">
+      Chaque école est reliée aux entreprises qui accueillent ses étudiants en stage. Plus une case
+      est grande et foncée, plus elle a reçu d'avis.
+    </p>
+
+    <div class="landing-graph-card">
+      <div class="landing-graph-bg"></div>
+      <app-flowchart-graph class="landing-graph" [demo]="demoGraph" />
+      <span class="landing-graph-hint">Exemple · glissez pour déplacer, Ctrl + molette pour zoomer</span>
+    </div>
+
+    <div class="landing-legend">
+      <span class="landing-legend-item">
+        <span class="landing-legend-swatch landing-legend-swatch--center"></span>
+        Élément recherché
+      </span>
+      <span class="landing-legend-item">
+        <span class="landing-legend-ramp"></span>
+        Peu d'avis → beaucoup d'avis
+      </span>
+      <span class="landing-legend-item">
+        <span class="landing-legend-edge"></span>
+        Stages effectués
+      </span>
+    </div>
+
+    <button class="landing-search-btn landing-cta" (click)="goTo('/')">
+      Lancer une recherche
+    </button>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="landing-footer-inner">
+      <div class="landing-footer-brand">
+        <img src="/img/logo_compass.png" alt="Compass" class="landing-logo" />
+        <p>Des avis d'étudiants pour faire les bons choix.</p>
+      </div>
+      <nav class="landing-footer-links">
+        <button type="button" (click)="goTo('/')">Rechercher</button>
+        <button type="button" (click)="goTo('/favorites')">Favoris</button>
+        <button type="button" (click)="onLogin()">Se connecter</button>
+      </nav>
+    </div>
+    <p class="landing-footer-copy">© {{ year }} Compass. Tous droits réservés.</p>
+  </footer>
 </div>

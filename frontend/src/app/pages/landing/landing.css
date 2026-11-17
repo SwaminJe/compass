@@ -1,6 +1,9 @@
+/* The page scrolls inside this container: body is 100dvw wide, so a
+   document-level scrollbar would add a horizontal scroll. */
 .landing-page {
   height: 100vh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .landing-hero {
@@ -116,7 +119,217 @@
   border-radius: var(--radius-lg);
 }
 
+/* --- Sections below the hero --- */
+.landing-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 72px 24px 0;
+}
+.landing-section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0;
+}
+.landing-section-subtitle {
+  max-width: 640px;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  margin: 12px 0 32px;
+}
+
+/* Description: blue box */
+.landing-description {
+  width: 100%;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  color: var(--color-text-light);
+  border-radius: var(--radius-lg);
+  padding: 48px 40px;
+  box-shadow: 0 12px 32px rgba(3, 4, 94, 0.2);
+}
+.landing-description-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+}
+.landing-description-text {
+  max-width: 700px;
+  margin: 16px auto 36px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+.landing-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  text-align: left;
+}
+.landing-feature {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+.landing-feature-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.landing-feature-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+  opacity: 0.85;
+}
+
+/* Graph preview */
+.landing-graph-card {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px rgba(3, 4, 94, 0.08);
+  overflow: hidden;
+}
+.landing-graph-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #e5e7eb 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+.landing-graph {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.landing-graph-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-full);
+  padding: 4px 12px;
+  pointer-events: none;
+}
+.landing-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 20px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.landing-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.landing-legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.landing-legend-swatch--center {
+  background: #03045e;
+}
+.landing-legend-ramp {
+  width: 48px;
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #90c2e7, #03045e);
+}
+.landing-legend-edge {
+  width: 28px;
+  height: 3px;
+  background: #0077b6;
+}
+.landing-cta {
+  margin-top: 32px;
+}
+
+/* Footer */
+.landing-footer {
+  margin-top: 96px;
+  background: var(--color-primary-light);
+  color: var(--color-text-light);
+  padding: 40px 24px 24px;
+}
+.landing-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.landing-footer-brand p {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+.landing-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.landing-footer-links button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-text-light);
+  font-size: 0.9rem;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.landing-footer-links button:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+.landing-footer-copy {
+  max-width: 1100px;
+  margin: 32px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.8rem;
+  opacity: 0.6;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .landing-features {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 600px) {
+  .landing-section-title,
+  .landing-description-title {
+    font-size: 1.5rem;
+  }
+  .landing-description {
+    padding: 32px 20px;
+  }
+  .landing-graph-card {
+    height: 380px;
+  }
+  .landing-graph-hint {
+    display: none;
+  }
   .landing-title {
     font-size: 1.75rem;
   }
