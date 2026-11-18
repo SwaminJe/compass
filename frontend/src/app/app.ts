@@ -2,6 +2,7 @@ import { Component, Inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { SessionService } from './services/session';
+import { Auth } from './services/auth';
 import { TokenService } from './services/token';
 
 @Component({
@@ -17,6 +18,7 @@ export class App implements OnInit {
     @Inject(PLATFORM_ID) private platformId: object,
     private tokenService: TokenService,
     private session: SessionService,
+    private auth: Auth,
   ) {}
 
   // A visitor coming back after the token expired gets a fresh one right away,
@@ -27,6 +29,11 @@ export class App implements OnInit {
     }
     if (this.tokenService.isTokenExpiring() && this.tokenService.getRefreshToken()) {
       this.session.refresh().subscribe({ error: () => undefined });
+    } else if (this.tokenService.getToken()) {
+      this.auth.me().subscribe({
+        next: (user) => this.tokenService.setRole(user.role),
+        error: () => undefined,
+      });
     }
   }
 }

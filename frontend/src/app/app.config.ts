@@ -12,6 +12,7 @@ import {
 } from '@angular/platform-browser';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { authRefreshInterceptor } from './interceptors/auth-refresh.interceptor';
+import { accountBannedInterceptor } from './interceptors/account-banned.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,6 +20,9 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideClientHydration(withEventReplay(), withNoHttpTransferCache()),
-    provideHttpClient(withFetch(), withInterceptors([authRefreshInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([authRefreshInterceptor, accountBannedInterceptor]),
+    ),
   ],
 };

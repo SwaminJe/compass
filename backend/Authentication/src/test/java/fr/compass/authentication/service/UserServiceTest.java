@@ -30,6 +30,74 @@ class UserServiceTest {
     private UserService userService;
 
     @Test
+    void getBannedUsersReturnsBannedUsers() {
+        List<UserResponse> expected = List.of(UserResponse.builder().uid("uid_banned").role("banned").build());
+        when(userRepository.findBanned()).thenReturn(expected);
+
+        List<UserResponse> actual = userService.getBannedUsers("Bearer admin");
+
+        assertEquals(expected, actual);
+        verify(authService).verifyAdmin("Bearer admin");
+    }
+
+    @Test
+    void getBannedUsersThrowsWhenNotAdmin() {
+        when(authService.verifyAdmin("Bearer user"))
+                .thenThrow(new WebApplicationException("Access denied: Admin role required", 403));
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class,
+                () -> userService.getBannedUsers("Bearer user"));
+
+        assertEquals(403, ex.getResponse().getStatus());
+        verify(userRepository, never()).findBanned();
+    }
+
+    @Test
+    void banThrows400WhenAdminBansThemself() {
+        when(authService.verifyAdmin("Bearer admin")).thenReturn("uid_admin");
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class,
+                () -> userService.ban("Bearer admin", "uid_admin"));
+
+        assertEquals(400, ex.getResponse().getStatus());
+        verify(userRepository, never()).ban(any());
+    }
+
+    @Test
+    void banThrows409WhenTargetIsAdmin() {
+        when(authService.verifyAdmin("Bearer admin")).thenReturn("uid_admin");
+        when(userRepository.findByUid("uid_other_admin"))
+                .thenReturn(UserResponse.builder().uid("uid_other_admin").role("admin").build());
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class,
+                () -> userService.ban("Bearer admin", "uid_other_admin"));
+
+        assertEquals(409, ex.getResponse().getStatus());
+        verify(userRepository, never()).ban(any());
+    }
+
+    @Test
+    void loginThrows403WhenAccountBanned() {
+        LoginRequest request = new LoginRequest();
+        when(userRepository.login(request)).thenReturn(LoginResponse.builder().uid("uid_banned").role("banned").build());
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.login(request));
+
+        assertEquals(403, ex.getResponse().getStatus());
+    }
+
+    @Test
+    void refreshThrows403WhenAccountBanned() {
+        RefreshRequest request = new RefreshRequest();
+        request.setRefreshToken("token123");
+        when(userRepository.refresh("token123")).thenReturn(LoginResponse.builder().uid("uid_banned").role("banned").build());
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.refresh(request));
+
+        assertEquals(403, ex.getResponse().getStatus());
+    }
+
+    @Test
     void registerReturnsUser() {
         RegisterRequest request = new RegisterRequest();
         UserResponse expected = new UserResponse();
@@ -117,13 +185,13 @@ class UserServiceTest {
         String header = "Bearer token";
         String uid = "user123";
         UserResponse expected = new UserResponse();
-        when(authService.verifyToken(header)).thenReturn(uid);
+        when(authService.verifyNotBanned(header)).thenReturn(uid);
         when(userRepository.findByUid(uid)).thenReturn(expected);
 
         UserResponse actual = userService.getMe(header);
 
         assertEquals(expected, actual);
-        verify(authService).verifyToken(header);
+        verify(authService).verifyNotBanned(header);
         verify(userRepository).findByUid(uid);
     }
 
@@ -133,13 +201,13 @@ class UserServiceTest {
         String uid = "user123";
         UpdateRequest request = new UpdateRequest();
         UserResponse expected = new UserResponse();
-        when(authService.verifyToken(header)).thenReturn(uid);
+        when(authService.verifyNotBanned(header)).thenReturn(uid);
         when(userRepository.update(uid, request)).thenReturn(expected);
 
         UserResponse actual = userService.update(header, request);
 
         assertEquals(expected, actual);
-        verify(authService).verifyToken(header);
+        verify(authService).verifyNotBanned(header);
         verify(userRepository).update(uid, request);
     }
 
@@ -147,7 +215,7 @@ class UserServiceTest {
     void updateWithValidProfilePicturesReturnsUser() {
         String header = "Bearer token";
         String uid = "user123";
-        when(authService.verifyToken(header)).thenReturn(uid);
+        when(authService.verifyNotBanned(header)).thenReturn(uid);
 
         for (String picture : List.of(
                 dataUrl("jpeg", new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x00}),
@@ -172,7 +240,7 @@ class UserServiceTest {
         UpdateRequest request = new UpdateRequest();
         request.setProfilePicture("");
         UserResponse expected = new UserResponse();
-        when(authService.verifyToken(header)).thenReturn(uid);
+        when(authService.verifyNotBanned(header)).thenReturn(uid);
         when(userRepository.update(uid, request)).thenReturn(expected);
 
         UserResponse actual = userService.update(header, request);
@@ -191,7 +259,7 @@ class UserServiceTest {
         request.setGender("femme");
         request.setCurrentJobPosition("Développeuse backend");
         UserResponse expected = new UserResponse();
-        when(authService.verifyToken(header)).thenReturn(uid);
+        when(authService.verifyNotBanned(header)).thenReturn(uid);
         when(userRepository.update(uid, request)).thenReturn(expected);
 
         UserResponse actual = userService.update(header, request);
@@ -239,7 +307,7 @@ class UserServiceTest {
         request.setGender("");
         request.setCurrentJobPosition("");
         UserResponse expected = new UserResponse();
-        when(authService.verifyToken(header)).thenReturn(uid);
+        when(authService.verifyNotBanned(header)).thenReturn(uid);
         when(userRepository.update(uid, request)).thenReturn(expected);
 
         UserResponse actual = userService.update(header, request);
@@ -253,7 +321,7 @@ class UserServiceTest {
         String header = "Bearer token";
         UpdateRequest request = new UpdateRequest();
         request.setDescription("a".repeat(501));
-        when(authService.verifyToken(header)).thenReturn("user123");
+        when(authService.verifyNotBanned(header)).thenReturn("user123");
 
         WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
 
@@ -266,7 +334,7 @@ class UserServiceTest {
         String header = "Bearer token";
         UpdateRequest request = new UpdateRequest();
         request.setCurrentJobPosition("a".repeat(51));
-        when(authService.verifyToken(header)).thenReturn("user123");
+        when(authService.verifyNotBanned(header)).thenReturn("user123");
 
         WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
 
@@ -279,7 +347,7 @@ class UserServiceTest {
         String header = "Bearer token";
         UpdateRequest request = new UpdateRequest();
         request.setGender("inconnu");
-        when(authService.verifyToken(header)).thenReturn("user123");
+        when(authService.verifyNotBanned(header)).thenReturn("user123");
 
         WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
 
@@ -292,7 +360,7 @@ class UserServiceTest {
         String header = "Bearer token";
         UpdateRequest request = new UpdateRequest();
         request.setBirthDate("14/05/2002");
-        when(authService.verifyToken(header)).thenReturn("user123");
+        when(authService.verifyNotBanned(header)).thenReturn("user123");
 
         WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
 
@@ -305,7 +373,7 @@ class UserServiceTest {
         String header = "Bearer token";
         UpdateRequest request = new UpdateRequest();
         request.setBirthDate(LocalDate.now().plusDays(1).toString());
-        when(authService.verifyToken(header)).thenReturn("user123");
+        when(authService.verifyNotBanned(header)).thenReturn("user123");
 
         WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
 
@@ -317,19 +385,19 @@ class UserServiceTest {
     void deleteExecutesSuccessfully() {
         String header = "Bearer token";
         String uid = "user123";
-        when(authService.verifyToken(header)).thenReturn(uid);
+        when(authService.verifyNotBanned(header)).thenReturn(uid);
         doNothing().when(userRepository).delete(uid);
 
         userService.delete(header);
 
-        verify(authService).verifyToken(header);
+        verify(authService).verifyNotBanned(header);
         verify(userRepository).delete(uid);
     }
 
     @Test
     void secureMethodThrowsWhenAuthFails() {
         String header = "Bearer invalid";
-        when(authService.verifyToken(header)).thenThrow(new WebApplicationException(401));
+        when(authService.verifyNotBanned(header)).thenThrow(new WebApplicationException(401));
 
         assertThrows(WebApplicationException.class, () -> userService.getMe(header));
         verifyNoInteractions(userRepository);
@@ -343,7 +411,7 @@ class UserServiceTest {
         String header = "Bearer token";
         UpdateRequest request = new UpdateRequest();
         request.setProfilePicture(picture);
-        when(authService.verifyToken(header)).thenReturn("user123");
+        when(authService.verifyNotBanned(header)).thenReturn("user123");
 
         WebApplicationException ex = assertThrows(WebApplicationException.class, () -> userService.update(header, request));
 

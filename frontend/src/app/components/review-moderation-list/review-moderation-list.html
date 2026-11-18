@@ -1,0 +1,126 @@
+<div class="moderation-card">
+  <div class="card-title">{{ heading }}</div>
+
+  @if (reviews.length === 0) {
+    <p class="state-msg">{{ emptyMessage }}</p>
+  }
+
+  @for (review of pageItems; track review.id) {
+    <div class="review-row">
+      <div class="review-main">
+        <div class="review-head">
+          <span class="review-title">{{ titlePrefix }}{{ review.title }}</span>
+          <span class="review-author">par {{ review.authorName }}</span>
+          <span class="badge-entity">
+            {{ review.establishmentName ?? 'Etablissement inconnu' }}
+            @if (typeLabel(review)) {
+              - {{ typeLabel(review) }}
+            }
+          </span>
+          @if (showReportCount) {
+            <span class="badge-reports">{{ reportLabel(review.reportCount) }}</span>
+          }
+        </div>
+        <p class="review-content" [class.review-content-expanded]="expandedId() === review.id">
+          {{ review.content }}
+        </p>
+        @if (showAiReason && review.aiReason) {
+          <p class="review-reason">{{ reasonLabel }} : {{ review.aiReason }}</p>
+        }
+        @if (showReportCount && reasonsLabel(review)) {
+          <p class="review-reason">Motifs des signalements : {{ reasonsLabel(review) }}</p>
+        }
+        @if (isLong(review)) {
+          <button class="link-btn" (click)="toggleExpanded(review.id)">
+            {{ expandedId() === review.id ? 'Reduire' : 'Lire tout' }}
+          </button>
+        }
+      </div>
+
+      @if (rejectingId() === review.id) {
+        <div class="reject-box">
+          <input
+            type="text"
+            [placeholder]="reasonPlaceholder"
+            [ngModel]="reasonText()"
+            (ngModelChange)="reasonText.set($event)"
+          />
+          <div class="row-actions">
+            <button
+              class="btn-danger"
+              [disabled]="busyId === review.id"
+              (click)="confirmReject(review)"
+            >
+              @if (busyId === review.id) {
+                {{ mode === 'unblock' ? 'Refus...' : 'Rejet...' }}
+              } @else {
+                {{ mode === 'unblock' ? 'Confirmer le refus' : 'Confirmer le rejet' }}
+              }
+            </button>
+            <button class="btn-outline" [disabled]="busyId === review.id" (click)="cancelReject()">
+              Annuler
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="row-actions">
+          @if (mode === 'unblock') {
+            <button
+              class="btn-outline"
+              [disabled]="busyId === review.id"
+              (click)="onUnblock(review)"
+            >
+              {{ busyId === review.id ? 'Deblocage...' : 'Debloquer' }}
+            </button>
+            <button
+              class="btn-danger"
+              [disabled]="busyId === review.id"
+              (click)="startReject(review)"
+            >
+              Refuser
+            </button>
+          } @else {
+            <button
+              class="btn-primary"
+              [disabled]="busyId === review.id"
+              (click)="onApprove(review)"
+            >
+              {{ busyId === review.id ? 'Approbation...' : 'Approuver' }}
+            </button>
+            <button
+              class="btn-danger"
+              [disabled]="busyId === review.id"
+              (click)="startReject(review)"
+            >
+              Rejeter
+            </button>
+          }
+          @if (canBan) {
+            <button
+              class="btn-muted"
+              [disabled]="busyId === review.id || isBanned(review) || !!banDisabledReason(review)"
+              [attr.title]="banDisabledReason(review)"
+              (click)="onBan(review)"
+            >
+              {{ isBanned(review) ? 'Banni' : 'Bannir' }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (totalPages > 1) {
+    <div class="pagination">
+      @for (page of pageNumbers; track page) {
+        <button
+          class="page-btn"
+          [class.page-btn-active]="page === activePage"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      }
+    </div>
+  }
+</div>

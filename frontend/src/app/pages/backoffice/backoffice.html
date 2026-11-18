@@ -1,0 +1,242 @@
+<app-header />
+
+<div class="backoffice-page">
+  <h1 class="page-title">Back-office moderation</h1>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">A verifier</div>
+      <div class="stat-value">{{ pendingCount() }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Temps moyen de traitement IA</div>
+      <div class="stat-value">{{ avgDecisionTime() }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Temps moyen de traitement admin</div>
+      <div class="stat-value">{{ avgAdminDecisionTime() }}</div>
+    </div>
+  </div>
+
+  <div class="tab-switch">
+    <button class="tab-btn" [class.tab-btn-active]="activeTab() === 'ia'" (click)="setTab('ia')">
+      Signalements IA
+    </button>
+    <button
+      class="tab-btn"
+      [class.tab-btn-active]="activeTab() === 'user'"
+      (click)="setTab('user')"
+    >
+      Signalements utilisateurs
+    </button>
+    <button
+      class="tab-btn"
+      [class.tab-btn-active]="activeTab() === 'rejected'"
+      (click)="setTab('rejected')"
+    >
+      Refuses et bannis
+    </button>
+    <button
+      class="tab-btn"
+      [class.tab-btn-active]="activeTab() === 'entities'"
+      (click)="setTab('entities')"
+    >
+      Ecoles / Entreprises
+    </button>
+  </div>
+
+  @if (activeTab() !== 'entities') {
+    @if (reviewsError()) {
+      <p class="error-msg">{{ reviewsError() }}</p>
+    }
+
+    @if (reviewsLoading() && !reviewsLoaded()) {
+      <p class="state-msg">Chargement...</p>
+    } @else if (reviewsLoaded()) {
+      @if (activeTab() === 'ia') {
+        <div class="review-sections">
+          <app-review-moderation-list
+            heading="Avis a verifier"
+            emptyMessage="Aucun avis en attente de verification."
+            [reviews]="iaReviews()"
+            [showReportCount]="false"
+            [showAiReason]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (approve)="onApproveReview($event)"
+            (reject)="onRejectReview($event)"
+            (ban)="onBanRequested($event)"
+          />
+          <app-review-moderation-list
+            heading="Posts forum a verifier"
+            emptyMessage="Aucun post forum en attente de verification."
+            titlePrefix="Sujet : "
+            [reviews]="iaForumPosts()"
+            [showReportCount]="false"
+            [showAiReason]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (approve)="onApproveForum($event)"
+            (reject)="onRejectForum($event)"
+            (ban)="onBanRequested($event)"
+          />
+          <app-review-moderation-list
+            heading="Reponses forum a verifier"
+            emptyMessage="Aucune reponse forum en attente de verification."
+            titlePrefix="Sujet : "
+            [reviews]="iaForumReplies()"
+            [showReportCount]="false"
+            [showAiReason]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (approve)="onApproveForum($event)"
+            (reject)="onRejectForum($event)"
+            (ban)="onBanRequested($event)"
+          />
+        </div>
+      } @else if (activeTab() === 'user') {
+        <div class="review-sections">
+          <app-review-moderation-list
+            heading="Avis signales"
+            emptyMessage="Aucun avis signale."
+            [reviews]="userReviews()"
+            [showReportCount]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (approve)="onApproveReview($event)"
+            (reject)="onRejectReview($event)"
+            (ban)="onBanRequested($event)"
+          />
+          <app-review-moderation-list
+            heading="Posts forum signales"
+            emptyMessage="Aucun post forum signale."
+            titlePrefix="Sujet : "
+            [reviews]="userForumPosts()"
+            [showReportCount]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (approve)="onApproveForum($event)"
+            (reject)="onRejectForum($event)"
+            (ban)="onBanRequested($event)"
+          />
+          <app-review-moderation-list
+            heading="Reponses forum signalees"
+            emptyMessage="Aucune reponse forum signalee."
+            titlePrefix="Sujet : "
+            [reviews]="userForumReplies()"
+            [showReportCount]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (approve)="onApproveForum($event)"
+            (reject)="onRejectForum($event)"
+            (ban)="onBanRequested($event)"
+          />
+        </div>
+      } @else {
+        <div class="review-sections">
+          <app-segmented-switch
+            class="source-filter"
+            ariaLabel="Origine du refus"
+            [options]="rejectedSourceOptions"
+            [value]="rejectedSource()"
+            (valueChange)="rejectedSource.set($event)"
+          />
+          <app-review-moderation-list
+            heading="Avis refuses"
+            [emptyMessage]="'Aucun avis refuse ' + rejectedSourceLabel() + '.'"
+            mode="unblock"
+            reasonLabel="Motif du refus"
+            [reviews]="rejectedReviewsBySource()"
+            [showReportCount]="rejectedSource() === 'reports'"
+            [showAiReason]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (unblock)="onUnblockReview($event)"
+            (reject)="onConfirmRejection($event)"
+            (ban)="onBanRequested($event)"
+          />
+          <app-review-moderation-list
+            heading="Posts forum refuses"
+            [emptyMessage]="'Aucun post forum refuse ' + rejectedSourceLabel() + '.'"
+            titlePrefix="Sujet : "
+            mode="unblock"
+            reasonLabel="Motif du refus"
+            [reviews]="rejectedPosts()"
+            [showReportCount]="rejectedSource() === 'reports'"
+            [showAiReason]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (unblock)="onUnblockForum($event)"
+            (reject)="onConfirmForumRejection($event)"
+            (ban)="onBanRequested($event)"
+          />
+          <app-review-moderation-list
+            heading="Reponses forum refusees"
+            [emptyMessage]="'Aucune reponse forum refusee ' + rejectedSourceLabel() + '.'"
+            titlePrefix="Sujet : "
+            mode="unblock"
+            reasonLabel="Motif du refus"
+            [reviews]="rejectedReplies()"
+            [showReportCount]="rejectedSource() === 'reports'"
+            [showAiReason]="true"
+            [busyId]="reviewBusyId()"
+            [canBan]="true"
+            [bannedAuthorIds]="bannedAuthorIds()"
+            [currentUserId]="currentUserId()"
+            (unblock)="onUnblockForum($event)"
+            (reject)="onConfirmForumRejection($event)"
+            (ban)="onBanRequested($event)"
+          />
+          <app-banned-users-table (unbanned)="onUnbanned($event)" />
+        </div>
+      }
+    }
+  }
+
+  @if (activeTab() === 'entities') {
+    <app-entity-admin-table
+      (addRequested)="onAddRequested()"
+      (editRequested)="onEditRequested($event)"
+    />
+  }
+</div>
+
+@if (modalOpen()) {
+  <app-entity-form-modal
+    [mode]="modalMode()"
+    [record]="editingRecord()"
+    [saving]="saving()"
+    [errorMessage]="saveError()"
+    (close)="onModalClose()"
+    (save)="onModalSave($event)"
+  />
+}
+
+@if (banTarget(); as target) {
+  <app-confirm-modal
+    title="Bannir l'auteur ?"
+    [message]="banMessage(target)"
+    confirmLabel="Bannir"
+    [danger]="true"
+    [busy]="banBusy()"
+    [error]="banError()"
+    (confirmed)="onBanConfirmed()"
+    (cancelled)="onBanCancelled()"
+  />
+}

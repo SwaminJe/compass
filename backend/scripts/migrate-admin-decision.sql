@@ -1,0 +1,5 @@
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS pending_since TIMESTAMP;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS admin_decision_at TIMESTAMP;
+
+ALTER TABLE forum_messages ADD COLUMN IF NOT EXISTS pending_since TIMESTAMP;
+ALTER TABLE forum_messages ADD COLUMN IF NOT EXISTS admin_decision_at TIMESTAMP;

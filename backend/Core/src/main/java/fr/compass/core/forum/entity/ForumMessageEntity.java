@@ -47,6 +47,12 @@ public class ForumMessageEntity extends PanacheEntityBase {
     @Column(name = "ai_decision_at")
     private LocalDateTime aiDecisionAt;
 
+    @Column(name = "pending_since")
+    private LocalDateTime pendingSince;
+
+    @Column(name = "admin_decision_at")
+    private LocalDateTime adminDecisionAt;
+
     @Column(name = "rejection_reason", columnDefinition = "TEXT")
     private String rejectionReason;
 

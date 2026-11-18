@@ -31,6 +31,7 @@ export class Header implements OnInit, OnDestroy {
   searchQuery = '';
   readonly isLoggedIn = computed(() => this.tokenService.loggedIn());
   isOnAuthPage = signal(false);
+  readonly isAdmin = computed(() => this.tokenService.admin());
   private routerSub!: Subscription;
 
   constructor(
@@ -72,6 +73,9 @@ export class Header implements OnInit, OnDestroy {
 
   onFavorites(): void {
     this.router.navigate(['/favorites']);
+  }
+  onBackoffice(): void {
+    this.router.navigate(['/backoffice']);
   }
 
   onProfile(): void {

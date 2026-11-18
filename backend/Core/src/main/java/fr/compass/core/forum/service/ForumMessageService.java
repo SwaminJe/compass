@@ -18,6 +18,7 @@ import fr.compass.core.review.dto.ModerationResult;
 import fr.compass.core.review.entity.ReportEntity;
 import fr.compass.core.review.repository.ReportRepository;
 import fr.compass.core.user.service.DisplayNameService;
+import fr.compass.core.user.service.UserRoleService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -29,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -49,6 +51,9 @@ public class ForumMessageService {
 
     @Inject
     DisplayNameService displayNameService;
+
+    @Inject
+    UserRoleService userRoleService;
 
     @Inject
     ModerationClient moderationClient;
@@ -92,6 +97,7 @@ public class ForumMessageService {
         message.setContent(dto.getContent());
         message.setAnonymous(dto.getAnonymous() != null && dto.getAnonymous());
         message.setStatus(status);
+        message.setPendingSince(status == ForumMessageEntity.MessageStatus.pending ? LocalDateTime.now() : null);
         message.setRejectionReason(rejectionReason);
         message.setAiDecision(resolveAiDecision(moderation));
         message.setAiDecisionAt(moderation != null ? LocalDateTime.now() : null);
@@ -157,6 +163,7 @@ public class ForumMessageService {
         long distinctReporters = reportRepository.countDistinctReporterByMessageId(messageId);
         if (distinctReporters >= REPORT_THRESHOLD) {
             message.setStatus(ForumMessageEntity.MessageStatus.pending);
+            message.setPendingSince(LocalDateTime.now());
             message.setRejectionReason(request.reason());
 
             if (message.getIsFirst()) {
@@ -185,6 +192,9 @@ public class ForumMessageService {
             throw new WebApplicationException("Status must be visible or rejected", 400);
         }
 
+        if (message.getStatus() == ForumMessageEntity.MessageStatus.pending) {
+            message.setAdminDecisionAt(LocalDateTime.now());
+        }
         message.setStatus(newStatus);
 
         if (newStatus == ForumMessageEntity.MessageStatus.visible) {
@@ -209,12 +219,13 @@ public class ForumMessageService {
 
     public ForumModerationStatsResponse getModerationStats() {
         double avgTime = messageRepository.getAverageDecisionTimeSeconds();
+        double avgAdminTime = messageRepository.getAverageAdminDecisionTimeSeconds();
         long aiValidatedCount = messageRepository.countByAiDecision(ForumMessageEntity.AiDecision.ok);
         long incertainTotalCount = messageRepository.countByAiDecision(ForumMessageEntity.AiDecision.incertain);
         long incertainValidatedCount = messageRepository.countByAiDecisionAndStatus(
                 ForumMessageEntity.AiDecision.incertain, ForumMessageEntity.MessageStatus.visible);
 
-        return new ForumModerationStatsResponse(avgTime, aiValidatedCount, incertainValidatedCount, incertainTotalCount);
+        return new ForumModerationStatsResponse(avgTime, avgAdminTime, aiValidatedCount, incertainValidatedCount, incertainTotalCount);
     }
 
     private PagedModeratedForumMessageResponse getModeratedMessages(ForumMessageEntity.MessageStatus status, int page, int size) {
@@ -228,18 +239,20 @@ public class ForumMessageService {
 
         List<String> userIds = slice.stream().map(ForumMessageEntity::getUserId).toList();
         Map<String, String> displayNames = displayNameService.resolve(userIds);
+        Set<String> bannedUids = userRoleService.bannedAmong(userIds);
 
         List<ModeratedForumMessageResponse> items = slice.stream()
                 .map(message -> toModeratedResponse(
                         message,
                         reportsByMessage.getOrDefault(message.getId(), List.of()),
-                        displayNames))
+                        displayNames,
+                        bannedUids))
                 .toList();
 
         return new PagedModeratedForumMessageResponse(items, hasNext);
     }
 
-    private ModeratedForumMessageResponse toModeratedResponse(ForumMessageEntity message, List<ReportEntity> reports, Map<String, String> displayNames) {
+    private ModeratedForumMessageResponse toModeratedResponse(ForumMessageEntity message, List<ReportEntity> reports, Map<String, String> displayNames, Set<String> bannedUids) {
         long reportCount = reports.stream().map(ReportEntity::getReporterId).distinct().count();
         List<String> reportReasons = reports.stream().map(ReportEntity::getReason).toList();
         String authorName = message.getUserId() != null
@@ -252,10 +265,14 @@ public class ForumMessageService {
                 message.getId(),
                 message.getContent(),
                 authorName,
+                message.getUserId(),
+                bannedUids.contains(message.getUserId()),
                 reportCount,
                 resolveEstablishmentName(thread),
                 thread.getTitle(),
+                Boolean.TRUE.equals(message.getIsFirst()),
                 message.getRejectionReason(),
+                message.getAiDecision() != null ? message.getAiDecision().name() : null,
                 reportReasons
         );
     }
@@ -265,7 +282,7 @@ public class ForumMessageService {
     }
 
     private void checkOwnerOrAdmin(String ownerId, String authHeader) {
-        String requesterId = authService.verifyToken(authHeader);
+        String requesterId = authService.verifyNotBanned(authHeader);
         if (requesterId.equals(ownerId)) {
             return;
         }

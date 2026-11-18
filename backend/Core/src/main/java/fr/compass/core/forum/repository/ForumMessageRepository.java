@@ -66,6 +66,13 @@ public class ForumMessageRepository implements PanacheRepositoryBase<ForumMessag
                 .list();
     }
 
+    public Double getAverageAdminDecisionTimeSeconds() {
+        Object result = em.createNativeQuery(
+                        "SELECT AVG(EXTRACT(EPOCH FROM (admin_decision_at - pending_since))) FROM forum_messages WHERE admin_decision_at IS NOT NULL AND pending_since IS NOT NULL")
+                .getSingleResult();
+        return result != null ? ((Number) result).doubleValue() : 0.0;
+    }
+
     public Double getAverageDecisionTimeSeconds() {
         Object result = em.createNativeQuery(
                         "SELECT AVG(EXTRACT(EPOCH FROM (ai_decision_at - created_at))) FROM forum_messages WHERE ai_decision_at IS NOT NULL")

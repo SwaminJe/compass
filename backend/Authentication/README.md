@@ -49,8 +49,17 @@ Modifiables avec `PUT /users/me`, stockés uniquement dans Firestore. Tous sont 
 |---|---|
 | `user` | `POST /users/register`, `POST /users/convert`, `PATCH /users/{uid}/unban` |
 | `anonymous` | `POST /users/anonymous` |
-| `banned` | `PATCH /users/{uid}/ban` |
+| `banned` | `PATCH /users/{uid}/ban` (refusé sur son propre compte et sur un compte `admin`) |
 | `admin` | Aucun endpoint : se définit directement dans Firestore |
+
+### Comptes bannis
+
+Un compte `banned` ne peut plus rien faire. `POST /users/login`, `POST /users/refresh` et toutes les routes qui demandent un token répondent 403 avec le corps `{ "code": "ACCOUNT_BANNED" }`. Core applique la même règle sur ses propres routes.
+
+| Cas | Réponse |
+|---|---|
+| Un admin bannit son propre compte | 400 |
+| Un admin bannit un compte `admin` | 409 |
 
 ### Email de bannissement
 
@@ -73,6 +82,7 @@ Schémas de requête et de réponse : voir Swagger (`/swagger`).
 | GET | `/users/me` | Token | Renvoie le compte courant |
 | PUT | `/users/me` | Token | Modifie le compte courant (nom affiché, email, mot de passe, [photo de profil](#photo-de-profil), [champs de profil](#champs-de-profil)) |
 | DELETE | `/users/me` | Token | Supprime le compte Firebase et le document Firestore |
+| GET | `/users/banned` | Admin | Liste des comptes bannis (uid, email, nom affiché, photo) |
 | PATCH | `/users/{uid}/ban` | Admin | Passe le rôle de l'utilisateur à `banned` |
 | PATCH | `/users/{uid}/unban` | Admin | Repasse le rôle de l'utilisateur à `user` |
 

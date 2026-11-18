@@ -166,6 +166,35 @@ Avec `compass.moderation.auto-approve=true`, Core n'appelle pas Moderation et tr
 
 Les signalements restent actifs : un message ou un avis signalé par 3 utilisateurs distincts repasse en `pending`. Les contenus validés automatiquement sont comptés comme validés par l'IA dans les statistiques de modération.
 
+### Listes de modération
+
+`/reviews/pending`, `/reviews/rejected`, `/forum/messages/pending` et `/forum/messages/rejected` renvoient, en plus du contenu et des signalements :
+
+| Champ | Avis | Messages | Description |
+|---|---|---|---|
+| `authorId` | Oui | Oui | Uid de l'auteur, même pour un contenu anonyme (routes admin uniquement) |
+| `authorBanned` | Oui | Oui | `true` si le rôle Firestore de l'auteur est `banned` |
+| `aiDecision` | Oui | Oui | `ok`, `incertain`, `rejete` ou `null` : distingue un refus de l'IA d'un refus admin |
+| `isFirst` | Non | Oui | `true` pour le premier message d'un thread (le sujet), `false` pour une réponse |
+
+Les signalements d'un contenu sont supprimés quand il est publié, et conservés quand il est refusé : un contenu refusé avec des signalements l'a été après signalement.
+
+### Statistiques de modération
+
+`/reviews/stats` et `/forum/messages/stats` renvoient :
+
+| Champ | Calcul |
+|---|---|
+| `averageDecisionTimeSeconds` | Moyenne de `ai_decision_at - created_at` : temps de décision de l'IA |
+| `averageAdminDecisionTimeSeconds` | Moyenne de `admin_decision_at - pending_since` : temps de traitement admin |
+| `aiValidatedCount`, `incertainValidatedCount`, `incertainTotalCount` | Nombre de contenus par décision de l'IA |
+
+`pending_since` est rempli quand un contenu passe en `pending` (création en `incertain` ou sans réponse de Moderation, 3 signalements). `admin_decision_at` est rempli quand un admin décide d'un contenu qui était `pending`. Les bases créées avant ces colonnes se mettent à jour avec `scripts/migrate-admin-decision.sql` (voir le [README du backend](../README.md#mettre-à-jour-une-base-existante)).
+
+### Comptes bannis
+
+Toutes les routes qui demandent un token, y compris « Propriétaire ou admin », refusent un compte `banned` avec une 403 `{ "code": "ACCOUNT_BANNED" }` (`config/AuthService`).
+
 ---
 
 ## Appels vers les autres services

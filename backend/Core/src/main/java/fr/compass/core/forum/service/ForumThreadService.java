@@ -121,6 +121,7 @@ public class ForumThreadService {
         firstMessage.setIsFirst(true);
         firstMessage.setAnonymous(dto.getAnonymous() != null && dto.getAnonymous());
         firstMessage.setStatus(messageStatus);
+        firstMessage.setPendingSince(messageStatus == ForumMessageEntity.MessageStatus.pending ? LocalDateTime.now() : null);
         firstMessage.setRejectionReason(rejectionReason);
         firstMessage.setAiDecision(resolveAiDecision(moderation));
         firstMessage.setAiDecisionAt(moderation != null ? LocalDateTime.now() : null);
@@ -167,7 +168,7 @@ public class ForumThreadService {
     }
 
     public void checkOwnerOrAdmin(String ownerId, String authHeader) {
-        String requesterId = authService.verifyToken(authHeader);
+        String requesterId = authService.verifyNotBanned(authHeader);
         if (requesterId.equals(ownerId)) {
             return;
         }

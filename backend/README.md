@@ -42,6 +42,8 @@ Le frontend appelle directement Authentication, Graph et Core. Moderation n'est 
 
 Rôles existants : `user`, `admin`, `anonymous` (compte créé par `POST /users/anonymous`), `banned`.
 
+Un compte `banned` est refusé sur toutes les routes qui demandent un token, ainsi qu'à la connexion et au refresh. La réponse est une 403 avec le corps `{ "code": "ACCOUNT_BANNED" }`, que le frontend utilise pour déconnecter l'utilisateur.
+
 ---
 
 ## Prérequis
@@ -105,6 +107,22 @@ Le script crée un `.env` de dev s'il n'existe pas, démarre PostgreSQL et Neo4j
 
 Les services Quarkus utilisent les identifiants de dev de leurs `application.properties` : `compass` / `compass-admin` pour PostgreSQL, `neo4j` / `compass-admin` pour Neo4j. Si tu écris le `.env` toi-même, garde ces valeurs (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `NEO4J_PASSWORD`), sinon `mvn quarkus:dev` ne pourra pas se connecter. Les mots de passe ne sont appliqués qu'à la création des volumes : pour les changer ensuite, il faut repartir de zéro.
 
+### Données de test du back-office
+
+`seed/seed_backoffice_test.sql` n'est pas lancé par `seed-postgres` : il s'exécute à la main. Il crée des avis, sujets et réponses du forum dans tous les états de modération (en attente IA, signalés, refusés par l'IA, refusés par un admin, publiés). Il est relançable : il supprime d'abord ses propres lignes.
+
+```bash
+docker exec -i postgres-compass psql -U compass -d compass < seed/seed_backoffice_test.sql
+```
+
+Sous Windows (PowerShell) :
+
+```powershell
+Get-Content seed\seed_backoffice_test.sql | docker exec -i postgres-compass psql -U compass -d compass
+```
+
+Les auteurs sont des uids fictifs : ils s'affichent « Anonymous » et ne peuvent pas être bannis. Pour tester le bannissement, passer l'uid d'un compte Firebase de test avec `-v ban_uid=<uid>` après `psql`. `seed/cleanup_backoffice_test.sql` supprime ces données.
+
 ### Lancements suivants
 
 ```bash
@@ -131,6 +149,20 @@ Supprime les conteneurs **et les données** des bases, puis les recrée :
 docker compose down -v
 ./setup.sh
 ```
+
+### Mettre à jour une base existante
+
+`init.sql` ne s'exécute qu'à la création du volume. Quand il change, les bases existantes sont mises à jour avec les scripts de `scripts/`, sans perte de données :
+
+| Script | Ajoute |
+|---|---|
+| `migrate-admin-decision.sql` | Colonnes `pending_since` et `admin_decision_at` sur `reviews` et `forum_messages` |
+
+```bash
+docker exec -i postgres-compass psql -U compass -d compass < scripts/migrate-admin-decision.sql
+```
+
+Les scripts sont relançables (`ADD COLUMN IF NOT EXISTS`). À exécuter avant de déployer la version de Core qui utilise ces colonnes : Hibernate est en mode `validate` et Core ne démarre pas si une colonne manque.
 
 ### Connexions
 
@@ -262,6 +294,8 @@ Pour un seul service :
 ```bash
 mvn test -pl Core
 ```
+
+Les tests `@QuarkusTest` démarrent sur le port 8081. Si Graph tourne déjà en `quarkus:dev`, ajouter `-Dquarkus.http.test-port=0` pour prendre un port libre.
 
 Les tests d'intégration de Core ont besoin de la base de test, à démarrer avant :
 

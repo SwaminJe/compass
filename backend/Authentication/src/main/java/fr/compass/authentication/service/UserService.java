@@ -43,7 +43,7 @@ public class UserService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        return userRepository.login(request);
+        return rejectBanned(userRepository.login(request));
     }
 
     public LoginResponse createAnonymous() {
@@ -51,7 +51,14 @@ public class UserService {
     }
 
     public LoginResponse refresh(RefreshRequest request) {
-        return userRepository.refresh(request.getRefreshToken());
+        return rejectBanned(userRepository.refresh(request.getRefreshToken()));
+    }
+
+    private LoginResponse rejectBanned(LoginResponse response) {
+        if (AuthService.BANNED_ROLE.equals(response.getRole())) {
+            throw AuthService.accountBanned();
+        }
+        return response;
     }
 
     public void sendPasswordReset(ResetPasswordRequest request) {
@@ -67,12 +74,12 @@ public class UserService {
     }
 
     public UserResponse getMe(String authHeader) {
-        String uid = authService.verifyToken(authHeader);
+        String uid = authService.verifyNotBanned(authHeader);
         return userRepository.findByUid(uid);
     }
 
     public UserResponse update(String authHeader, UpdateRequest request) {
-        String uid = authService.verifyToken(authHeader);
+        String uid = authService.verifyNotBanned(authHeader);
         if (request.getProfilePicture() != null && !request.getProfilePicture().isBlank()) {
             validateProfilePicture(request.getProfilePicture());
         }
@@ -81,13 +88,20 @@ public class UserService {
     }
 
     public void delete(String authHeader) {
-        String uid = authService.verifyToken(authHeader);
+        String uid = authService.verifyNotBanned(authHeader);
         userRepository.delete(uid);
     }
 
     public UserResponse ban(String authHeader, String targetUid) {
-        authService.verifyAdmin(authHeader);
-        boolean alreadyBanned = "banned".equals(userRepository.findByUid(targetUid).getRole());
+        String adminUid = authService.verifyAdmin(authHeader);
+        if (adminUid.equals(targetUid)) {
+            throw new WebApplicationException("You cannot ban your own account", 400);
+        }
+        String targetRole = userRepository.findByUid(targetUid).getRole();
+        if ("admin".equals(targetRole)) {
+            throw new WebApplicationException("An admin account cannot be banned", 409);
+        }
+        boolean alreadyBanned = "banned".equals(targetRole);
         UserResponse user = userRepository.ban(targetUid);
 
         if (!alreadyBanned) {
@@ -96,6 +110,11 @@ public class UserService {
         }
 
         return user;
+    }
+
+    public List<UserResponse> getBannedUsers(String authHeader) {
+        authService.verifyAdmin(authHeader);
+        return userRepository.findBanned();
     }
 
     public UserResponse unban(String authHeader, String targetUid) {

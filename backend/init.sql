@@ -114,6 +114,8 @@ CREATE TABLE reviews (
    ai_confidence       FLOAT         CHECK (ai_confidence BETWEEN 0 AND 100),
    ai_decision         ai_decision_category,
    ai_decision_at      TIMESTAMP,
+   pending_since       TIMESTAMP,
+   admin_decision_at   TIMESTAMP,
    created_at          TIMESTAMP     NOT NULL DEFAULT NOW(),
    updated_at          TIMESTAMP     NOT NULL DEFAULT NOW()
 );
@@ -189,6 +191,8 @@ CREATE TABLE forum_messages (
    ai_confidence   FLOAT                CHECK (ai_confidence BETWEEN 0 AND 100),
    ai_decision     ai_decision_category,
    ai_decision_at  TIMESTAMP,
+   pending_since   TIMESTAMP,
+   admin_decision_at TIMESTAMP,
    rejection_reason TEXT,
    status          forum_message_status NOT NULL DEFAULT 'pending',
    created_at      TIMESTAMP            NOT NULL DEFAULT NOW(),

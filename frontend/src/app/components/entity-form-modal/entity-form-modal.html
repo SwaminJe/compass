@@ -1,0 +1,83 @@
+<div class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-title">
+      {{ mode === 'add' ? 'Ajouter' : 'Modifier' }} {{ isSchool ? 'une ecole' : 'une entreprise' }}
+    </div>
+
+    @if (mode === 'add') {
+      <div class="type-switch">
+        <button
+          class="type-btn"
+          [class.type-btn-active]="isSchool"
+          (click)="setEntityType('SCHOOL')"
+        >
+          Ecole
+        </button>
+        <button
+          class="type-btn"
+          [class.type-btn-active]="!isSchool"
+          (click)="setEntityType('COMPANY')"
+        >
+          Entreprise
+        </button>
+      </div>
+    }
+
+    <div class="field">
+      <label>Nom</label>
+      <input type="text" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+    </div>
+
+    <div class="field">
+      <label>Ville</label>
+      <input type="text" [ngModel]="city()" (ngModelChange)="city.set($event)" />
+    </div>
+
+    @if (isSchool) {
+      <div class="field">
+        <label>Domaines (separes par des virgules)</label>
+        <input type="text" [ngModel]="domainsText()" (ngModelChange)="domainsText.set($event)" />
+      </div>
+    } @else {
+      <div class="field">
+        <label>Secteur</label>
+        <input type="text" [ngModel]="sector()" (ngModelChange)="sector.set($event)" />
+      </div>
+
+      <div class="field">
+        <label>SIREN</label>
+        <input type="text" [ngModel]="siren()" (ngModelChange)="siren.set($event)" />
+      </div>
+    }
+
+    <div class="field">
+      <label>Points cles (separes par des virgules)</label>
+      <input type="text" [ngModel]="keyPointsText()" (ngModelChange)="keyPointsText.set($event)" />
+    </div>
+
+    <div class="field">
+      <label>Description</label>
+      <textarea [ngModel]="description()" (ngModelChange)="description.set($event)"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Image (URL)</label>
+      <input type="text" [ngModel]="image()" (ngModelChange)="image.set($event)" />
+    </div>
+
+    @if (!canSave) {
+      <div class="error-msg">Le nom et la ville sont obligatoires.</div>
+    }
+
+    @if (errorMessage) {
+      <div class="error-msg">{{ errorMessage }}</div>
+    }
+
+    <div class="modal-actions">
+      <button class="btn-cancel" [disabled]="saving" (click)="onCancel()">Annuler</button>
+      <button class="btn-save" [disabled]="!canSave || saving" (click)="onSave()">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>

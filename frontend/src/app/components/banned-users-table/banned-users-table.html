@@ -1,0 +1,69 @@
+<div class="admin-table-card">
+  <div class="toolbar">
+    <div class="card-title">Utilisateurs bannis</div>
+    <div class="search-bar">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="text"
+        placeholder="Rechercher par nom ou e-mail..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="error-msg">{{ errorMessage() }}</p>
+  }
+
+  @if (loading() && users().length === 0) {
+    <p class="state-msg">Chargement...</p>
+  } @else if (filtered().length === 0 && !errorMessage()) {
+    <p class="state-msg">
+      {{ searchQuery().trim() ? 'Aucun resultat.' : 'Aucun utilisateur banni.' }}
+    </p>
+  } @else {
+    @for (user of pageItems(); track user.uid) {
+      <div class="row">
+        <div class="row-name">
+          <span>{{ user.displayName || 'Sans nom' }}</span>
+          @if (user.email) {
+            <span class="row-email">{{ user.email }}</span>
+          }
+        </div>
+        <div class="row-actions">
+          <button class="btn-outline" [disabled]="busyId() === user.uid" (click)="onUnban(user)">
+            {{ busyId() === user.uid ? 'Debannissement...' : 'Debannir' }}
+          </button>
+        </div>
+      </div>
+    }
+  }
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      @for (page of pageNumbers(); track page) {
+        <button
+          class="page-btn"
+          [class.page-btn-active]="page === activePage()"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      }
+    </div>
+  }
+</div>

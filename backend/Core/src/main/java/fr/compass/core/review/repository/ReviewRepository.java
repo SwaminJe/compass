@@ -51,6 +51,13 @@ public class ReviewRepository implements PanacheRepositoryBase<ReviewEntity, UUI
         return count("aiDecision = ?1 AND status = ?2", aiDecision, status);
     }
 
+    public Double getAverageAdminDecisionTimeSeconds() {
+        Object result = em.createNativeQuery(
+                        "SELECT AVG(EXTRACT(EPOCH FROM (admin_decision_at - pending_since))) FROM reviews WHERE admin_decision_at IS NOT NULL AND pending_since IS NOT NULL")
+                .getSingleResult();
+        return result != null ? ((Number) result).doubleValue() : 0.0;
+    }
+
     public Double getAverageDecisionTimeSeconds() {
         Object result = em.createNativeQuery(
                         "SELECT AVG(EXTRACT(EPOCH FROM (ai_decision_at - created_at))) FROM reviews WHERE ai_decision_at IS NOT NULL")

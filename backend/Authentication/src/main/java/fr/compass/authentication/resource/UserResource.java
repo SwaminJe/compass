@@ -76,6 +76,13 @@ public class UserResource {
         return Response.noContent().build();
     }
 
+    @GET
+    @Path("/banned")
+    @SecurityRequirement(name = "BearerAuth")
+    public Response getBannedUsers(@HeaderParam("Authorization") String authHeader) {
+        return Response.ok(userService.getBannedUsers(authHeader)).build();
+    }
+
     @PATCH
     @Path("/{uid}/ban")
     @SecurityRequirement(name = "BearerAuth")

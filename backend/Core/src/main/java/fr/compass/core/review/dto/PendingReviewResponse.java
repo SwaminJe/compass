@@ -8,9 +8,12 @@ public record PendingReviewResponse (
     String title,
     String content,
     String authorName,
+    String authorId,
+    boolean authorBanned,
     long reportCount,
     String estabishementName,
     String type,
     String aiReason,
+    String aiDecision,
     List<String> reportReasons
 ) {}

@@ -5,6 +5,7 @@ export interface SessionTokens {
   token: string;
   refreshToken: string;
   uid: string;
+  role: string;
 }
 
 @Injectable({
@@ -15,10 +16,13 @@ export class TokenService {
   readonly token = this.tokenState.asReadonly();
   // Stays equal across token refreshes, so effects only rerun on login / logout.
   readonly loggedIn = computed(() => !!this.tokenState());
+  private roleState = signal<string | null>(null);
+  readonly admin = computed(() => this.roleState() === 'admin');
 
   constructor(@Inject(PLATFORM_ID) private platformId: object) {
     if (isPlatformBrowser(this.platformId)) {
       this.tokenState.set(localStorage.getItem('token'));
+      this.roleState.set(localStorage.getItem('role'));
     }
   }
 
@@ -26,6 +30,7 @@ export class TokenService {
     this.setToken(session.token);
     this.setRefreshToken(session.refreshToken);
     this.setUid(session.uid);
+    this.setRole(session.role);
   }
 
   setToken(token: string): void {
@@ -82,7 +87,9 @@ export class TokenService {
       localStorage.removeItem('token');
       localStorage.removeItem('refreshToken');
       localStorage.removeItem('uid');
+      localStorage.removeItem('role');
       this.tokenState.set(null);
+      this.roleState.set(null);
     }
   }
 
@@ -101,5 +108,23 @@ export class TokenService {
       return localStorage.getItem('uid');
     }
     return null;
+  }
+
+  setRole(role: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('role', role);
+      this.roleState.set(role);
+    }
+  }
+
+  getRole(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem('role');
+    }
+    return null;
+  }
+
+  isAdmin(): boolean {
+    return this.admin();
   }
 }

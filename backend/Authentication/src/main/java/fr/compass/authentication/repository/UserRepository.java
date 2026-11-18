@@ -17,6 +17,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @ApplicationScoped
@@ -322,6 +323,23 @@ public class UserRepository {
             FirestoreClient.getFirestore().collection(COLLECTION).document(uid).delete().get();
         } catch (Exception e) {
             throw new WebApplicationException(e.getMessage(), 400);
+        }
+    }
+
+    public List<UserResponse> findBanned() {
+        try {
+            Firestore db = FirestoreClient.getFirestore();
+            return db.collection(COLLECTION).whereEqualTo("role", "banned").get().get().getDocuments().stream()
+                    .map(doc -> UserResponse.builder()
+                            .uid(doc.getId())
+                            .email(doc.getString("email"))
+                            .displayName(doc.getString("displayName"))
+                            .role(doc.getString("role"))
+                            .profilePicture(doc.getString("profilePicture"))
+                            .build())
+                    .toList();
+        } catch (Exception e) {
+            throw new WebApplicationException(e.getMessage(), 500);
         }
     }
 

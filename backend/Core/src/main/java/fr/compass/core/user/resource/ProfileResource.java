@@ -1,7 +1,7 @@
 package fr.compass.core.user.resource;
 
 import fr.compass.core.user.dto.ProfileResponse;
-import fr.compass.core.user.service.AuthService;
+import fr.compass.core.config.AuthService;
 import fr.compass.core.user.service.ProfileService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -46,7 +46,7 @@ public class ProfileResource {
             @PathParam("uid") String uid,
             @PathParam("reviewId") UUID reviewId,
             @HeaderParam("Authorization") String authHeader) {
-        String callerUid = authService.verifyToken(authHeader);
+        String callerUid = authService.verifyNotBanned(authHeader);
         if (!uid.equals(callerUid)) {
             return Response.status(403).entity("{\"error\":\"Forbidden\"}").build();
         }
@@ -61,7 +61,7 @@ public class ProfileResource {
             @PathParam("uid") String uid,
             @PathParam("reviewId") UUID reviewId,
             @HeaderParam("Authorization") String authHeader) {
-        String callerUid = authService.verifyToken(authHeader);
+        String callerUid = authService.verifyNotBanned(authHeader);
         if (!uid.equals(callerUid)) {
             return Response.status(403).entity("{\"error\":\"Forbidden\"}").build();
         }
@@ -76,7 +76,7 @@ public class ProfileResource {
             @PathParam("uid") String uid,
             @PathParam("messageId") UUID messageId,
             @HeaderParam("Authorization") String authHeader) {
-        String callerUid = authService.verifyToken(authHeader);
+        String callerUid = authService.verifyNotBanned(authHeader);
         if (!uid.equals(callerUid)) {
             return Response.status(403).entity("{\"error\":\"Forbidden\"}").build();
         }
@@ -91,7 +91,7 @@ public class ProfileResource {
             @PathParam("uid") String uid,
             @PathParam("messageId") UUID messageId,
             @HeaderParam("Authorization") String authHeader) {
-        String callerUid = authService.verifyToken(authHeader);
+        String callerUid = authService.verifyNotBanned(authHeader);
         if (!uid.equals(callerUid)) {
             return Response.status(403).entity("{\"error\":\"Forbidden\"}").build();
         }

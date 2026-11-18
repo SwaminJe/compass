@@ -1,0 +1,75 @@
+<div class="admin-table-card">
+  <div class="toolbar">
+    <div class="search-bar">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="text"
+        placeholder="Rechercher une ecole ou entreprise..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+    </div>
+    <button class="add-btn" (click)="onAdd()">Ajouter</button>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="error-msg">{{ errorMessage() }}</p>
+  }
+
+  @if (loading() && results().length === 0) {
+    <p class="state-msg">Chargement...</p>
+  } @else if (results().length === 0 && !errorMessage()) {
+    <p class="state-msg">Aucun resultat.</p>
+  } @else {
+    <div [class.rows-loading]="loading()">
+      @for (record of results(); track record.id) {
+        <div class="row">
+          <div class="row-name">{{ record.name }} - {{ typeLabel(record) }}</div>
+          <div class="row-actions">
+            <button
+              class="btn-outline"
+              [disabled]="busyId() === record.id"
+              (click)="onEdit(record)"
+            >
+              Modifier
+            </button>
+            <button
+              class="btn-danger"
+              [disabled]="busyId() === record.id"
+              (click)="onDelete(record)"
+            >
+              {{ busyId() === record.id ? 'Suppression...' : 'Supprimer' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      @for (page of pageNumbers(); track page) {
+        <button
+          class="page-btn"
+          [class.page-btn-active]="page === currentPage()"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      }
+    </div>
+  }
+</div>

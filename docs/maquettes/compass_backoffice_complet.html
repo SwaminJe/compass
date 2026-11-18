@@ -1,0 +1,233 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Back-office complet : header avec bouton admin, stats de moderation, onglets Signalements IA, Signalements utilisateurs, Refuses et bannis, Ecoles et entreprises avec recherche et pagination</h2>
+<div style="font-family:'Poppins',sans-serif;background:#fafaff;border-radius:15px;border:1px solid #ebebeb;overflow:hidden;">
+
+  <div style="background:#0e1460;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="color:#ffffff;font-weight:700;font-size:16px;">COMPASS</div>
+    <div style="flex:1;display:flex;justify-content:center;padding:0 48px;">
+      <div style="background:#ffffff;border-radius:999px;padding:8px 16px;width:100%;max-width:340px;display:flex;align-items:center;gap:8px;">
+        <i class="ti ti-search" style="font-size:16px;color:#555555;" aria-hidden="true"></i>
+        <span style="font-size:13px;color:#aaaaaa;">Rechercher...</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;">
+      <div style="color:#ffffff;padding:8px;border-radius:6px;"><i class="ti ti-heart" style="font-size:20px;" aria-hidden="true"></i></div>
+      <div style="color:#ffffff;background:rgba(255,255,255,0.12);padding:8px;border-radius:6px;"><i class="ti ti-shield-check" style="font-size:20px;" aria-hidden="true"></i></div>
+      <div style="color:#ffffff;padding:8px;border-radius:6px;"><i class="ti ti-user" style="font-size:20px;" aria-hidden="true"></i></div>
+      <div style="color:#ffffff;padding:8px;border-radius:6px;"><i class="ti ti-logout" style="font-size:20px;" aria-hidden="true"></i></div>
+    </div>
+  </div>
+
+  <div style="padding:22px 26px;display:flex;flex-direction:column;gap:16px;">
+    <div style="font-size:20px;font-weight:700;color:#222222;">Back-office moderation</div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:12px;color:#777777;margin-bottom:6px;">A verifier</div>
+        <div style="font-size:22px;font-weight:700;color:#222222;">12</div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:12px;color:#777777;margin-bottom:6px;">Temps moyen de traitement IA</div>
+        <div style="font-size:22px;font-weight:700;color:#222222;">4s</div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:12px;color:#777777;margin-bottom:6px;">Temps moyen de traitement admin</div>
+        <div style="font-size:22px;font-weight:700;color:#222222;">18h</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:4px;background:#eef0fa;border-radius:999px;padding:4px;width:fit-content;max-width:100%;overflow-x:auto;">
+      <button class="bo-tab" data-tab="ia" style="background:#03045e;color:#ffffff;border:none;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;white-space:nowrap;">Signalements IA</button>
+      <button class="bo-tab" data-tab="user" style="background:transparent;color:#03045e;border:none;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;white-space:nowrap;">Signalements utilisateurs</button>
+      <button class="bo-tab" data-tab="rejected" style="background:transparent;color:#03045e;border:none;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;white-space:nowrap;">Refuses et bannis</button>
+      <button class="bo-tab" data-tab="entities" style="background:transparent;color:#03045e;border:none;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;white-space:nowrap;">Ecoles / Entreprises</button>
+    </div>
+
+    <div class="bo-panel" data-panel="ia" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Avis a verifier</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">EPITA - L. Bonnet</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#03045e;color:#ffffff;border:none;border-radius:6px;padding:5px 9px;font-size:12px;">Approuver</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Rejeter</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Posts forum a verifier</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Forum EPITA - Anonyme</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#03045e;color:#ffffff;border:none;border-radius:6px;padding:5px 9px;font-size:12px;">Approuver</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Rejeter</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Reponses forum a verifier</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Forum Capgemini - C. Hamelin</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#03045e;color:#ffffff;border:none;border-radius:6px;padding:5px 9px;font-size:12px;">Approuver</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Rejeter</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+        <div style="display:flex;justify-content:center;gap:6px;margin-top:12px;">
+          <div style="width:24px;height:24px;border-radius:6px;background:#03045e;color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:11px;">1</div>
+          <div style="width:24px;height:24px;border-radius:6px;color:#222222;display:flex;align-items:center;justify-content:center;font-size:11px;">2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bo-panel" data-panel="user" style="display:none;flex-direction:column;gap:14px;">
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Avis signales</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Capgemini - Anonyme (3 signalements)</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#03045e;color:#ffffff;border:none;border-radius:6px;padding:5px 9px;font-size:12px;">Approuver</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Rejeter</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Posts forum signales</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Forum EPITA (3 signalements)</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#03045e;color:#ffffff;border:none;border-radius:6px;padding:5px 9px;font-size:12px;">Approuver</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Rejeter</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Reponses forum signalees</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Forum Epitech (3 signalements)</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#03045e;color:#ffffff;border:none;border-radius:6px;padding:5px 9px;font-size:12px;">Approuver</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Rejeter</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+        <div style="display:flex;justify-content:center;gap:6px;margin-top:12px;">
+          <div style="width:24px;height:24px;border-radius:6px;background:#03045e;color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:11px;">1</div>
+          <div style="width:24px;height:24px;border-radius:6px;color:#222222;display:flex;align-items:center;justify-content:center;font-size:11px;">2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bo-panel" data-panel="rejected" style="display:none;flex-direction:column;gap:14px;">
+      <div style="display:flex;padding:4px;background:#ffffff;border:1px solid #ebebeb;border-radius:999px;width:fit-content;max-width:100%;">
+        <span style="background:#03045e;color:#ffffff;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;white-space:nowrap;">Par l'IA</span>
+        <span style="color:#777777;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;white-space:nowrap;">Apres signalement</span>
+        <span style="color:#777777;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;white-space:nowrap;">Par un admin</span>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Avis refuses</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Epitech - Anonyme</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#ffffff;color:#03045e;border:1px solid #03045e;border-radius:6px;padding:5px 9px;font-size:12px;">Debloquer</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Refuser</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Posts forum refuses</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Forum HEC - B. Martin</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#ffffff;color:#03045e;border:1px solid #03045e;border-radius:6px;padding:5px 9px;font-size:12px;">Debloquer</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Refuser</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="font-size:13px;font-weight:600;color:#222222;margin-bottom:10px;">Reponses forum refusees</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Forum EPITA - Anonyme</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#ffffff;color:#03045e;border:1px solid #03045e;border-radius:6px;padding:5px 9px;font-size:12px;">Debloquer</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Refuser</button>
+            <button style="background:#ffffff;color:#777777;border:1px solid #ebebeb;border-radius:6px;padding:5px 9px;font-size:12px;">Bannir</button>
+          </span>
+        </div>
+      </div>
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="font-size:13px;font-weight:600;color:#222222;">Utilisateurs bannis</div>
+          <div style="background:#fafaff;border:1px solid #ebebeb;border-radius:999px;padding:7px 14px;display:flex;align-items:center;gap:8px;flex:1;max-width:280px;">
+            <i class="ti ti-search" style="font-size:15px;color:#777777;" aria-hidden="true"></i>
+            <span style="font-size:13px;color:#aaaaaa;">Rechercher par nom ou e-mail...</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="color:#222222;">Jean Dupont</span><span style="font-size:12px;color:#777777;">jean.dupont@example.com</span></span>
+          <button style="background:#ffffff;color:#03045e;border:1px solid #03045e;border-radius:6px;padding:5px 9px;font-size:12px;">Debannir</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="color:#222222;">Sans nom</span><span style="font-size:12px;color:#777777;">spam.account@example.com</span></span>
+          <button style="background:#ffffff;color:#03045e;border:1px solid #03045e;border-radius:6px;padding:5px 9px;font-size:12px;">Debannir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bo-panel" data-panel="entities" style="display:none;flex-direction:column;gap:14px;">
+      <div style="background:#ffffff;border:1px solid #ebebeb;border-radius:10px;padding:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:12px;">
+          <div style="background:#fafaff;border:1px solid #ebebeb;border-radius:999px;padding:7px 14px;display:flex;align-items:center;gap:8px;flex:1;max-width:280px;">
+            <i class="ti ti-search" style="font-size:15px;color:#777777;" aria-hidden="true"></i>
+            <span style="font-size:13px;color:#aaaaaa;">Rechercher une ecole ou entreprise...</span>
+          </div>
+          <button style="background:#03045e;color:#ffffff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap;"><i class="ti ti-plus" style="font-size:14px;" aria-hidden="true"></i>Ajouter</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">EPITA - Ecole</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#ffffff;color:#03045e;border:1px solid #03045e;border-radius:6px;padding:5px 9px;font-size:12px;">Modifier</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Supprimer</button>
+          </span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid #ebebeb;">
+          <span style="color:#222222;">Capgemini - Entreprise</span>
+          <span style="display:flex;gap:6px;">
+            <button style="background:#ffffff;color:#03045e;border:1px solid #03045e;border-radius:6px;padding:5px 9px;font-size:12px;">Modifier</button>
+            <button style="background:#ffffff;color:#e53935;border:1px solid #e53935;border-radius:6px;padding:5px 9px;font-size:12px;">Supprimer</button>
+          </span>
+        </div>
+        <div style="display:flex;justify-content:center;gap:6px;margin-top:12px;">
+          <div style="width:24px;height:24px;border-radius:6px;background:#03045e;color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:11px;">1</div>
+          <div style="width:24px;height:24px;border-radius:6px;color:#222222;display:flex;align-items:center;justify-content:center;font-size:11px;">2</div>
+          <div style="width:24px;height:24px;border-radius:6px;color:#222222;display:flex;align-items:center;justify-content:center;font-size:11px;">3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var tabs = document.querySelectorAll('.bo-tab');
+  var panels = document.querySelectorAll('.bo-panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var target = tab.getAttribute('data-tab');
+      tabs.forEach(function(t){
+        var active = t.getAttribute('data-tab') === target;
+        t.style.background = active ? '#03045e' : 'transparent';
+        t.style.color = active ? '#ffffff' : '#03045e';
+      });
+      panels.forEach(function(p){
+        p.style.display = p.getAttribute('data-panel') === target ? 'flex' : 'none';
+      });
+    });
+  });
+})();
+</script>

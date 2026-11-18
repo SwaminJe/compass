@@ -66,6 +66,12 @@ public class ReviewEntity extends PanacheEntityBase {
     @Column(name = "ai_decision_at")
     private LocalDateTime aiDecisionAt;
 
+    @Column(name = "pending_since")
+    private LocalDateTime pendingSince;
+
+    @Column(name = "admin_decision_at")
+    private LocalDateTime adminDecisionAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 

@@ -5,6 +5,7 @@ import fr.compass.core.company.entity.CompanyEntity;
 import fr.compass.core.company.repository.CompanyRepository;
 import fr.compass.core.review.client.GraphClient;
 import fr.compass.core.user.service.DisplayNameService;
+import fr.compass.core.user.service.UserRoleService;
 import fr.compass.core.review.client.ModerationClient;
 import fr.compass.core.review.dto.*;
 import fr.compass.core.review.entity.InternshipReview;
@@ -28,6 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -60,6 +62,9 @@ public class ReviewService {
 
     @Inject
     DisplayNameService displayNameService;
+
+    @Inject
+    UserRoleService userRoleService;
 
     @Inject
     ReportRepository reportRepository;
@@ -132,6 +137,7 @@ public class ReviewService {
         review.setContent(request.content());
         review.setAnonymous(request.anonymous());
         review.setStatus(status);
+        review.setPendingSince(status == ReviewEntity.ReviewStatus.pending ? LocalDateTime.now() : null);
         review.setRejectionReason(rejectionReason);
         review.setAiDecision(resolveAiDecision(moderation));
         review.setAiDecisionAt(resolveAiDecisionAt(moderation));
@@ -180,6 +186,7 @@ public class ReviewService {
         review.setContent(request.content());
         review.setAnonymous(request.anonymous());
         review.setStatus(status);
+        review.setPendingSince(status == ReviewEntity.ReviewStatus.pending ? LocalDateTime.now() : null);
         review.setRejectionReason(rejectionReason);
         review.setAiDecision(resolveAiDecision(moderation));
         review.setAiDecisionAt(resolveAiDecisionAt(moderation));
@@ -227,6 +234,9 @@ public class ReviewService {
         }
 
         boolean wasPublished = review.getStatus() == ReviewEntity.ReviewStatus.published;
+        if (review.getStatus() == ReviewEntity.ReviewStatus.pending) {
+            review.setAdminDecisionAt(LocalDateTime.now());
+        }
         review.setStatus(newStatus);
 
         if (newStatus == ReviewEntity.ReviewStatus.published) {
@@ -261,6 +271,7 @@ public class ReviewService {
         long distinctReporters = reportRepository.countDistinctReporterByReviewId(id);
         if (distinctReporters >= REPORT_THRESHOLD) {
             review.setStatus(ReviewEntity.ReviewStatus.pending);
+            review.setPendingSince(LocalDateTime.now());
             review.setRejectionReason(request.reason());
             reviewRepository.persist(review);
             recalculateStats(review, authHeader);
@@ -286,18 +297,20 @@ public class ReviewService {
 
         List<String> userIds = slice.stream().map(ReviewEntity::getUserId).toList();
         Map<String, String> displayNames = displayNameService.resolve(userIds);
+        Set<String> bannedUids = userRoleService.bannedAmong(userIds);
 
         List<PendingReviewResponse> items = slice.stream()
                 .map(review -> toModeratedReviewResponse(
                         review,
                         reportsByReview.getOrDefault(review.getId(), List.of()),
-                        displayNames))
+                        displayNames,
+                        bannedUids))
                 .toList();
 
         return new PagedModeratedReviewResponse(items, hasNext);
     }
 
-    private PendingReviewResponse toModeratedReviewResponse(ReviewEntity review, List<ReportEntity> reports, Map<String, String> displayNames) {
+    private PendingReviewResponse toModeratedReviewResponse(ReviewEntity review, List<ReportEntity> reports, Map<String, String> displayNames, Set<String> bannedUids) {
         long reportCount = reports.stream().map(ReportEntity::getReporterId).distinct().count();
         List<String> reportReasons = reports.stream().map(ReportEntity::getReason).toList();
         String authorName = review.getUserId() != null
@@ -309,10 +322,13 @@ public class ReviewService {
                 review.getTitle(),
                 review.getContent(),
                 authorName,
+                review.getUserId(),
+                bannedUids.contains(review.getUserId()),
                 reportCount,
                 resolveEstablishmentName(review),
                 review.getType().name(),
                 review.getRejectionReason(),
+                review.getAiDecision() != null ? review.getAiDecision().name() : null,
                 reportReasons
         );
     }
@@ -414,11 +430,12 @@ public class ReviewService {
 
     public ReviewModerationStatsResponse getModerationStats() {
         double avgTime = reviewRepository.getAverageDecisionTimeSeconds();
+        double avgAdminTime = reviewRepository.getAverageAdminDecisionTimeSeconds();
         long aiValidatedCount = reviewRepository.countByAiDecision(ReviewEntity.AiDecision.ok);
         long incertainTotalCount = reviewRepository.countByAiDecision(ReviewEntity.AiDecision.incertain);
         long incertainValidatedCount = reviewRepository.countByAiDecisionAndStatus(
                 ReviewEntity.AiDecision.incertain, ReviewEntity.ReviewStatus.published);
 
-        return new ReviewModerationStatsResponse(avgTime, aiValidatedCount, incertainValidatedCount, incertainTotalCount);
+        return new ReviewModerationStatsResponse(avgTime, avgAdminTime, aiValidatedCount, incertainValidatedCount, incertainTotalCount);
     }
 }
