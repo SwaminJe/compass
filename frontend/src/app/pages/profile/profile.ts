@@ -3,7 +3,8 @@ import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ProfileService } from '../../services/profile';
 import { TokenService } from '../../services/token';
-import { UserProfile } from '../../models/profile.models';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ProfileUpdate, UserProfile } from '../../models/profile.models';
 import { ProfileHeaderComponent } from './components/profile-header/profile-header';
 import { TimelineSectionComponent } from './components/timeline-section/timeline-section';
 import { ReviewCardComponent } from './components/review-card/review-card';
@@ -28,6 +29,9 @@ export class ProfileComponent implements OnInit {
   profile = signal<UserProfile | null>(null);
   isOwner = signal(false);
   error = signal(false);
+  editing = signal(false);
+  saving = signal(false);
+  saveError = signal<string | null>(null);
 
   constructor(
     private route: ActivatedRoute,
@@ -44,6 +48,49 @@ export class ProfileComponent implements OnInit {
       },
       error: () => {
         this.error.set(true);
+      },
+    });
+  }
+
+  onEditStart(): void {
+    this.saveError.set(null);
+    this.editing.set(true);
+  }
+
+  onEditCancel(): void {
+    this.editing.set(false);
+    this.saveError.set(null);
+  }
+
+  onSaveProfile(update: ProfileUpdate): void {
+    if (!this.profile() || this.saving()) return;
+    this.saving.set(true);
+    this.saveError.set(null);
+    this.profileService.updateMyProfile(update).subscribe({
+      next: (account) => {
+        this.profile.update((p) =>
+          p
+            ? {
+                ...p,
+                displayName: account.displayName,
+                profilePicture: account.profilePicture,
+                description: account.description,
+                birthDate: account.birthDate,
+                gender: account.gender,
+                currentJobPosition: account.currentJobPosition,
+              }
+            : p,
+        );
+        this.saving.set(false);
+        this.editing.set(false);
+      },
+      error: (err: unknown) => {
+        this.saving.set(false);
+        this.saveError.set(
+          err instanceof HttpErrorResponse && err.status === 400
+            ? 'Certaines informations sont invalides. Vérifiez le formulaire.'
+            : "Impossible d'enregistrer le profil. Réessayez plus tard.",
+        );
       },
     });
   }

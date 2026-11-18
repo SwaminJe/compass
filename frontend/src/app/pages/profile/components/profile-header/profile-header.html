@@ -1,17 +1,171 @@
 <div class="profile-card">
-  <div class="avatar">{{ initials }}</div>
+  <div class="banner"></div>
 
-  <div class="profile-info">
-    <h1 class="profile-name">{{ displayName }}</h1>
+  <div class="profile-body">
+    <div class="avatar-row">
+      <div class="avatar">
+        @if (avatarPicture) {
+          <img [src]="avatarPicture" alt="Photo de profil" class="avatar-img" />
+        } @else {
+          {{ initials }}
+        }
+      </div>
 
-    @if (currentSchool) {
-      <p class="profile-school">{{ currentSchool.schoolName }}</p>
-    }
+      @if (isOwner && !editing) {
+        <button type="button" class="btn-secondary" (click)="editStart.emit()">
+          Modifier le profil
+        </button>
+      }
+    </div>
 
-    @if (currentCompany) {
-      <p class="profile-job">
-        {{ currentCompany.companyName }}
-      </p>
+    @if (!editing) {
+      <div class="profile-info">
+        <h1 class="profile-name">{{ profile.displayName }}</h1>
+        @if (profile.currentJobPosition) {
+          <p class="profile-job">{{ profile.currentJobPosition }}</p>
+        }
+
+        @if (age !== null || genderLabel) {
+          <p class="profile-meta">
+            @if (age !== null) {
+              <span>{{ age }} ans</span>
+            }
+            @if (age !== null && genderLabel) {
+              <span aria-hidden="true">·</span>
+            }
+            @if (genderLabel) {
+              <span>{{ genderLabel }}</span>
+            }
+          </p>
+        }
+
+        <div class="chips">
+          @if (currentSchool) {
+            <span class="chip chip-school">{{ currentSchool.schoolName }}</span>
+          }
+          @if (currentCompany) {
+            <span class="chip chip-company">{{ currentCompany.companyName }}</span>
+          }
+        </div>
+
+        @if (profile.description) {
+          <p class="profile-description">{{ profile.description }}</p>
+        } @else if (isOwner) {
+          <p class="profile-description profile-description--empty">
+            Ajoutez une description pour vous présenter.
+          </p>
+        }
+      </div>
+    } @else {
+      <form class="edit-form" (ngSubmit)="onSave()">
+        <div class="picture-actions">
+          <label class="btn-secondary" [class.disabled]="processingPicture() || saving">
+            {{ processingPicture() ? 'Traitement...' : 'Changer la photo' }}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+              [disabled]="processingPicture() || saving"
+              (change)="onPictureSelected($event)"
+            />
+          </label>
+          @if (profilePicture()) {
+            <button type="button" class="btn-link" [disabled]="saving" (click)="removePicture()">
+              Supprimer la photo
+            </button>
+          }
+        </div>
+        @if (pictureError()) {
+          <p class="field-error">{{ pictureError() }}</p>
+        }
+
+        <div class="field">
+          <label for="profile-display-name">Nom affiché</label>
+          <input
+            id="profile-display-name"
+            name="displayName"
+            type="text"
+            required
+            [ngModel]="displayName()"
+            (ngModelChange)="displayName.set($event)"
+          />
+          @if (!displayName().trim()) {
+            <span class="field-error">Le nom affiché est obligatoire.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="profile-job">Poste actuel</label>
+          <input
+            id="profile-job"
+            name="currentJobPosition"
+            type="text"
+            placeholder="Ex. Développeur full-stack"
+            [maxlength]="jobPositionMax"
+            [ngModel]="currentJobPosition()"
+            (ngModelChange)="currentJobPosition.set($event)"
+          />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="profile-gender">Genre</label>
+            <select
+              id="profile-gender"
+              name="gender"
+              [ngModel]="gender()"
+              (ngModelChange)="gender.set($event)"
+            >
+              <option value="">Non précisé</option>
+              @for (option of genderOptions; track option[0]) {
+                <option [value]="option[0]">{{ option[1] }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="profile-birth-date">Date de naissance</label>
+            <input
+              id="profile-birth-date"
+              name="birthDate"
+              type="date"
+              [max]="today"
+              [ngModel]="birthDate()"
+              (ngModelChange)="birthDate.set($event ?? '')"
+            />
+            @if (birthDate() && birthDate() > today) {
+              <span class="field-error">La date ne peut pas être dans le futur.</span>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="profile-description">Description</label>
+          <textarea
+            id="profile-description"
+            name="description"
+            rows="4"
+            placeholder="Parlez de votre parcours, de vos centres d'intérêt..."
+            [maxlength]="descriptionMax"
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+          ></textarea>
+          <span class="field-hint">{{ description().length }} / {{ descriptionMax }}</span>
+        </div>
+
+        @if (errorMessage) {
+          <p class="field-error">{{ errorMessage }}</p>
+        }
+
+        <div class="edit-actions">
+          <button type="button" class="btn-secondary" [disabled]="saving" (click)="onCancel()">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="!canSave || saving">
+            {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
     }
   </div>
 </div>

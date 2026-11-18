@@ -6,16 +6,27 @@
   overflow-y: auto;
 }
 
+/* Search hero + graph showcase share the first screen: the showcase takes
+   whatever height the compact hero leaves, so the graph is visible
+   without scrolling. */
+.landing-fold {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 640px;
+  box-sizing: border-box;
+  /* Clear the fixed 64px header. */
+  padding-top: 64px;
+}
+
 .landing-hero {
   position: relative;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 560px;
-  height: 80vh;
-  margin-top: 72px;
-  padding: 48px 24px;
+  padding: 32px 24px 24px;
   box-sizing: border-box;
   /* Background photo with a dark overlay so the text stays readable. */
   background:
@@ -32,7 +43,7 @@
 }
 .landing-title {
   flex-shrink: 0;
-  font-size: 2.5rem;
+  font-size: 2.25rem;
   font-weight: 700;
   color: var(--color-text-light);
   line-height: 1.25;
@@ -45,7 +56,7 @@
   flex-shrink: 0;
   color: rgba(255, 255, 255, 0.85);
   font-size: 1.05rem;
-  margin: 16px 0 32px;
+  margin: 10px 0 20px;
 }
 
 .landing-search-bar {
@@ -95,7 +106,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin: 20px 0;
+  margin: 16px 0 0;
 }
 .landing-examples-label {
   color: rgba(255, 255, 255, 0.85);
@@ -133,9 +144,27 @@
   margin: 0 auto;
   padding: 72px 24px 0;
 }
-.landing-section--first {
-  /* Clear the fixed 64px header. */
-  padding-top: calc(64px + 48px);
+
+/* Graph showcase: text on the left, graph on the right. */
+.landing-showcase {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 2fr;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  box-sizing: border-box;
+}
+.landing-showcase-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
 }
 .landing-section-title {
   font-size: 2rem;
@@ -147,7 +176,8 @@
   max-width: 640px;
   color: var(--color-text-muted);
   font-size: 1rem;
-  margin: 12px 0 32px;
+  line-height: 1.6;
+  margin: 12px 0 24px;
 }
 
 /* Description: blue box */
@@ -199,7 +229,9 @@
 .landing-graph-card {
   position: relative;
   width: 100%;
-  height: 480px;
+  align-self: stretch;
+  height: 100%;
+  min-height: 300px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -232,10 +264,8 @@
 }
 .landing-legend {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 24px;
-  margin-top: 20px;
+  flex-direction: column;
+  gap: 12px;
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }
@@ -264,7 +294,7 @@
   background: #0077b6;
 }
 .landing-cta {
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 /* Footer */
@@ -327,6 +357,19 @@
   .landing-features {
     grid-template-columns: 1fr;
   }
+  /* Stack the showcase: text above the graph, page scrolls normally. */
+  .landing-fold {
+    height: auto;
+    min-height: 0;
+  }
+  .landing-showcase {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 24px;
+  }
+  .landing-graph-card {
+    height: 420px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -345,10 +388,6 @@
   }
   .landing-title {
     font-size: 1.75rem;
-  }
-  .landing-hero {
-    height: auto;
-    min-height: 480px;
   }
   .landing-search-bar {
     flex-wrap: wrap;

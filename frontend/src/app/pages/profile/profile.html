@@ -8,9 +8,14 @@
   }
   @if (profile()) {
     <app-profile-header
-      [displayName]="profile()!.displayName"
-      [schools]="profile()!.schools"
-      [companies]="profile()!.companies"
+      [profile]="profile()!"
+      [isOwner]="isOwner()"
+      [editing]="editing()"
+      [saving]="saving()"
+      [errorMessage]="saveError()"
+      (editStart)="onEditStart()"
+      (editCancel)="onEditCancel()"
+      (save)="onSaveProfile($event)"
     >
     </app-profile-header>
     <app-timeline-section title="Écoles" [items]="profile()!.schools" type="school">
