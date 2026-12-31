@@ -1,103 +1,103 @@
 # Authentication
 
-Gestion des comptes utilisateurs : inscription, connexion, comptes anonymes, profil du compte et bannissement.
+User account management: registration, login, anonymous accounts, account profile and banning.
 
-← [Retour au README du backend](../README.md)
+← [Back to the backend README](../README.md)
 
 ---
 
-## En bref
+## At a glance
 
 | | |
 |---|---|
 | Port | 8080 (debug 5005) |
 | Swagger | http://localhost:8080/swagger |
-| Stockage | Firebase Authentication + collection Firestore `users` |
-| Lancement | `cd Authentication && mvn quarkus:dev -Ddebug=5005` |
+| Storage | Firebase Authentication + Firestore `users` collection |
+| Start | `cd Authentication && mvn quarkus:dev -Ddebug=5005` |
 
 ---
 
-## Fonctionnement
+## How it works
 
-- Les comptes sont créés dans **Firebase Authentication** avec le SDK Firebase Admin.
-- Pour chaque compte, un document `users/{uid}` est écrit dans Firestore avec `uid`, `email`, `displayName`, `role`, `profilePicture` et les champs de profil `description`, `birthDate`, `gender` et `currentJobPosition` (à `null` à la création).
-- La connexion, la création de compte anonyme et le renouvellement de token passent par l'API REST de Firebase Authentication (`identitytoolkit.googleapis.com`, `securetoken.googleapis.com`).
-- La connexion renvoie `token`, `refreshToken`, `uid`, `email`, `displayName` et `role`. Le `token` est à envoyer aux autres services dans le header `Authorization: Bearer <token>`.
+- Accounts are created in **Firebase Authentication** with the Firebase Admin SDK.
+- For each account, a `users/{uid}` document is written in Firestore with `uid`, `email`, `displayName`, `role`, `profilePicture` and the profile fields `description`, `birthDate`, `gender` and `currentJobPosition` (`null` at creation).
+- Login, anonymous account creation and token renewal go through the Firebase Authentication REST API (`identitytoolkit.googleapis.com`, `securetoken.googleapis.com`).
+- Login returns `token`, `refreshToken`, `uid`, `email`, `displayName` and `role`. Send the `token` to the other services in the `Authorization: Bearer <token>` header.
 
-### Photo de profil
+### Profile picture
 
-Modifiable avec `PUT /users/me` (champ `profilePicture`), stockée uniquement dans Firestore. Un champ absent ou `null` n'est pas modifié, une chaîne vide `""` supprime la photo. Une valeur invalide renvoie une 400.
+Changed with `PUT /users/me` (`profilePicture` field), stored in Firestore only. A missing or `null` field is left unchanged, an empty string `""` removes the picture. An invalid value returns a 400.
 
-- Format : data URL `data:image/<type>;base64,<données>`, type `jpeg`, `png` ou `webp`.
-- Taille : 200 Ko max une fois décodée. L'image est à redimensionner côté frontend avant l'envoi.
-- Le contenu doit correspondre au type annoncé (signature du fichier vérifiée).
+- Format: data URL `data:image/<type>;base64,<data>`, type `jpeg`, `png` or `webp`.
+- Size: 200 KB maximum once decoded. The frontend resizes the image before sending it.
+- The content must match the declared type (the file signature is checked).
 
-### Champs de profil
+### Profile fields
 
-Modifiables avec `PUT /users/me`, stockés uniquement dans Firestore. Tous sont facultatifs : un champ absent ou `null` n'est pas modifié, une chaîne vide `""` l'efface. Une valeur invalide renvoie une 400.
+Changed with `PUT /users/me`, stored in Firestore only. All are optional: a missing or `null` field is left unchanged, an empty string `""` clears it. An invalid value returns a 400.
 
-| Champ | Format |
+| Field | Format |
 |---|---|
-| `description` | Texte libre, 500 caractères max |
-| `birthDate` | Date `YYYY-MM-DD`, pas dans le futur |
-| `gender` | `homme`, `femme` ou `autre` |
-| `currentJobPosition` | Texte libre, 50 caractères max |
+| `description` | Free text, 500 characters maximum |
+| `birthDate` | Date `YYYY-MM-DD`, not in the future |
+| `gender` | `homme`, `femme` or `autre` |
+| `currentJobPosition` | Free text, 50 characters maximum |
 
-### Rôles
+### Roles
 
-| Rôle | Attribué par |
+| Role | Given by |
 |---|---|
 | `user` | `POST /users/register`, `POST /users/convert`, `PATCH /users/{uid}/unban` |
 | `anonymous` | `POST /users/anonymous` |
-| `banned` | `PATCH /users/{uid}/ban` (refusé sur son propre compte et sur un compte `admin`) |
-| `admin` | Aucun endpoint : se définit directement dans Firestore |
+| `banned` | `PATCH /users/{uid}/ban` (refused on your own account and on an `admin` account) |
+| `admin` | No endpoint: set directly in Firestore |
 
-### Comptes bannis
+### Banned accounts
 
-Un compte `banned` ne peut plus rien faire. `POST /users/login`, `POST /users/refresh` et toutes les routes qui demandent un token répondent 403 avec le corps `{ "code": "ACCOUNT_BANNED" }`. Core applique la même règle sur ses propres routes.
+A `banned` account cannot do anything. `POST /users/login`, `POST /users/refresh` and every route that requires a token answer 403 with the body `{ "code": "ACCOUNT_BANNED" }`. Core applies the same rule on its own routes.
 
-| Cas | Réponse |
+| Case | Response |
 |---|---|
-| Un admin bannit son propre compte | 400 |
-| Un admin bannit un compte `admin` | 409 |
+| An admin bans their own account | 400 |
+| An admin bans an `admin` account | 409 |
 
-### Email de bannissement
+### Ban email
 
-`PATCH /users/{uid}/ban` envoie un email à l'utilisateur avec Brevo (`client/BrevoClient`, template `mail.template.account-banned`), seulement si son rôle n'était pas déjà `banned` et si son compte a une adresse email (les comptes anonymes n'en ont pas). L'envoi est désactivé par défaut (`mail.enabled=false`). Un échec d'envoi est journalisé et n'empêche pas le bannissement. Variables d'environnement : voir le [README du backend](../README.md#emails-brevo--désactivés-par-défaut).
+`PATCH /users/{uid}/ban` sends an email to the user with Brevo (`client/BrevoClient`, template `mail.template.account-banned`), only if their role was not already `banned` and their account has an email address (anonymous accounts have none). Sending is disabled by default (`mail.enabled=false`). A sending failure is logged and does not prevent the ban. Environment variables: see the [backend README](../README.md#emails-brevo-disabled-by-default).
 
 ---
 
 ## Endpoints
 
-Schémas de requête et de réponse : voir Swagger (`/swagger`).
+Request and response schemas: see Swagger (`/swagger`).
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| POST | `/users/register` | Aucune | Crée un compte (email, mot de passe, nom affiché) avec le rôle `user` |
-| POST | `/users/login` | Aucune | Connexion email / mot de passe, renvoie les tokens |
-| POST | `/users/anonymous` | Aucune | Crée un compte anonyme (rôle `anonymous`) et renvoie les tokens |
-| POST | `/users/refresh` | Aucune | Renvoie un nouveau token à partir du `refreshToken` |
-| POST | `/users/reset-password` | Aucune | Body `{ "email" }`. Firebase envoie l'email de réinitialisation. Renvoie 204 même si l'adresse n'a pas de compte |
-| POST | `/users/convert` | Token | Transforme le compte anonyme courant en compte `user` (email, mot de passe) |
-| GET | `/users/me` | Token | Renvoie le compte courant |
-| PUT | `/users/me` | Token | Modifie le compte courant (nom affiché, email, mot de passe, [photo de profil](#photo-de-profil), [champs de profil](#champs-de-profil)) |
-| DELETE | `/users/me` | Token | Supprime le compte Firebase et le document Firestore |
-| GET | `/users/banned` | Admin | Liste des comptes bannis (uid, email, nom affiché, photo) |
-| PATCH | `/users/{uid}/ban` | Admin | Passe le rôle de l'utilisateur à `banned` |
-| PATCH | `/users/{uid}/unban` | Admin | Repasse le rôle de l'utilisateur à `user` |
+| POST | `/users/register` | None | Creates an account (email, password, display name) with the `user` role |
+| POST | `/users/login` | None | Email / password login, returns the tokens |
+| POST | `/users/anonymous` | None | Creates an anonymous account (`anonymous` role) and returns the tokens |
+| POST | `/users/refresh` | None | Returns a new token from the `refreshToken` |
+| POST | `/users/reset-password` | None | Body `{ "email" }`. Firebase sends the reset email. Returns 204 even if the address has no account |
+| POST | `/users/convert` | Token | Turns the current anonymous account into a `user` account (email, password) |
+| GET | `/users/me` | Token | Returns the current account |
+| PUT | `/users/me` | Token | Updates the current account (display name, email, password, [profile picture](#profile-picture), [profile fields](#profile-fields)) |
+| DELETE | `/users/me` | Token | Deletes the Firebase account and the Firestore document |
+| GET | `/users/banned` | Admin | List of banned accounts (uid, email, display name, picture) |
+| PATCH | `/users/{uid}/ban` | Admin | Sets the user's role to `banned` |
+| PATCH | `/users/{uid}/unban` | Admin | Sets the user's role back to `user` |
 
 ---
 
 ## Configuration
 
-`src/main/resources/application.properties` :
+`src/main/resources/application.properties`:
 
-| Propriété | Rôle |
+| Property | Role |
 |---|---|
-| `quarkus.http.port` | Port HTTP (8080) |
-| `firebase.service-account-path` | Chemin du fichier `firebase-service-account.json` |
-| `firebase.api-key` | Clé de l'API REST Firebase Authentication |
-| `mail.*` | Email de bannissement avec Brevo, désactivé par défaut (voir [Email de bannissement](#email-de-bannissement)) |
+| `quarkus.http.port` | HTTP port (8080) |
+| `firebase.service-account-path` | Path of `firebase-service-account.json` |
+| `firebase.api-key` | Key of the Firebase Authentication REST API |
+| `mail.*` | Ban email with Brevo, disabled by default (see [Ban email](#ban-email)) |
 
 ---
 
@@ -107,7 +107,7 @@ Schémas de requête et de réponse : voir Swagger (`/swagger`).
 mvn test -pl Authentication
 ```
 
-À lancer depuis `backend/`.
+Run from `backend/`.
 
-- `UserServiceTest` : tests unitaires (Mockito).
-- `UserResourceTest` : `@QuarkusTest` sur les endpoints, avec `UserService` mocké.
+- `UserServiceTest`: unit tests (Mockito).
+- `UserResourceTest`: `@QuarkusTest` on the endpoints, with `UserService` mocked. Needs the Firebase credentials.

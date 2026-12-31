@@ -1,275 +1,278 @@
 # Core
 
-Données métier de Compass dans PostgreSQL : écoles, entreprises, avis, forum, likes, profils et recherche.
+Compass business data in PostgreSQL: schools, companies, reviews, forum, likes, profiles and search.
 
-← [Retour au README du backend](../README.md)
+← [Back to the backend README](../README.md)
 
 ---
 
-## En bref
+## At a glance
 
 | | |
 |---|---|
 | Port | 8082 (debug 5007) |
 | Swagger | http://localhost:8082/swagger |
-| Stockage | PostgreSQL (`jdbc:postgresql://localhost:5432/compass`) |
-| Lancement | `cd Core && mvn quarkus:dev -Ddebug=5007` |
+| Storage | PostgreSQL (`jdbc:postgresql://localhost:5432/compass`) |
+| Start | `cd Core && mvn quarkus:dev -Ddebug=5007` |
 
-PostgreSQL se lance avec `docker compose up -d postgres` depuis `backend/` (voir le [README du backend](../README.md#bases-de-données)). Le schéma est créé par `backend/init.sql`. Hibernate est en mode `validate` : il vérifie le schéma au démarrage mais ne le crée pas.
+Start PostgreSQL with `docker compose up -d postgres` from `backend/` (see the [backend README](../README.md#databases)). The schema is created by `backend/init.sql`. Hibernate is in `validate` mode: it checks the schema at startup but does not create it.
 
 ---
 
-## Organisation du code
+## Code layout
 
-Un package par domaine dans `fr.compass.core`, chacun découpé en `dto`, `entity`, `repository`, `resource`, `service` :
+One package per domain in `fr.compass.core`, split into layers such as `dto`, `entity`, `repository`, `resource` and `service`:
 
-| Package | Contenu |
+| Package | Content |
 |---|---|
-| `company` | Entreprises, recherche d'entreprises externe |
-| `school` | Écoles |
-| `review` | Avis (école et stage), signalements, client de modération (`review/client/ModerationClient`) |
-| `forum` | Threads et messages du forum |
-| `mail` | Client Brevo et envoi des emails du forum |
-| `like` | Écoles et entreprises likées |
-| `search` | Recherche multicritère |
-| `user` | Profils |
-| `config` | Firebase, vérification des tokens et des rôles |
+| `company` | Companies, external company search |
+| `school` | Schools |
+| `review` | Reviews (school and internship), reports, moderation and graph clients (`review/client`) |
+| `forum` | Forum threads and messages |
+| `mail` | Brevo client and forum emails |
+| `like` | Liked schools and companies |
+| `search` | Multi-criteria search |
+| `user` | Profiles |
+| `config` | Firebase, token and role checks |
 
 ---
 
 ## Endpoints
 
-Schémas de requête et de réponse : voir Swagger (`/swagger`). Le token s'obtient avec `POST /users/login` du service [Authentication](../Authentication/README.md).
+Request and response schemas: see Swagger (`/swagger`). The token is obtained with `POST /users/login` on the [Authentication](../Authentication/README.md) service.
 
-Niveaux d'auth (détail dans le [README du backend](../README.md#authentification)) :
+Auth levels (details in the [backend README](../README.md#authentication)):
 
-- **Token** : token Firebase valide.
-- **Inscrit** : rôle `user` ou `admin`.
-- **Admin** : rôle `admin`.
-- **Propriétaire** : token dont l'uid est celui du chemin.
-- **Propriétaire ou admin** : auteur du contenu, ou rôle `admin`.
+- **Token:** valid Firebase token.
+- **Registered:** role `user` or `admin`.
+- **Admin:** role `admin`.
+- **Owner:** token whose uid is the one in the path.
+- **Owner or admin:** author of the content, or role `admin`.
 
-### Profil
+### Profile
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| GET | `/profile/{uid}` | Optionnelle | Profil d'un utilisateur : nom affiché, photo de profil (`profilePicture`, lue dans Firestore), champs de profil (`description`, `birthDate`, `gender`, `currentJobPosition`, lus dans Firestore et visibles par tous), écoles, entreprises, avis, messages. Sans token ou avec le token d'un autre utilisateur, profil public : seulement les avis publiés et les messages visibles non anonymes, `status` à `null`. Avec le token du propriétaire, profil complet avec les statuts. |
-| PATCH | `/profile/{uid}/reviews/{reviewId}` | Propriétaire | Inverse le statut anonyme d'un avis |
-| DELETE | `/profile/{uid}/reviews/{reviewId}` | Propriétaire | Supprime un avis |
-| PATCH | `/profile/{uid}/messages/{messageId}` | Propriétaire | Inverse le statut anonyme d'un message du forum |
-| DELETE | `/profile/{uid}/messages/{messageId}` | Propriétaire | Supprime un message du forum |
+| GET | `/profile/{uid}` | Optional | A user's profile: display name, picture (`profilePicture`, read in Firestore), profile fields (`description`, `birthDate`, `gender`, `currentJobPosition`, read in Firestore and visible to all), schools, companies, reviews, messages. Without a token or with another user's token, public profile: only published reviews and visible non-anonymous messages, `status` set to `null`. With the owner's token, full profile with statuses. |
+| PATCH | `/profile/{uid}/reviews/{reviewId}` | Owner | Toggles the anonymous flag of a review |
+| DELETE | `/profile/{uid}/reviews/{reviewId}` | Owner | Deletes a review |
+| PATCH | `/profile/{uid}/messages/{messageId}` | Owner | Toggles the anonymous flag of a forum message |
+| DELETE | `/profile/{uid}/messages/{messageId}` | Owner | Deletes a forum message |
 
-### Écoles
+### Schools
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| GET | `/schools/{id}/card` | Aucune | Card partielle (affichage dans le graphe) |
-| GET | `/schools/{id}` | Aucune | Card complète (page détail) avec avis et forum |
-| POST | `/schools` | Admin | Crée une école et la synchronise dans Graph |
-| PATCH | `/schools/{id}` | Admin | Modifie une école et la synchronise dans Graph |
-| DELETE | `/schools/{id}` | Admin | Supprime une école et la supprime de Graph |
+| GET | `/schools/{id}/card` | None | Partial card (shown in the graph) |
+| GET | `/schools/{id}` | None | Full card (detail page) with reviews and forum |
+| POST | `/schools` | Admin | Creates a school and syncs it to Graph |
+| PATCH | `/schools/{id}` | Admin | Updates a school and syncs it to Graph |
+| DELETE | `/schools/{id}` | Admin | Deletes a school and removes it from Graph |
 
-### Entreprises
+### Companies
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| GET | `/companies/{id}/card` | Aucune | Card partielle (affichage dans le graphe) |
-| GET | `/companies/{id}` | Aucune | Card complète (page détail) avec avis et forum |
-| GET | `/companies/external-search?q=...` | Aucune | Recherche d'entreprises dans l'API Recherche d'entreprises (`recherche-entreprises.api.gouv.fr`), 10 résultats |
-| POST | `/companies` | Admin | Crée une entreprise et la synchronise dans Graph |
-| PATCH | `/companies/{id}` | Admin | Modifie une entreprise et la synchronise dans Graph |
-| DELETE | `/companies/{id}` | Admin | Supprime une entreprise et la supprime de Graph |
+| GET | `/companies/{id}/card` | None | Partial card (shown in the graph) |
+| GET | `/companies/{id}` | None | Full card (detail page) with reviews and forum |
+| GET | `/companies/external-search?q=...` | None | Company search in the French company search API (`recherche-entreprises.api.gouv.fr`), 10 results |
+| POST | `/companies` | Admin | Creates a company and syncs it to Graph |
+| PATCH | `/companies/{id}` | Admin | Updates a company and syncs it to Graph |
+| DELETE | `/companies/{id}` | Admin | Deletes a company and removes it from Graph |
 
-### Avis
+### Reviews
 
-Pagination : `page` (défaut `0`) et `size` (défaut `20`).
+Pagination: `page` (default `0`) and `size` (default `20`).
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| GET | `/reviews/school/{schoolId}` | Aucune | Avis d'une école (paginé) |
-| GET | `/reviews/company/{companyId}` | Aucune | Avis d'une entreprise (paginé) |
-| GET | `/reviews/{id}` | Aucune | Un avis |
-| POST | `/reviews/school` | Inscrit | Crée un avis d'école, modéré à la création |
-| POST | `/reviews/internship` | Inscrit | Crée un avis de stage, modéré à la création |
-| POST | `/reviews/{id}/report` | Inscrit | Signale un avis (`reason`) |
-| PATCH | `/reviews/{id}` | Admin | Décision de modération : `status` = `published` ou `rejected`, `reason` optionnelle |
-| GET | `/reviews/pending` | Admin | Avis en attente (paginé) |
-| GET | `/reviews/rejected` | Admin | Avis rejetés (paginé) |
-| GET | `/reviews/stats` | Admin | Statistiques de modération |
+| GET | `/reviews/school/{schoolId}` | None | Reviews of a school (paginated) |
+| GET | `/reviews/company/{companyId}` | None | Reviews of a company (paginated) |
+| GET | `/reviews/{id}` | None | One review |
+| POST | `/reviews/school` | Registered | Creates a school review, moderated on creation |
+| POST | `/reviews/internship` | Registered | Creates an internship review, moderated on creation |
+| POST | `/reviews/{id}/report` | Registered | Reports a review (`reason`) |
+| PATCH | `/reviews/{id}` | Admin | Moderation decision: `status` = `published` or `rejected`, optional `reason` |
+| GET | `/reviews/pending` | Admin | Pending reviews (paginated) |
+| GET | `/reviews/rejected` | Admin | Rejected reviews (paginated) |
+| GET | `/reviews/stats` | Admin | Moderation statistics |
 
-Statuts d'un avis : `pending`, `published`, `rejected`.
+Review statuses: `pending`, `published`, `rejected`.
 
 ### Forum
 
-Pagination : `page` (défaut `0`) et `size` (défaut `20`).
+Pagination: `page` (default `0`) and `size` (default `20`).
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| GET | `/forum/school/{schoolId}/threads` | Aucune | Threads d'une école |
-| GET | `/forum/company/{companyId}/threads` | Aucune | Threads d'une entreprise |
-| POST | `/forum/threads` | Inscrit | Crée un thread (`schoolId` ou `companyId`) et son premier message, modérés à la création |
-| PATCH | `/forum/threads/{id}` | Propriétaire ou admin | Modifie un thread |
-| DELETE | `/forum/threads/{id}` | Propriétaire ou admin | Supprime un thread |
-| GET | `/forum/threads/{threadId}/messages` | Aucune | Messages d'un thread |
-| POST | `/forum/threads/{threadId}/messages` | Inscrit | Ajoute un message, modéré à la création |
-| PATCH | `/forum/messages/{id}` | Propriétaire ou admin | Modifie un message |
-| DELETE | `/forum/messages/{id}` | Propriétaire ou admin | Supprime un message. Le premier message d'un thread ne peut pas être supprimé (400) : il faut supprimer le thread. |
-| POST | `/forum/messages/{id}/report` | Inscrit | Signale un message |
-| PATCH | `/forum/messages/{id}/status` | Admin | Décision de modération : `status` = `visible` ou `rejected`, `reason` optionnelle |
-| GET | `/forum/messages/pending` | Admin | Messages en attente (paginé) |
-| GET | `/forum/messages/rejected` | Admin | Messages rejetés (paginé) |
-| GET | `/forum/messages/stats` | Admin | Statistiques de modération |
+| GET | `/forum/school/{schoolId}/threads` | None | Threads of a school |
+| GET | `/forum/company/{companyId}/threads` | None | Threads of a company |
+| POST | `/forum/threads` | Registered | Creates a thread (`schoolId` or `companyId`) and its first message, moderated on creation |
+| PATCH | `/forum/threads/{id}` | Owner or admin | Updates a thread |
+| DELETE | `/forum/threads/{id}` | Owner or admin | Deletes a thread |
+| GET | `/forum/threads/{threadId}/messages` | None | Messages of a thread |
+| POST | `/forum/threads/{threadId}/messages` | Registered | Adds a message, moderated on creation |
+| PATCH | `/forum/messages/{id}` | Owner or admin | Updates a message |
+| DELETE | `/forum/messages/{id}` | Owner or admin | Deletes a message. The first message of a thread cannot be deleted (400): delete the thread instead. |
+| POST | `/forum/messages/{id}/report` | Registered | Reports a message |
+| PATCH | `/forum/messages/{id}/status` | Admin | Moderation decision: `status` = `visible` or `rejected`, optional `reason` |
+| GET | `/forum/messages/pending` | Admin | Pending messages (paginated) |
+| GET | `/forum/messages/rejected` | Admin | Rejected messages (paginated) |
+| GET | `/forum/messages/stats` | Admin | Moderation statistics |
 
-Statuts d'un message : `pending`, `visible`, `hidden`, `rejected`. Statuts d'un thread : `pending`, `visible`, `hidden`, `rejected`.
+Message statuses: `pending`, `visible`, `hidden`, `rejected`. Thread statuses: `pending`, `visible`, `hidden`, `rejected`.
 
 ### Likes
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| POST | `/likes` | Inscrit | Like une école (`schoolId`) ou une entreprise (`companyId`) |
-| GET | `/likes` | Inscrit | Likes de l'utilisateur courant |
-| DELETE | `/likes/school/{schoolId}` | Inscrit | Retire le like d'une école |
-| DELETE | `/likes/company/{companyId}` | Inscrit | Retire le like d'une entreprise |
+| POST | `/likes` | Registered | Likes a school (`schoolId`) or a company (`companyId`) |
+| GET | `/likes` | Registered | Likes of the current user |
+| DELETE | `/likes/school/{schoolId}` | Registered | Removes a school like |
+| DELETE | `/likes/company/{companyId}` | Registered | Removes a company like |
 
-### Recherche
+### Search
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| POST | `/search?page=0&size=20` | Aucune | Recherche d'écoles et d'entreprises. Corps : `name`, `cities`, `tags`, `type`, `ratings` (filtres sur les notes) |
+| POST | `/search?page=0&size=20` | None | Search for schools and companies. Body: `name`, `cities`, `tags`, `type`, `ratings` (rating filters) |
+| GET | `/search/facets?type=...` | None | Available filter values: `cities` and `tags` (school domains and company sectors) |
 
 ---
 
-## Modération
+## Moderation
 
-À la création d'un avis, d'un thread ou d'un message, Core envoie le texte au service [Moderation](../Moderation/README.md) (`POST http://localhost:8083/moderation/review` ou `/moderation/forum`) et fixe le statut selon la réponse :
+When a review, thread or message is created, Core sends the text to the [Moderation](../Moderation/README.md) service (`POST http://localhost:8083/moderation/review` or `/moderation/forum`) and sets the status from the answer:
 
-| Réponse de Moderation | Avis | Thread / message | `aiDecision` (avis et messages) |
+| Moderation answer | Review | Thread / message | `aiDecision` (reviews and messages) |
 |---|---|---|---|
 | `ok` | `published` | `visible` | `ok` |
 | `rejete` | `rejected` | `rejected` | `rejete` |
 | `incertain` | `pending` | `pending` | `incertain` |
-| Statut HTTP ≥ 300 ou erreur réseau | `pending` | `pending` | `null` |
+| HTTP status ≥ 300 or network error | `pending` | `pending` | `null` |
 
-Dans les cas `rejete` et `incertain`, la raison donnée par Moderation est enregistrée comme raison de rejet. Si Moderation est indisponible, la raison enregistrée est « Modération automatique indisponible, revue manuelle nécessaire. ».
+For `rejete` and `incertain`, the reason given by Moderation is saved as the rejection reason. If Moderation is unavailable, the saved reason is "Modération automatique indisponible, revue manuelle nécessaire.".
 
-Hors profil dev, Moderation répond toujours `503` : tous les contenus passent alors en `pending` et attendent une décision d'un admin.
+Outside the dev profile, Moderation always answers `503`: without auto-approval, all content becomes `pending` and waits for an admin decision.
 
-### Validation automatique
+### Auto-approval
 
-Avec `compass.moderation.auto-approve=true`, Core n'appelle pas Moderation et traite chaque création comme une réponse `ok` : les avis sont `published`, les threads et messages `visible`, avec `aiDecision` à `ok`.
+With `compass.moderation.auto-approve=true`, Core does not call Moderation and treats every creation as an `ok` answer: reviews are `published`, threads and messages `visible`, with `aiDecision` set to `ok`.
 
-| Environnement | Valeur par défaut | Activer / désactiver |
+| Environment | Default | Enable / disable |
 |---|---|---|
-| Profil dev (`mvn quarkus:dev`) | `true` | `%dev.compass.moderation.auto-approve` dans `application.properties` |
-| Docker | `false` | `MODERATION_AUTO_APPROVE=true` dans le `.env` à la racine |
+| Dev profile (`mvn quarkus:dev`) | `true` | `COMPASS_MODERATION_AUTO_APPROVE` or `%dev.compass.moderation.auto-approve` in `application.properties` |
+| Docker | `false` | `MODERATION_AUTO_APPROVE=true` in the root `.env` |
 | Tests | `false` | — |
 
-Les signalements restent actifs : un message ou un avis signalé par 3 utilisateurs distincts repasse en `pending`. Les contenus validés automatiquement sont comptés comme validés par l'IA dans les statistiques de modération.
+Reports stay active: a message or review reported by 3 distinct users goes back to `pending`. Auto-approved content is counted as approved by the AI in the moderation statistics.
 
-### Listes de modération
+### Moderation lists
 
-`/reviews/pending`, `/reviews/rejected`, `/forum/messages/pending` et `/forum/messages/rejected` renvoient, en plus du contenu et des signalements :
+`/reviews/pending`, `/reviews/rejected`, `/forum/messages/pending` and `/forum/messages/rejected` return, besides the content and reports:
 
-| Champ | Avis | Messages | Description |
+| Field | Reviews | Messages | Description |
 |---|---|---|---|
-| `authorId` | Oui | Oui | Uid de l'auteur, même pour un contenu anonyme (routes admin uniquement) |
-| `authorBanned` | Oui | Oui | `true` si le rôle Firestore de l'auteur est `banned` |
-| `aiDecision` | Oui | Oui | `ok`, `incertain`, `rejete` ou `null` : distingue un refus de l'IA d'un refus admin |
-| `isFirst` | Non | Oui | `true` pour le premier message d'un thread (le sujet), `false` pour une réponse |
+| `authorId` | Yes | Yes | Author uid, even for anonymous content (admin routes only) |
+| `authorBanned` | Yes | Yes | `true` if the author's Firestore role is `banned` |
+| `aiDecision` | Yes | Yes | `ok`, `incertain`, `rejete` or `null`: tells an AI rejection from an admin rejection |
+| `isFirst` | No | Yes | `true` for the first message of a thread (the topic), `false` for a reply |
 
-Les signalements d'un contenu sont supprimés quand il est publié, et conservés quand il est refusé : un contenu refusé avec des signalements l'a été après signalement.
+The reports of a content are deleted when it is published, and kept when it is rejected: a rejected content with reports was rejected after being reported.
 
-### Statistiques de modération
+### Moderation statistics
 
-`/reviews/stats` et `/forum/messages/stats` renvoient :
+`/reviews/stats` and `/forum/messages/stats` return:
 
-| Champ | Calcul |
+| Field | Computation |
 |---|---|
-| `averageDecisionTimeSeconds` | Moyenne de `ai_decision_at - created_at` : temps de décision de l'IA |
-| `averageAdminDecisionTimeSeconds` | Moyenne de `admin_decision_at - pending_since` : temps de traitement admin |
-| `aiValidatedCount`, `incertainValidatedCount`, `incertainTotalCount` | Nombre de contenus par décision de l'IA |
+| `averageDecisionTimeSeconds` | Average of `ai_decision_at - created_at`: AI decision time |
+| `averageAdminDecisionTimeSeconds` | Average of `admin_decision_at - pending_since`: admin handling time |
+| `aiValidatedCount`, `incertainValidatedCount`, `incertainTotalCount` | Number of contents per AI decision |
 
-`pending_since` est rempli quand un contenu passe en `pending` (création en `incertain` ou sans réponse de Moderation, 3 signalements). `admin_decision_at` est rempli quand un admin décide d'un contenu qui était `pending`. Les bases créées avant ces colonnes se mettent à jour avec `scripts/migrate-admin-decision.sql` (voir le [README du backend](../README.md#mettre-à-jour-une-base-existante)).
+`pending_since` is filled when a content becomes `pending` (created as `incertain` or without a Moderation answer, or 3 reports). `admin_decision_at` is filled when an admin decides on a `pending` content. Databases created before these columns are updated with `scripts/migrate-admin-decision.sql` (see the [backend README](../README.md#updating-an-existing-database)).
 
-### Comptes bannis
+### Banned accounts
 
-Toutes les routes qui demandent un token, y compris « Propriétaire ou admin », refusent un compte `banned` avec une 403 `{ "code": "ACCOUNT_BANNED" }` (`config/AuthService`).
+Every route that requires a token, including "Owner or admin", refuses a `banned` account with a 403 `{ "code": "ACCOUNT_BANNED" }` (`config/AuthService`).
 
 ---
 
-## Appels vers les autres services
+## Calls to other services
 
-| Cible | Quand |
+| Target | When |
 |---|---|
-| Moderation (`localhost:8083`) | Création d'un avis, d'un thread ou d'un message |
-| Graph (`localhost:8081`) | Création, modification, suppression d'une école ou entreprise (token de l'admin), et après recalcul des moyennes (`PATCH /{id}/stats`, avec le token de la requête en cours) |
+| Moderation (`localhost:8083`) | Creation of a review, thread or message, unless auto-approval is on |
+| Graph (`localhost:8081`) | Creation, update, deletion of a school or company (with the admin's token), and after recalculating averages (`PATCH /{id}/stats`, with the current request's token) |
 | `recherche-entreprises.api.gouv.fr` | `GET /companies/external-search` |
-| Brevo (`api.brevo.com`) | Emails du forum, si `mail.enabled=true` (voir [Emails](#emails)) |
+| Brevo (`api.brevo.com`) | Forum emails, if `mail.enabled=true` (see [Emails](#emails)) |
 
-Un échec de synchronisation vers Graph est écrit dans la sortie d'erreur et ne bloque pas la requête.
+A failed sync to Graph is written to the error output and does not block the request.
 
 ---
 
 ## Emails
 
-Core envoie deux emails avec Brevo (`mail/client/BrevoClient`). Ils sont désactivés par défaut (`mail.enabled=false`). Voir le [README du backend](../README.md#emails-brevo--désactivés-par-défaut) pour les variables d'environnement.
+Core sends two emails with Brevo (`mail/client/BrevoClient`). They are disabled by default (`mail.enabled=false`). See the [backend README](../README.md#emails-brevo-disabled-by-default) for the environment variables.
 
-| Déclencheur | Destinataire | Template |
+| Trigger | Recipient | Template |
 |---|---|---|
-| `POST /forum/threads/{threadId}/messages` crée un message `visible`, posté par quelqu'un d'autre que l'auteur du thread | Auteur du thread | `mail.template.forum-reply` |
-| `POST /forum/messages/{id}/report` fait passer le message de `visible` à `pending` (3 signalements distincts) | Auteur du message | `mail.template.message-pending` |
+| `POST /forum/threads/{threadId}/messages` creates a `visible` message, posted by someone other than the thread author | Thread author | `mail.template.forum-reply` |
+| `POST /forum/messages/{id}/report` moves the message from `visible` to `pending` (3 distinct reports) | Message author | `mail.template.message-pending` |
 
-- `ForumMessageService` déclenche un événement CDI ; `mail/service/ForumMailService` l'observe après la validation de la transaction (`TransactionPhase.AFTER_SUCCESS`). Aucun appel à Brevo ni à Firebase n'a lieu pendant la transaction.
-- L'adresse et le nom du destinataire sont lus avec `FirebaseAuth.getUser(uid)`.
-- Si le message est anonyme, le nom de son auteur est remplacé par « Un membre de Compass ». La raison des signalements n'est jamais envoyée.
-- Un échec (Firebase, Brevo, réseau) est journalisé et ne change pas le résultat de la requête.
+- `ForumMessageService` fires a CDI event; `mail/service/ForumMailService` observes it after the transaction commits (`TransactionPhase.AFTER_SUCCESS`). No call to Brevo or Firebase happens during the transaction.
+- The recipient's address and name are read with `FirebaseAuth.getUser(uid)`.
+- If the message is anonymous, its author's name is replaced by "Un membre de Compass". The reason of the reports is never sent.
+- A failure (Firebase, Brevo, network) is logged and does not change the result of the request.
 
 ---
 
 ## Configuration
 
-`src/main/resources/application.properties` :
+`src/main/resources/application.properties`:
 
-| Propriété | Rôle |
+| Property | Role |
 |---|---|
-| `quarkus.http.port` | Port HTTP (8082) |
-| `quarkus.datasource.*` | Connexion PostgreSQL |
+| `quarkus.http.port` | HTTP port (8082) |
+| `quarkus.datasource.*` | PostgreSQL connection |
 | `quarkus.hibernate-orm.database.generation` | `validate` |
-| `firebase.service-account-path` | Chemin du fichier `firebase-service-account.json` |
-| `mp.jwt.verify.issuer`, `mp.jwt.verify.publickey.location` | Lecture du token Firebase (transmis à Graph lors de la mise à jour des moyennes) |
-| `mail.*` | Emails Brevo, désactivés par défaut (voir [Emails](#emails)). `src/test/resources/application.properties` fixe `mail.enabled=false`. |
+| `compass.graph.url`, `compass.moderation.url` | URLs of the Graph and Moderation services |
+| `compass.moderation.auto-approve` | Skips Moderation (see [Auto-approval](#auto-approval)) |
+| `firebase.service-account-path` | Path of `firebase-service-account.json` |
+| `mp.jwt.verify.issuer`, `mp.jwt.verify.publickey.location` | Reading of the Firebase token (forwarded to Graph when updating averages) |
+| `mail.*` | Brevo emails, disabled by default (see [Emails](#emails)). `src/test/resources/application.properties` sets `mail.enabled=false`. |
 
 ---
 
 ## Tests
 
-### Tests unitaires
+### Unit tests
 
 ```bash
 mvn test -pl Core
 ```
 
-À lancer depuis `backend/`. Tests Mockito dans `src/test/java/**/service/*Test.java`.
+Run from `backend/`. Mockito tests in `src/test/java/**/service/*Test.java`.
 
-### Tests d'intégration
+### Integration tests
 
-Les tests `*IT` (`CompanyResourceIT`, `SchoolResourceIT`, `ProfileResourceIT`) sont lancés par le plugin failsafe pendant `mvn verify`.
+The `*IT` tests (`CompanyResourceIT`, `SchoolResourceIT`, `ProfileResourceIT`) are run by the failsafe plugin during `mvn verify`.
 
-Prérequis :
+Prerequisites:
 
-- la base de test `postgres-test` sur le port 5434 :
+- the `postgres-test` test database on port 5434:
 
   ```bash
   docker compose up -d postgres-test
   ```
 
-- `firebase-service-account.json` dans `Core/src/main/resources/` ;
-- un accès réseau à Firebase : les tests se connectent avec des comptes Firebase de test pour obtenir de vrais tokens.
+- `firebase-service-account.json` in `Core/src/main/resources/`;
+- network access to Firebase: the tests log in with test Firebase accounts to get real tokens.
 
-Commande, depuis `backend/` :
+Command, from `backend/`:
 
 ```bash
 mvn verify -pl Core
 ```
 
-La configuration de test (`src/test/resources/application.properties`) recrée le schéma de `compass_test` à chaque lancement (`drop-and-create`) et charge `import-test.sql`.
+The test configuration (`src/test/resources/application.properties`) recreates the `compass_test` schema on each run (`drop-and-create`) and loads `import-test.sql`.

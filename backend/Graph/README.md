@@ -1,90 +1,90 @@
 # Graph
 
-Graphe des écoles et des entreprises dans Neo4j, et recherche dans ce graphe.
+Graph of schools and companies in Neo4j, and search within this graph.
 
-← [Retour au README du backend](../README.md)
+← [Back to the backend README](../README.md)
 
 ---
 
-## En bref
+## At a glance
 
 | | |
 |---|---|
 | Port | 8081 (debug 5006) |
 | Swagger | http://localhost:8081/swagger |
-| Stockage | Neo4j (`bolt://localhost:7687`) |
-| Lancement | `cd Graph && mvn quarkus:dev -Ddebug=5006` |
+| Storage | Neo4j (`bolt://localhost:7687`) |
+| Start | `cd Graph && mvn quarkus:dev -Ddebug=5006` |
 
-Neo4j se lance avec `docker compose up -d neo4j` depuis `backend/` (voir le [README du backend](../README.md#bases-de-données)).
+Start Neo4j with `docker compose up -d neo4j` from `backend/` (see the [backend README](../README.md#databases)).
 
 ---
 
-## Modèle
+## Model
 
-| Élément | Propriétés |
+| Element | Properties |
 |---|---|
-| Nœud `School` | `id`, `name`, `ratingAvg`, `reviewCount` |
-| Nœud `Company` | `id`, `name`, `ratingAvg`, `reviewCount` |
-| Relation `(School)-[:SENDS_INTERNS]->(Company)` | `weight` |
+| `School` node | `id`, `name`, `ratingAvg`, `reviewCount` |
+| `Company` node | `id`, `name`, `ratingAvg`, `reviewCount` |
+| Relationship `(School)-[:SENDS_INTERNS]->(Company)` | `weight` |
 
-- Les `id` sont ceux des écoles et entreprises de Core (UUID sous forme de texte).
-- Core crée, modifie et supprime les nœuds quand un admin modifie une école ou une entreprise, et met à jour `ratingAvg` / `reviewCount` après recalcul des moyennes (`PATCH /{id}/stats`).
-- `POST /sends-interns` crée la relation avec `weight = 1`, ou ajoute 1 à `weight` si elle existe déjà.
+- The `id`s are those of Core's schools and companies (UUID as text).
+- Core creates, updates and deletes the nodes when an admin changes a school or company, and updates `ratingAvg` / `reviewCount` after recalculating the averages (`PATCH /{id}/stats`).
+- `POST /sends-interns` creates the relationship with `weight = 1`, or adds 1 to `weight` if it already exists. Neither Core nor the frontend calls it yet: the current relationships come from the seed data.
 
 ---
 
 ## Endpoints
 
-Schémas de requête et de réponse : voir Swagger (`/swagger`). Niveaux d'auth : voir le [README du backend](../README.md#authentification).
+Request and response schemas: see Swagger (`/swagger`). Auth levels: see the [backend README](../README.md#authentication).
 
-### Écoles
+### Schools
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| GET | `/schools` | Aucune | Liste des écoles |
-| GET | `/schools/{id}` | Aucune | Une école |
-| POST | `/schools` | Admin | Crée une école |
-| PATCH | `/schools/{id}` | Admin | Modifie une école |
-| PATCH | `/schools/{id}/stats` | Utilisateur inscrit | Met à jour `ratingAvg` et `reviewCount` |
-| DELETE | `/schools/{id}` | Admin | Supprime une école |
+| GET | `/schools` | None | List of schools |
+| GET | `/schools/{id}` | None | One school |
+| POST | `/schools` | Admin | Creates a school |
+| PATCH | `/schools/{id}` | Admin | Updates a school |
+| PATCH | `/schools/{id}/stats` | Registered user | Updates `ratingAvg` and `reviewCount` |
+| DELETE | `/schools/{id}` | Admin | Deletes a school |
 
-### Entreprises
+### Companies
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| GET | `/companies` | Aucune | Liste des entreprises |
-| GET | `/companies/{id}` | Aucune | Une entreprise |
-| POST | `/companies` | Admin | Crée une entreprise |
-| PATCH | `/companies/{id}` | Admin | Modifie une entreprise |
-| PATCH | `/companies/{id}/stats` | Utilisateur inscrit | Met à jour `ratingAvg` et `reviewCount` |
-| DELETE | `/companies/{id}` | Admin | Supprime une entreprise |
+| GET | `/companies` | None | List of companies |
+| GET | `/companies/{id}` | None | One company |
+| POST | `/companies` | Admin | Creates a company |
+| PATCH | `/companies/{id}` | Admin | Updates a company |
+| PATCH | `/companies/{id}/stats` | Registered user | Updates `ratingAvg` and `reviewCount` |
+| DELETE | `/companies/{id}` | Admin | Deletes a company |
 
-### Relations école → entreprise
+### School → company relationships
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| POST | `/sends-interns` | Utilisateur inscrit | Crée la relation `SENDS_INTERNS` (`schoolId`, `companyId`) ou incrémente son poids |
-| GET | `/sends-interns/company/{companyId}` | Aucune | Relations d'une entreprise |
-| GET | `/sends-interns/school/{schoolId}` | Aucune | Relations d'une école |
+| POST | `/sends-interns` | Registered user | Creates the `SENDS_INTERNS` relationship (`schoolId`, `companyId`) or increments its weight |
+| GET | `/sends-interns/company/{companyId}` | None | Relationships of a company |
+| GET | `/sends-interns/school/{schoolId}` | None | Relationships of a school |
 
-### Recherche
+### Search
 
-| Méthode | Chemin | Auth requise | Description |
+| Method | Path | Auth required | Description |
 |---|---|---|---|
-| GET | `/search?name=...&type=...` | Aucune | Recherche par nom. `type` : `SCHOOL`, `COMPANY` ou `ALL` (par défaut) |
+| GET | `/search?name=...&type=...` | None | Search by name. `type`: `SCHOOL`, `COMPANY` or `ALL` (default) |
 
 ---
 
 ## Configuration
 
-`src/main/resources/application.properties` :
+`src/main/resources/application.properties`:
 
-| Propriété | Rôle |
+| Property | Role |
 |---|---|
-| `quarkus.http.port` | Port HTTP (8081) |
-| `quarkus.neo4j.uri` | URI Neo4j (`bolt://localhost:7687`) |
-| `quarkus.neo4j.authentication.username` / `password` | Identifiants Neo4j |
-| `firebase.service-account-path` | Chemin du fichier `firebase-service-account.json` |
+| `quarkus.http.port` | HTTP port (8081) |
+| `quarkus.neo4j.uri` | Neo4j URI (`bolt://localhost:7687`) |
+| `quarkus.neo4j.authentication.username` / `password` | Neo4j credentials |
+| `firebase.service-account-path` | Path of `firebase-service-account.json` |
 
 ---
 
@@ -94,7 +94,7 @@ Schémas de requête et de réponse : voir Swagger (`/swagger`). Niveaux d'auth 
 mvn test -pl Graph
 ```
 
-À lancer depuis `backend/`.
+Run from `backend/`.
 
-- `service/*Test` : tests unitaires (Mockito).
-- `resource/*Test` : `@QuarkusTest` sur les endpoints, avec le service correspondant mocké.
+- `service/*Test`: unit tests (Mockito). Some currently fail.
+- `resource/*Test`: `@QuarkusTest` on the endpoints, with the matching service mocked. Needs the Firebase credentials.

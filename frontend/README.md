@@ -1,84 +1,76 @@
-# Frontend
+# Compass — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.22.
+Angular 20 application: standalone components, signals, zoneless change detection, Tailwind CSS 4 and D3. The user interface is in French.
 
-## Development server
+← [Back to the project README](../README.md)
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
+## Pages
+
+| Route | Page | Content |
+|---|---|---|
+| `/` | Landing | Search bar and a demo graph |
+| `/search` | Home | List and graph views, filters, entity details, reviews, forum |
+| `/auth` | Auth | Login and sign-up |
+| `/forgot` | Forgot password | Password reset request |
+| `/profile/:uid` | Profile | Profile details, reviews and forum messages |
+| `/favorites` | Favorites | Liked schools and companies |
+| `/backoffice` | Back office | Administrators only (`adminGuard`) |
+
+`/home` redirects to `/`.
+
+---
+
+## Structure
+
+```
+src/app/
+├── components/     reusable UI (graph, cards, filters, modals, back-office tables)
+├── pages/          one folder per route
+├── services/       HTTP clients, session and token handling
+├── interceptors/   token refresh, banned accounts
+├── guards/         admin route guard
+├── models/         shared types
+└── utils/          search filters in the URL
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **Graph:** `components/flowchart-graph` renders the school ↔ company graph with a D3 force simulation and supports keyboard navigation.
+- **Session:** tokens are kept in `localStorage`. `authRefreshInterceptor` renews the token shortly before it expires, and once more after a 401.
+- **Rendering:** the app is served by Angular's Node server (`src/server.ts`), and every route is rendered in the browser (`RenderMode.Client`).
 
-## Code scaffolding
+---
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Requires Node.js 24 and the backend services (see the [backend README](../backend/README.md)).
 
 ```bash
-ng generate --help
+npm ci
+npm start          # http://localhost:4200
 ```
 
-## Building
+| Script | Effect |
+|---|---|
+| `npm start` | Development server with reload |
+| `npm run build` | Production build into `dist/frontend/` |
+| `npm run watch` | Development build, rebuilt on change |
+| `npm test` | Karma and Jasmine tests |
+| `npm run serve:ssr:frontend` | Serves the production build with Node (port 4000) |
 
-To build the project run:
+The specs currently fail with `NG0908: In this configuration Angular requires Zone.js`: they are not yet adapted to zoneless mode.
 
-```bash
-ng build
-```
+---
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## API URLs
 
-## Running unit tests
+| File | Used by | URLs |
+|---|---|---|
+| `src/environments/environment.development.ts` | `npm start` | Each service on its port (`localhost:8080` to `8083`) |
+| `src/environments/environment.ts` | Production build | Relative paths `/api/auth`, `/api/graph`, `/api/core`, `/api/mod`, routed by nginx |
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+---
 
-```bash
-ng test
-```
+## Docker
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-
-## Theme & Colors
-
-All theme colors are defined as CSS variables in `src/styles/variables.css`.
-
-| Variable                   | Usage                           |
-| -------------------------- | ------------------------------- |
-| `--color-primary`          | Main navy color, buttons        |
-| `--color-primary-light`    | Header background               |
-| `--color-primary-hover`    | Button hover state              |
-| `--color-surface`          | White backgrounds               |
-| `--color-surface-subtle`   | Form backgrounds                |
-| `--color-border`           | Borders and dividers            |
-| `--color-text`             | Main text                       |
-| `--color-text-muted`       | Secondary text                  |
-| `--color-text-placeholder` | Input placeholders              |
-| `--color-text-light`       | Text on dark backgrounds        |
-| `--color-icon-muted`       | Icon color on light backgrounds |
-| `--color-error`            | Error messages                  |
-| `--radius-sm`              | Small border radius             |
-| `--radius-md`              | Medium border radius            |
-| `--radius-lg`              | Large border radius             |
-| `--radius-full`            | Pill/full border radius         |
-
-Never use hardcoded color values in component CSS files. Always use these variables.
+[`Dockerfile`](Dockerfile) builds the app and runs the Node server on port 4000. The server rejects unknown host names: `NG_ALLOWED_HOSTS` is set to `compass.lucasbonnet.fr` and must be overridden to use another domain. See [Option B](../README.md#option-b-full-stack-in-docker).
